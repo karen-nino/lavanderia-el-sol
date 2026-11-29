@@ -63,3 +63,6 @@ backend/uploads/
 
 # Contexto técnico para Claude (documento local, no se versiona)
 CONTEXTO_PROYECTO.md
+
+# Design System (documentación local, no versionar)
+design-system/
