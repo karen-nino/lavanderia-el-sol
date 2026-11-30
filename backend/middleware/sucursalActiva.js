@@ -1,5 +1,5 @@
 import pool from '../db/pool.js';
-import { esAdmin } from './roles.js';
+import { esAdmin, esAdminMain } from './roles.js';
 import { ENTORNO_DEMO } from '../utils/entorno.js';
 
 /** Sucursal oculta de los usuarios de prueba: sus datos no se mezclan con los reales. */
@@ -34,6 +34,7 @@ export const slugVigente = (slug) => SLUGS_RENOMBRADOS[slug] ?? slug;
  * Pone en `req.sucursal` la sucursal activa (montar después de verifyToken):
  * - usuario de prueba: siempre la de pruebas;
  * - admin: la elegible que mande en 'X-Sucursal' (o ?sucursal=), o la suya;
+ *   el admin_main además puede entrar a la de pruebas;
  * - empleado: siempre la suya.
  */
 export const sucursalActiva = async (req, res, next) => {
@@ -48,7 +49,8 @@ export const sucursalActiva = async (req, res, next) => {
 
     if (esAdmin(req.user?.rol)) {
       const pedida = slugVigente(req.headers['x-sucursal'] || req.query.sucursal);
-      if (pedida && (await esSlugElegible(pedida))) {
+      const pruebasParaMain = pedida === SUCURSAL_PRUEBAS && esAdminMain(req.user?.rol);
+      if (pedida && (pruebasParaMain || (await esSlugElegible(pedida)))) {
         activa = pedida;
       }
     }

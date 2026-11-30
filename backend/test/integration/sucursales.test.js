@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
-import { limpiarBase, seedSucursal, seedUsuario, auth } from '../helpers.js';
+import { limpiarBase, seedSucursal, seedUsuario, auth, pool } from '../helpers.js';
+import { sucursalActiva } from '../../middleware/sucursalActiva.js';
 
 let admin;
 
@@ -16,6 +17,43 @@ describe('GET /api/sucursales', () => {
     const res = await request(app).get('/api/sucursales').set(auth(admin.token));
     expect(res.status).toBe(200);
     expect(res.body.map((s) => s.slug)).toContain('centro');
+  });
+});
+
+describe('la sucursal de pruebas y el Admin Main', () => {
+  beforeEach(async () => {
+    await pool.query(
+      `INSERT INTO sucursales (slug, nombre, activa, oculta) VALUES ('pruebas', 'Sucursal Pruebas', TRUE, TRUE)
+         ON CONFLICT (slug) DO NOTHING`
+    );
+  });
+
+  /** Corre el middleware con el rol y la sucursal pedida; devuelve req.sucursal. */
+  async function sucursalQueQueda(rol, pedida) {
+    const req = { user: { rol, sucursal: 'centro' }, headers: { 'x-sucursal': pedida }, query: {} };
+    await sucursalActiva(req, {}, () => {});
+    return req.sucursal;
+  }
+
+  it('el Admin Main la ve en la lista, al final', async () => {
+    const main = await seedUsuario({ rol: 'admin_main', sucursal: null, nombre: 'Main' });
+    const res = await request(app).get('/api/sucursales').set(auth(main.token));
+    const slugs = res.body.map((s) => s.slug);
+    expect(slugs).toContain('pruebas');
+    expect(slugs[slugs.length - 1]).toBe('pruebas');
+  });
+
+  it('un admin normal no la ve, y el catálogo de Ajustes (?todas=1) tampoco', async () => {
+    const main = await seedUsuario({ rol: 'admin_main', sucursal: null, nombre: 'Main' });
+    const normal = await request(app).get('/api/sucursales').set(auth(admin.token));
+    expect(normal.body.map((s) => s.slug)).not.toContain('pruebas');
+    const catalogo = await request(app).get('/api/sucursales?todas=1').set(auth(main.token));
+    expect(catalogo.body.map((s) => s.slug)).not.toContain('pruebas');
+  });
+
+  it('solo el Admin Main puede entrar a ella', async () => {
+    expect(await sucursalQueQueda('admin_main', 'pruebas')).toBe('pruebas');
+    expect(await sucursalQueQueda('admin', 'pruebas')).toBe('centro');
   });
 });
 

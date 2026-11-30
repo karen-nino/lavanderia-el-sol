@@ -372,11 +372,13 @@ export default function EmpleadoDesempeno() {
     return () => { activo = false; };
   }, [id]);
 
+  const esPruebaUsuario = usuario?.es_prueba === true;
   useEffect(() => {
+    /* Al personal real no se le asigna la de pruebas (el Admin Main sí la recibe). */
     api.get('/sucursales')
-      .then(d => setSucursales(d ?? []))
+      .then(d => setSucursales((d ?? []).filter(s => esPruebaUsuario || !s.oculta)))
       .catch(() => {});
-  }, []);
+  }, [esPruebaUsuario]);
 
   const empleado      = data?.empleado;
   const esMismoUsuario = usuario?.id === empleado?.id;

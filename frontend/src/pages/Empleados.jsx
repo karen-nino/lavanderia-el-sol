@@ -69,11 +69,13 @@ export default function Empleados() {
       .finally(() => setCargando(false));
   }, []);
 
+  const esPruebaUsuario = usuario?.es_prueba === true;
   useEffect(() => {
+    /* Al personal real no se le asigna la de pruebas (el Admin Main sí la recibe). */
     api.get('/sucursales')
-      .then(data => setSucursales(data ?? []))
+      .then(data => setSucursales((data ?? []).filter(s => esPruebaUsuario || !s.oculta)))
       .catch(() => {});
-  }, []);
+  }, [esPruebaUsuario]);
 
   // Sucursal que se ve: los empleados de ella y todos los admins (son globales).
   const sucursalVista = sucursalActiva || usuario?.sucursal || null;

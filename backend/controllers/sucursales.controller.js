@@ -1,5 +1,6 @@
 import pool from '../db/pool.js';
 import { refrescarSlugsSucursales, SUCURSAL_PRUEBAS } from '../middleware/sucursalActiva.js';
+import { esAdminMain } from '../middleware/roles.js';
 
 /** "Sucursal Centro Histórico" → "centro_historico" (sin acentos, minúsculas, guion bajo). */
 function slugify(str) {
@@ -12,21 +13,28 @@ function slugify(str) {
 }
 
 // ── GET /sucursales ─────────────────────────────────────────
-/** Sucursales activas (con ?todas=1, también las inactivas). Las ocultas nunca se listan. */
+/**
+ * Sucursales activas (con ?todas=1, también las inactivas, para el catálogo de
+ * Ajustes). Las ocultas no se listan, salvo la de pruebas: al usuario de prueba
+ * (solo ella) y al admin_main (al final, para elegirla; nunca en el catálogo).
+ */
 export const getSucursales = async (req, res) => {
   const todas = req.query.todas === '1' || req.query.todas === 'true';
   const esPrueba = req.user?.es_prueba === true;
+  const conPruebas = !todas && !esPrueba && esAdminMain(req.user?.rol);
   try {
     const filtros = [
-      esPrueba ? 'slug = $1' : 'oculta = FALSE',
+      esPrueba ? 'slug = $1'
+        : conPruebas ? '(oculta = FALSE OR slug = $1)'
+        : 'oculta = FALSE',
       todas ? null : 'activa = TRUE',
     ].filter(Boolean);
     const { rows } = await pool.query(
-      `SELECT slug, nombre, direccion, telefono, horario_semana, activa, orden
+      `SELECT slug, nombre, direccion, telefono, horario_semana, activa, orden, oculta
          FROM sucursales
         WHERE ${filtros.join(' AND ')}
-        ORDER BY activa DESC, orden ASC, nombre ASC`,
-      esPrueba ? [SUCURSAL_PRUEBAS] : []
+        ORDER BY oculta ASC, activa DESC, orden ASC, nombre ASC`,
+      esPrueba || conPruebas ? [SUCURSAL_PRUEBAS] : []
     );
     res.json(rows);
   } catch (err) {
