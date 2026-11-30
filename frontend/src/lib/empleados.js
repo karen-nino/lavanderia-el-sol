@@ -20,9 +20,9 @@ export const marcarComoPrueba = (e) => esUsuarioPrueba(e) && !ES_DEMO;
  */
 export function empleadoVisible(e, { quienMira, sucursalVista, esAdminMain }) {
   const prueba = esUsuarioPrueba(e);
-  // Los de prueba solo los ve el admin_main, en cualquier sucursal. En la demo
-  // todos lo son, así que no se filtran.
-  if (prueba && !esAdminMain && !ES_DEMO) return false;
+  // Los de prueba los ven el admin_main y los propios usuarios de prueba (su
+  // entorno). En la demo todos lo son, así que no se filtran.
+  if (prueba && !esAdminMain && !esUsuarioPrueba(quienMira) && !ES_DEMO) return false;
   // El admin_main no sale, salvo en su propia tarjeta.
   if (e.rol === 'admin_main' && e.id !== quienMira?.id) return false;
   // Empleados de la sucursal activa; admins (globales) y usuarios de prueba (en

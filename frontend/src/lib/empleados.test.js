@@ -33,6 +33,13 @@ describe('empleadoVisible fuera de la demo', () => {
     expect(empleadoVisible(PRUEBA, { ...ctx, quienMira: MAIN, esAdminMain: true })).toBe(true);
   });
 
+  it('el admin de prueba ve a los usuarios de su entorno', () => {
+    const empleadoPrueba = { id: 6, nombre: 'Prueba', rol: 'operador', sucursal: 'pruebas', es_prueba: true };
+    const ctxPrueba = { quienMira: PRUEBA, sucursalVista: 'pruebas', esAdminMain: false };
+    expect(empleadoVisible(PRUEBA, ctxPrueba)).toBe(true);
+    expect(empleadoVisible(empleadoPrueba, ctxPrueba)).toBe(true);
+  });
+
   it('el admin_main se oculta a los demás, pero se ve a sí mismo', () => {
     expect(empleadoVisible(MAIN, ctx)).toBe(false);
     expect(empleadoVisible(MAIN, { ...ctx, quienMira: MAIN, esAdminMain: true })).toBe(true);

@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { esAdmin as esAdminFn, esAdminMain as esAdminMainFn } from '../lib/roles';
 import { api } from '../lib/api';
+import { ES_DEMO } from '../lib/entorno';
 import SucursalBar from '../components/SucursalBar';
 import EmpleadoEditModal from '../components/EmpleadoEditModal';
 import EmpleadoDeleteModal from '../components/EmpleadoDeleteModal';
@@ -380,8 +381,9 @@ export default function EmpleadoDesempeno() {
   const empleado      = data?.empleado;
   const esMismoUsuario = usuario?.id === empleado?.id;
   // Solo el Admin Main modifica o elimina a un admin; cada quien se edita a sí
-  // mismo. Nadie elimina su propia cuenta.
+  // mismo. Nadie elimina su propia cuenta. Un usuario de prueba solo consulta (salvo en la demo).
   const puedeModificar = !!empleado && esAdminFn(usuario?.rol)
+    && (usuario?.es_prueba !== true || ES_DEMO)
     && (esMismoUsuario || !esAdminFn(empleado.rol) || esAdminMainFn(usuario?.rol));
   const puedeEliminar  = puedeModificar && !esMismoUsuario;
 
