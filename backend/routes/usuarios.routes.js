@@ -20,9 +20,9 @@ router.use(verifyToken, sucursalActiva);
 
 router.get('/',       getEmpleados);
 router.get('/:id/desempeno', requireAdmin, getDesempeno);
-// El personal es del negocio, no de la sucursal de pruebas: un admin de prueba
-// no da de alta, edita ni desactiva empleados reales.
-router.post('/',      requireAdmin, bloquearPruebaGlobal, createEmpleado);
+// Un admin de prueba da de alta empleados solo en la sucursal de pruebas (lo
+// fuerza createEmpleado); no edita ni desactiva a nadie.
+router.post('/',      requireAdmin, createEmpleado);
 router.patch('/:id',  requireAdmin, bloquearPruebaGlobal, updateEmpleado);
 router.delete('/:id', requireAdmin, bloquearPruebaGlobal, deleteEmpleado);
 

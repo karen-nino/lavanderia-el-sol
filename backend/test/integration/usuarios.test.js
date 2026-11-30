@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
 import pool from '../../db/pool.js';
-import { limpiarBase, seedSucursal, seedUsuario, seedLogin, seedMaquina, seedCliente, seedAjustes, seedProducto, auth } from '../helpers.js';
+import { limpiarBase, seedSucursal, seedUsuario, seedLogin, seedMaquina, seedCliente, seedAjustes, seedProducto, auth, tokenFor } from '../helpers.js';
 
 let admin;
 
@@ -63,6 +63,41 @@ describe('POST /api/usuarios — crear empleado', () => {
 });
 
 // Dos usuarios activos no se llaman igual: el login elige por nombre completo.
+describe('POST /api/usuarios — admin de prueba', () => {
+  let adminPrueba;
+
+  beforeEach(async () => {
+    await seedSucursal('pruebas', 'Sucursal Pruebas');
+    const { rows } = await pool.query(
+      `INSERT INTO usuarios (nombre, apellido, password, rol, sucursal, activo, es_prueba)
+       VALUES ('Prueba', 'Admin', 'x', 'admin', 'pruebas', TRUE, TRUE) RETURNING id`
+    );
+    adminPrueba = { id: rows[0].id, token: tokenFor(rows[0].id) };
+  });
+
+  it('crea un empleado de prueba en la sucursal de pruebas aunque pida otra', async () => {
+    const res = await request(app).post('/api/usuarios').set(auth(adminPrueba.token))
+      .send({ nombre: 'Nuevo', apellido: 'Empleado', password: 'clave1234', rol: 'operador', sucursal: 'centro' });
+    expect(res.status).toBe(201);
+    expect(res.body.rol).toBe('operador');
+    expect(res.body.sucursal).toBe('pruebas');
+    expect(res.body.es_prueba).toBe(true);
+  });
+
+  it('no puede crear un admin → 403', async () => {
+    const res = await request(app).post('/api/usuarios').set(auth(adminPrueba.token))
+      .send({ nombre: 'Otro', password: 'clave1234', rol: 'admin' });
+    expect(res.status).toBe(403);
+  });
+
+  it('sigue sin poder editar a un empleado → 403', async () => {
+    const real = await seedUsuario({ rol: 'operador', sucursal: 'centro', nombre: 'Real' });
+    const res = await request(app).patch(`/api/usuarios/${real.id}`).set(auth(adminPrueba.token))
+      .send({ nombre: 'Cambiado' });
+    expect(res.status).toBe(403);
+  });
+});
+
 describe('nombre repetido', () => {
   it('no se crea otro usuario con el mismo nombre completo, sin importar acentos ni mayúsculas', async () => {
     await request(app).post('/api/usuarios').set(auth(admin.token))

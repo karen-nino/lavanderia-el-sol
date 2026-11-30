@@ -321,17 +321,21 @@ export const createEmpleado = async (req, res) => {
   if (!password || password.length < 6) {
     return res.status(400).json({ message: 'La contraseña debe tener al menos 6 caracteres.' });
   }
+  // Lo que da de alta un usuario de prueba nace de prueba y en la sucursal de
+  // pruebas: así no opera en una sucursal real (en la demo, además, no arrancaría).
+  const naceEnPruebas = req.user?.es_prueba === true;
+
+  // Fuera de la demo, el admin de prueba solo agrega empleados (un admin vería todo).
+  if (naceEnPruebas && !ENTORNO_DEMO && rol && rol !== 'operador') {
+    return res.status(403).json({ message: 'En la sucursal de pruebas solo se agregan empleados.' });
+  }
   const rolFinal = ROL_VALIDOS.includes(rol) ? rol : 'operador';
 
   if (rolFinal === 'admin_main' && req.user.rol !== 'admin_main') {
     return res.status(403).json({ message: 'Solo el Admin Main puede asignar este rol.' });
   }
 
-  // En la demo, el personal que da de alta el usuario de prueba nace en el
-  // entorno de pruebas; fuera, la demo vería "operación real" y no arrancaría.
-  const naceEnPruebas = ENTORNO_DEMO && req.user?.es_prueba === true;
-
-  // Fuera de la demo, en pruebas solo existen los usuarios de seed_pruebas.js.
+  // Nadie de fuera del entorno de pruebas da de alta personal en él.
   if (!naceEnPruebas && sucursal?.trim() === SUCURSAL_PRUEBAS) {
     return res.status(400).json({ message: 'La sucursal seleccionada no existe.' });
   }

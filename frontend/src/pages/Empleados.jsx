@@ -21,9 +21,10 @@ const ROL_LABEL = { admin_main: 'Admin Main', admin: 'Admin', operador: 'Emplead
 export default function Empleados() {
   const navigate = useNavigate();
   const { usuario, sucursalActiva } = useAuth();
-  // Un usuario de prueba no administra al personal real (el backend también lo
-  // bloquea), salvo en la demo.
-  const esAdmin     = esAdminFn(usuario?.rol) && (usuario?.es_prueba !== true || ES_DEMO);
+  // Todo admin agrega personal; el de prueba (fuera de la demo) solo empleados
+  // de prueba en su sucursal, que el backend también fuerza.
+  const esAdmin     = esAdminFn(usuario?.rol);
+  const altaSoloPrueba = usuario?.es_prueba === true && !ES_DEMO;
   const esAdminMain = esAdminMainFn(usuario?.rol);
 
   const [sucursales, setSucursales]     = useState([]);
@@ -337,6 +338,12 @@ export default function Empleados() {
               </button>
             </div>
             <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
+              {altaSoloPrueba ? (
+                <div className="bg-amber-50 border border-amber-300 text-amber-800 text-sm rounded-lg p-3">
+                  Se agrega como <strong>empleado de prueba</strong> en la Sucursal Pruebas.
+                </div>
+              ) : (
+              <>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Rol</label>
                 <Selector
@@ -368,6 +375,8 @@ export default function Empleados() {
                     opciones={sucursales.map(s => ({ valor: s.slug, etiqueta: s.nombre }))}
                   />
                 </div>
+              )}
+              </>
               )}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
