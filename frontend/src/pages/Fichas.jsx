@@ -37,9 +37,9 @@ export default function Fichas() {
             <button
               type="button"
               onClick={() => setPorRecoger(null)}
-              aria-label={`Recoger todas las fichas (${resumen.dentro})`}
+              aria-label="Recoger todas las fichas"
               title="Recoger todas"
-              className="relative w-11 h-11 rounded-full bg-blue hover:opacity-90 text-white flex items-center justify-center transition-colors flex-shrink-0"
+              className="w-11 h-11 rounded-full bg-blue hover:opacity-90 text-white flex items-center justify-center transition-colors flex-shrink-0"
             >
               {/* Bandeja con flecha (Lucide "download"): las fichas bajan a las disponibles. */}
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
@@ -47,10 +47,6 @@ export default function Fichas() {
                 <path d="m7 10 5 5 5-5" />
                 <path d="M12 15V3" />
               </svg>
-              {/* Cuántas hay dentro de las máquinas. */}
-              <span className="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-dark-blue text-white text-xs font-bold leading-5 text-center tabular-nums ring-2 ring-white" aria-hidden="true">
-                {resumen.dentro}
-              </span>
             </button>
           )}
         </div>
