@@ -50,8 +50,8 @@ router.get('/next-folio', getNextFolio);
 router.post('/',          createNota);
 router.get('/:id',        getNotaById);
 router.delete('/:id', eliminarNota);
-// Cualquiera quita una carga agregada de más (el controlador solo deja quitar
-// las que nunca arrancaron, y nunca la última).
+// Cualquiera quita una carga agregada de más que nunca arrancó; el admin también
+// una que ya corrió (el controlador lo decide, y nunca deja quitar la última).
 router.delete('/:id/cargas/:cargaId', conCaja, quitarCarga);
 router.patch('/:id/estado',      cambiarEstadoNota);
 // Deshacer la entrega: la nota finalizada vuelve a Por Entregar. Solo admin.

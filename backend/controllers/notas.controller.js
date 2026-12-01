@@ -2468,7 +2468,8 @@ export const createNota = async (req, res) => {
 
 // ── DELETE /notas/:id/cargas/:cargaId ───────────────────────
 /**
- * Quita una carga que nunca arrancó (las que ya corrieron son historial). Deja
+ * Quita una carga que nunca arrancó. Un admin también quita una que ya corrió
+ * (p. ej. una máquina activada por error), con la máquina ya finalizada. Deja
  * de cobrarse y, si la nota ya no tiene nada pendiente, se cierra. No se puede
  * quitar la última carga.
  */
@@ -2511,10 +2512,21 @@ export const quitarCarga = async (req, res) => {
       [cargaId]
     );
     if (carga.lavadora_iniciada_at || carga.secadora_iniciada_at || corrio) {
-      await client.query('ROLLBACK');
-      return res.status(409).json({
-        message: 'Esa carga ya se procesó y no se puede quitar. Solo se quitan las que nunca arrancaron.',
-      });
+      if (!esAdmin(req.user?.rol)) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({
+          message: 'Esa carga ya se procesó y no se puede quitar. Solo se quitan las que nunca arrancaron.',
+        });
+      }
+      /* El admin solo la quita con la máquina ya parada: si sigue corriendo, primero se finaliza. */
+      const corriendo = (carga.lavadora_iniciada_at && carga.lavadora_id)
+        || (carga.secadora_iniciada_at && carga.secadora_id);
+      if (corriendo) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({
+          message: 'La máquina de esa carga sigue en marcha. Finalízala primero y luego quítala.',
+        });
+      }
     }
 
     const { rows: [{ total }] } = await client.query(
@@ -2553,6 +2565,16 @@ export const quitarCarga = async (req, res) => {
     }
 
     await client.query('DELETE FROM nota_cargas WHERE id = $1', [cargaId]);
+
+    /* Sin huecos en la numeración (Lavadora 1, 2, 3); en dos pasos por el UNIQUE (nota_id, orden). */
+    await client.query('UPDATE nota_cargas SET orden = -orden WHERE nota_id = $1', [id]);
+    await client.query(
+      `UPDATE nota_cargas nc SET orden = x.n
+         FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY -orden) AS n
+                 FROM nota_cargas WHERE nota_id = $1) x
+        WHERE nc.id = x.id`,
+      [id]
+    );
 
     await recalcularPrecioTotal(client, id, {
       desmarcarPagoSiCambia: true, usuarioId: req.user?.id, sucursal: req.sucursal,

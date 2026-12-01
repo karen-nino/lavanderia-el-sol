@@ -826,12 +826,18 @@ export default function Salidas() {
 
   // Se puede quitar si nunca arrancó, no es la única de la nota y el cobro no
   // está congelado (las mismas reglas del servidor).
+  const yaCorrioCarga = (c) =>
+    Boolean(c.lavadora_iniciada_at || c.secadora_iniciada_at)
+    /* Una vuelta anterior ya corrió (p. ej. hay un relavado pendiente). */
+    || !(c.maquinas_usadas ?? []).every(u => u.actual);
+  /* La máquina de la carga sigue en marcha: hay que finalizarla antes de quitarla. */
+  const cargaEnMarcha = (c) =>
+    Boolean((c.lavadora_iniciada_at && c.lavadora_id) || (c.secadora_iniciada_at && c.secadora_id));
+  /* Cualquiera quita la que nunca arrancó; el admin también la que ya corrió (activada por error). */
   const puedeQuitarCarga = (c) =>
     Boolean(nota) && !notaCerrada && !cobroCongelado
     && cargasNota.length > 1
-    && !c.lavadora_iniciada_at && !c.secadora_iniciada_at
-    /* Una vuelta anterior ya corrió (p. ej. hay un relavado pendiente): no se quita. */
-    && (c.maquinas_usadas ?? []).every(u => u.actual);
+    && (!yaCorrioCarga(c) || (esAdmin && !cargaEnMarcha(c)));
 
   // Lo que la carga le cobra a la nota (lo que deja de cobrarse al quitarla): en
   // Por Encargo, el precio del servicio + marca + ajuste; sin precio de servicio,
@@ -1178,7 +1184,7 @@ export default function Salidas() {
                     {/* Sin el tamaño de la carga: aquí se administran máquinas y cualquiera sirve. */}
                     {Renglon} {numeroDeCarga(carga)}
                   </p>
-                  {/* Quitar la agregada de más: sin arrancar, no la única y sin cobro congelado. */}
+                  {/* Quitar la agregada de más o, para admin, la activada por error: no la única y sin cobro congelado. */}
                   {puedeQuitarCarga(carga) && (
                     <button
                       onClick={() => setConfirmQuitarCarga(carga)}
@@ -1827,8 +1833,10 @@ export default function Salidas() {
                 ? ` ${fisicas.join(' y ')} ${fisicas.length > 1 ? 'vuelven' : 'vuelve'} a quedar disponible${fisicas.length > 1 ? 's' : ''}.`
                 : '')}
             puntos={[
+              yaCorrioCarga(c)
+                ? 'Ya se había usado: su uso también se borra del historial de la máquina.' : null,
               (c.productos ?? []).length > 0
-                ? 'Los productos que tenía apartados vuelven al inventario.' : null,
+                ? 'Los productos que tenía vuelven al inventario.' : null,
             ]}
             detalle={[
               { etiqueta: 'Deja de cobrarse', valor: fmtMonto(importe) },

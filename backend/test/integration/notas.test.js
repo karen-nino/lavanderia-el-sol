@@ -2501,10 +2501,11 @@ describe('una nota no se queda atascada si sobra una carga', () => {
     expect(historial.status).toBe(409);
   });
 
-  it('no deja quitar una carga que ya se lavó: es historial', async () => {
+  it('un empleado no quita una carga que ya se lavó: es historial (el admin sí)', async () => {
     const { notaId, cargaUsada } = await notaConCargaTerminadaYOtraSinUsar();
+    const empleado = await seedUsuario({ rol: 'operador', sucursal: 'centro' });
     const res = await request(app).delete(`/api/notas/${notaId}/cargas/${cargaUsada}`)
-      .set(auth(admin.token));
+      .set(auth(empleado.token));
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/ya se procesó/i);
   });

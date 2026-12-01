@@ -1,4 +1,5 @@
-// Quitar una carga (DELETE /notas/:id/cargas/:cargaId) que nunca arrancó.
+// Quitar una carga (DELETE /notas/:id/cargas/:cargaId): la que nunca arrancó, o
+// (solo admin) la que ya corrió con la máquina parada.
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
@@ -63,8 +64,32 @@ describe('quitar una carga', () => {
     await api('patch', `/api/notas/${a.id}/terminar-lavado-final`, { lavadora_id: l1 }).expect(200);
     await api('patch', `/api/notas/${a.id}/asignar-maquina`, { maquina_ids: [l1], carga_id: c.id, cobrar: false }).expect(200);
 
-    const res = await api('delete', `/api/notas/${a.id}/cargas/${c.id}`);
+    const empleado = await seedUsuario({ rol: 'operador', sucursal: 'centro' });
+    const res = await request(app).delete(`/api/notas/${a.id}/cargas/${c.id}`).set(auth(empleado.token));
     expect(res.status).toBe(409);
+  });
+
+  it('el admin sí quita una carga que ya corrió (activada por error) y renumera', async () => {
+    const [l1, l2, l3] = await Promise.all(['L1', 'L2', 'L3'].map(nombre =>
+      seedMaquina({ nombre, tipo: 'lavadora_mediana', tamano: 'mediana' })));
+    const a = await notaAuto(3);
+    await asignar(a, a.cargas[0], l1);
+    await asignar(a, a.cargas[1], l2);
+    await asignar(a, a.cargas[2], l3);
+    await api('patch', `/api/notas/${a.id}/activar-pendientes`, { maquina_id: l2 }).expect(200);
+
+    /* En marcha: primero hay que finalizarla. */
+    expect((await api('delete', `/api/notas/${a.id}/cargas/${a.cargas[1].id}`)).status).toBe(409);
+
+    await api('patch', `/api/notas/${a.id}/terminar-lavado-final`, { lavadora_id: l2 }).expect(200);
+    const antes = Number((await pool.query('SELECT precio_total FROM notas WHERE id = $1', [a.id])).rows[0].precio_total);
+    const precio = Number((await pool.query('SELECT precio_lavadora FROM nota_cargas WHERE id = $1', [a.cargas[1].id])).rows[0].precio_lavadora);
+    const res = await api('delete', `/api/notas/${a.id}/cargas/${a.cargas[1].id}`);
+    expect(res.status).toBe(200);
+    expect(Number(res.body.precio_total)).toBe(antes - precio);
+    expect(await estado(l2)).toBe('disponible');
+    const { rows } = await pool.query('SELECT id, orden FROM nota_cargas WHERE nota_id = $1 ORDER BY orden', [a.id]);
+    expect(rows.map(r => [r.id, r.orden])).toEqual([[a.cargas[0].id, 1], [a.cargas[2].id, 2]]);
   });
 
   it('cancelar la nota apaga en el acto la que encendió y no arrancó', async () => {
