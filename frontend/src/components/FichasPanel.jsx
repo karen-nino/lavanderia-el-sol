@@ -7,6 +7,22 @@ import FichasMaquinaModal from './FichasMaquinaModal';
 import FichasPorTurno from './FichasPorTurno';
 import ConfirmacionModal from './ConfirmacionModal';
 
+/** Mano que hace click (Lucide "pointer" con rayitas en la punta del dedo) de la tarjeta para recoger. */
+const IconoClick = ({ className = 'w-5 h-5' }) => (
+  <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+    <path d="M10.2 2.6V1" />
+    <path d="M6.8 3.6 5.6 2.4" />
+    <path d="M13.6 3.6 14.8 2.4" />
+    <g transform="translate(4 4) scale(0.8)" strokeWidth={2.5}>
+      <path d="M22 14a8 8 0 0 1-8 8" />
+      <path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
+      <path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1" />
+      <path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10" />
+      <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+    </g>
+  </svg>
+);
+
 const th = 'px-4 py-2.5 font-medium whitespace-nowrap';
 const td = 'px-4 py-2.5 whitespace-nowrap';
 
@@ -66,6 +82,30 @@ export default function FichasPanel({ resumen, onResumen, esAdmin }) {
             </p>
           </div>
         ))}
+        {/* Recoger todas: la tarjeta entera es el botón (solo admin; el backend también lo exige). */}
+        {esAdmin && (
+          <button
+            type="button"
+            onClick={() => { setError(''); setPorRecoger(null); }}
+            disabled={resumen.dentro === 0 || recogiendo != null}
+            className={`relative text-left rounded-xl border p-4 flex flex-col justify-end transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue focus-visible:ring-offset-2 ${
+              resumen.dentro > 0
+                /* Los colores del KPI Máquinas de Inicio. */
+                ? 'bg-light-blue border-light-blue shadow-card hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60 disabled:hover:translate-y-0'
+                : 'bg-white border-gray-200 cursor-not-allowed'
+            }`}
+          >
+            {/* La mano en la esquina, como el KPI Máquinas de Inicio. */}
+            <span className={`absolute top-3.5 right-3.5 opacity-50 ${resumen.dentro > 0 ? 'text-blue' : 'text-gray-400'}`}>
+              <IconoClick className="w-10 h-10" />
+            </span>
+            {/* Como el KPI Máquinas: el número y abajo la acción en negrita. */}
+            <p className={`font-extrabold leading-none text-4xl mb-1 tabular-nums ${resumen.dentro > 0 ? 'text-blue' : 'text-gray-400'}`}>{resumen.dentro}</p>
+            <p className="text-base lg:text-lg font-bold leading-tight text-dark-blue">
+              {recogiendo === 'todas' ? 'Recogiendo…' : resumen.dentro > 0 ? 'Recoger' : 'Ninguna dentro'}
+            </p>
+          </button>
+        )}
       </div>
       {negativo && (
         <p className="text-sm text-red-600">
@@ -77,17 +117,6 @@ export default function FichasPanel({ resumen, onResumen, esAdmin }) {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
           <h2 className="text-base font-bold text-dark-blue">Máquinas</h2>
-          {/* Recoger es solo del admin (el backend también lo exige). */}
-          {esAdmin && resumen.dentro > 0 && (
-            <button
-              type="button"
-              onClick={() => { setError(''); setPorRecoger(null); }}
-              disabled={recogiendo != null}
-              className="text-sm font-medium text-blue hover:underline disabled:opacity-60"
-            >
-              {recogiendo === 'todas' ? 'Recogiendo…' : `Recoger todas (${resumen.dentro})`}
-            </button>
-          )}
         </div>
         {resumen.maquinas.length === 0 ? (
           <p className="px-5 py-4 text-sm text-gray-500">No hay máquinas que trabajen con fichas en esta sucursal.</p>
@@ -130,12 +159,8 @@ export default function FichasPanel({ resumen, onResumen, esAdmin }) {
                             type="button"
                             onClick={() => { setError(''); setPorRecoger(m); }}
                             disabled={m.fichas_dentro === 0 || recogiendo != null}
-                            /* Con fichas dentro, de color: hay algo que recoger. */
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                              m.fichas_dentro > 0
-                                ? 'bg-blue text-white hover:opacity-90 disabled:opacity-60'
-                                : 'border border-gray-300 text-gray-700 disabled:opacity-40'
-                            }`}
+                            /* Secundario: el principal es la tarjeta Todas. */
+                            className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
                           >
                             {recogiendo === m.id ? 'Recogiendo…' : 'Recoger'}
                           </button>
