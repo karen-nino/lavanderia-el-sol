@@ -319,12 +319,14 @@ const IconoEliminar = (
 
 /**
  * Ajuste de la nota: descuento (negativo) o cargo extra (positivo), sale en el
- * ticket. Saltos de $10, como en el formulario.
+ * ticket. Saltos de $10, como en el formulario. Abre en 0 y lo escrito se SUMA
+ * al ajuste guardado (y al total actual).
  */
-function ModalAjuste({ folio, guardado, valor, onValor, onCancelar, onGuardar, loading, error }) {
+function ModalAjuste({ folio, guardado, totalActual, valor, onValor, onCancelar, onGuardar, loading, error }) {
   const n = Number(valor || 0);
   const valido = Number.isFinite(n);
-  const sinCambio = valido && n === Number(guardado || 0);
+  const sinCambio = valido && n === 0;
+  const totalNuevo = Number(totalActual || 0) + (valido ? n : 0);
   const btn = 'flex-shrink-0 w-14 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-700 text-xl font-semibold hover:bg-gray-50 transition-colors';
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
@@ -334,7 +336,7 @@ function ModalAjuste({ folio, guardado, valor, onValor, onCancelar, onGuardar, l
           <p className="text-sm text-gray-500">Nota {folio}</p>
         </div>
         <p className="text-sm text-gray-500">
-          Descuento (negativo) o cargo extra (positivo) sobre el total de la nota. Sale en el ticket.
+          Lo que escribas se suma al total actual: negativo para descontar, positivo para cobrar de más. Sale en el ticket.
         </p>
 
         {error && (
@@ -358,9 +360,15 @@ function ModalAjuste({ folio, guardado, valor, onValor, onCancelar, onGuardar, l
         </div>
         <p className="text-sm text-gray-500">
           {Number(guardado) !== 0
-            ? `Guardado: ${Number(guardado) > 0 ? '+' : ''}${fmtMonto(guardado)}`
+            ? `Ajuste ya guardado: ${Number(guardado) > 0 ? '+' : ''}${fmtMonto(guardado)}`
             : 'Sin ajuste'}
         </p>
+        <div className="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3">
+          <span className="text-sm text-gray-600">Total con este ajuste</span>
+          <span className={`text-base font-bold ${totalNuevo < 0 ? 'text-red-600' : 'text-gray-900'}`}>
+            {fmtMonto(totalNuevo)}
+          </span>
+        </div>
 
         <div className="flex gap-3 pt-4 border-t border-gray-100">
           <button
@@ -450,9 +458,8 @@ export default function DetalleNota() {
 
   function abrirAjuste() {
     setErrorAccion('');
-    // Sin ajuste el campo abre vacío, con el 0 de placeholder.
-    const actual = Number(nota?.ajuste ?? 0);
-    setAjusteTxt(actual ? String(actual) : '');
+    /* Siempre abre en 0 (vacío con placeholder): lo escrito se suma al guardado. */
+    setAjusteTxt('');
     setAjusteOpen(true);
   }
 
@@ -461,7 +468,9 @@ export default function DetalleNota() {
     setLoadingAccion(true);
     setErrorAccion('');
     try {
-      await api.patch(`/notas/${id}/ajuste`, { ajuste: Number(ajusteTxt) || 0 });
+      /* El backend guarda el ajuste completo: el guardado + lo escrito. */
+      const ajusteTotal = Number(nota?.ajuste ?? 0) + (Number(ajusteTxt) || 0);
+      await api.patch(`/notas/${id}/ajuste`, { ajuste: Math.round(ajusteTotal * 100) / 100 });
       setNota(await api.get(`/notas/${id}`));
       setAjusteOpen(false);
     } catch (err) {
@@ -1897,6 +1906,7 @@ export default function DetalleNota() {
         <ModalAjuste
           folio={nota.folio ?? `#${nota.id}`}
           guardado={nota.ajuste ?? 0}
+          totalActual={nota.precio_total ?? 0}
           valor={ajusteTxt}
           onValor={setAjusteTxt}
           onCancelar={() => { setAjusteOpen(false); setErrorAccion(''); }}
