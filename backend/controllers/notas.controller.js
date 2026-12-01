@@ -2518,9 +2518,15 @@ export const quitarCarga = async (req, res) => {
           message: 'Esa carga ya se procesó y no se puede quitar. Solo se quitan las que nunca arrancaron.',
         });
       }
-      /* El admin solo la quita con la máquina ya parada: si sigue corriendo, primero se finaliza. */
-      const corriendo = (carga.lavadora_iniciada_at && carga.lavadora_id)
-        || (carga.secadora_iniciada_at && carga.secadora_id);
+      /* El admin solo la quita con la máquina ya parada (finalizada o con el ciclo detenido). */
+      const deLaCarga = [
+        carga.lavadora_iniciada_at && carga.lavadora_id,
+        carga.secadora_iniciada_at && carga.secadora_id,
+      ].filter(Boolean);
+      const { rows: [{ corriendo }] } = await client.query(
+        `SELECT EXISTS (SELECT 1 FROM maquinas WHERE id = ANY($1::int[]) AND estado = 'en_uso') AS corriendo`,
+        [deLaCarga]
+      );
       if (corriendo) {
         await client.query('ROLLBACK');
         return res.status(409).json({

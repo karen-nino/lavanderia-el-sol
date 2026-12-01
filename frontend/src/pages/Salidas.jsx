@@ -832,7 +832,8 @@ export default function Salidas() {
     || !(c.maquinas_usadas ?? []).every(u => u.actual);
   /* La máquina de la carga sigue en marcha: hay que finalizarla antes de quitarla. */
   const cargaEnMarcha = (c) =>
-    Boolean((c.lavadora_iniciada_at && c.lavadora_id) || (c.secadora_iniciada_at && c.secadora_id));
+    Boolean((c.lavadora_iniciada_at && c.lavadora_id && c.lavadora_estado === 'en_uso')
+      || (c.secadora_iniciada_at && c.secadora_id && c.secadora_estado === 'en_uso'));
   /* Cualquiera quita la que nunca arrancó; el admin también la que ya corrió (activada por error). */
   const puedeQuitarCarga = (c) =>
     Boolean(nota) && !notaCerrada && !cobroCongelado

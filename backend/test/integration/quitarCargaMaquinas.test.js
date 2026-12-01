@@ -92,6 +92,20 @@ describe('quitar una carga', () => {
     expect(rows.map(r => [r.id, r.orden])).toEqual([[a.cargas[0].id, 1], [a.cargas[2].id, 2]]);
   });
 
+  it('el admin quita la carga cuyo ciclo se detuvo desde Máquinas (sin Finalizar)', async () => {
+    const [l1, l2] = await Promise.all(['L1', 'L2'].map(nombre =>
+      seedMaquina({ nombre, tipo: 'lavadora_mediana', tamano: 'mediana' })));
+    const a = await notaAuto(2);
+    await asignar(a, a.cargas[0], l1);
+    await asignar(a, a.cargas[1], l2);
+    await api('patch', `/api/notas/${a.id}/activar-pendientes`, { maquina_id: l2 }).expect(200);
+    await api('patch', `/api/maquinas/${l2}/detener-ciclo`).expect(200);
+    expect(await estado(l2)).toBe('disponible');
+
+    await api('delete', `/api/notas/${a.id}/cargas/${a.cargas[1].id}`).expect(200);
+    expect(await estado(l2)).toBe('disponible');
+  });
+
   it('cancelar la nota apaga en el acto la que encendió y no arrancó', async () => {
     process.env.MAQUINAS_CRONOMETRO = 'off';
     try {
