@@ -13,12 +13,11 @@ const td = 'px-4 py-2.5 whitespace-nowrap';
 /**
  * Página Fichas: las que hay de cada tipo, las que quedaron dentro de cada
  * máquina (se recogen aquí) y el historial. `resumen` viene de GET /fichas; `onResumen` recibe el nuevo.
+ * `porRecoger` (la máquina, null = todas, undefined = nada) vive en la página: Recoger todas está en su encabezado.
  */
-export default function FichasPanel({ resumen, onResumen, esAdmin }) {
+export default function FichasPanel({ resumen, onResumen, esAdmin, porRecoger, setPorRecoger }) {
   const [recogiendo, setRecogiendo] = useState(null); // id de máquina o 'todas'
   const [error, setError] = useState('');
-  // Recoger pide confirmación: la máquina (o null = todas) que se va a vaciar.
-  const [porRecoger, setPorRecoger] = useState(undefined);
   /* La máquina cuyas fichas se ven en el modal (su id: tras recoger se toma la del resumen nuevo). */
   const [viendoId, setViendoId] = useState(null);
 
