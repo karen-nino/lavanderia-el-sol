@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { esTerminal, puedeLiquidar, puedeFinalizar, puedeFinalizarSinUsar, puedeEliminar } from './accionesNota';
+import { esTerminal, puedeLiquidar, puedeFinalizar, puedeFinalizarSinUsar, usoAlgunaMaquina, puedeEliminar } from './accionesNota';
 
 const nota = (estado, estado_pago) => ({ estado, estado_pago });
 
@@ -57,6 +57,13 @@ describe('acciones del detalle de una nota', () => {
     expect(puedeFinalizarSinUsar(auto({ estado_pago: 'PENDIENTE' }), true)).toBe(false);
     expect(puedeFinalizarSinUsar(auto({ tipo_servicio: 'POR_ENCARGO' }), true)).toBe(false);
     expect(puedeFinalizarSinUsar(auto({ cargas: [{ lavadora_id: null, secadora_id: 7 }] }), true)).toBe(false);
+  });
+
+  it('distingue la nota que nunca usó máquina de la que ya la soltó', () => {
+    expect(usoAlgunaMaquina({ cargas: [{ lavadora_id: null, secadora_id: null }] })).toBe(false);
+    expect(usoAlgunaMaquina({ cargas: [{}, { secadora_usada_id: 58 }] })).toBe(true);
+    expect(usoAlgunaMaquina({ cargas: [{ lavadora_usada_id: 53 }] })).toBe(true);
+    expect(usoAlgunaMaquina({})).toBe(false);
   });
 
   it('liquidar y finalizar nunca salen a la vez', () => {

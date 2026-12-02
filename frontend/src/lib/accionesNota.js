@@ -28,7 +28,7 @@ export const puedeFinalizar = (nota) =>
 
 /**
  * Admin Main: un Autoservicio cobrado que se quedó En espera sin ninguna
- * máquina asignada (el cliente no la usó) se finaliza directo.
+ * máquina asignada (no la usó, o ya la soltó) se finaliza directo.
  */
 export const puedeFinalizarSinUsar = (nota, esAdminMain) =>
   Boolean(esAdminMain)
@@ -36,6 +36,10 @@ export const puedeFinalizarSinUsar = (nota, esAdminMain) =>
   && nota?.estado === 'EN_ESPERA'
   && nota?.estado_pago === 'PAGADO'
   && (nota?.cargas ?? []).every(cg => !cg.lavadora_id && !cg.secadora_id);
+
+/** ¿Alguna carga ya usó una máquina? (la soltó al terminar, detenerla o en el cierre del día). */
+export const usoAlgunaMaquina = (nota) =>
+  (nota?.cargas ?? []).some(cg => cg.lavadora_usada_id || cg.secadora_usada_id);
 
 /**
  * Borrar es del Admin Main, en cualquier estado y en cualquier pantalla, salvo
