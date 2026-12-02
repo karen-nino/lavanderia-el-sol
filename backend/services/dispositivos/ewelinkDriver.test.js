@@ -261,6 +261,23 @@ describe('ewelinkDriver — lectura en lote', () => {
     expect(JSON.parse(fetchMock.mock.calls[1][1].body).thingList).toHaveLength(2);
   });
 
+  it('una orden mandada mientras llega la lectura en lote la deja sin valor', async () => {
+    let driverRef;
+    const fetchMock = vi.fn().mockImplementationOnce(async () => {
+      await new Promise((r) => setTimeout(r, 5));
+      driverRef.olvidarLectura({ device_id: 'd1' }); /* el apagado de Finalizar sale aquí */
+      return lote([['d1', 'on'], ['d2', 'off']]);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { driver } = await cargarDriver();
+    driverRef = driver;
+    await driver.precargarEstados([{ device_id: 'd1' }, { device_id: 'd2' }]);
+
+    expect(driver.leidoEnLote({ device_id: 'd1' })).toBeNull();
+    expect(driver.leidoEnLote({ device_id: 'd2' })).toEqual({ ok: true, estado: 'off' });
+  });
+
   it('fuera de línea se reporta así; lo que no vino se pregunta uno por uno', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(lote([['d1', 'on', false]]))

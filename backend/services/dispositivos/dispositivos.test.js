@@ -46,11 +46,14 @@ describe('ordenReciente', () => {
 
   it('deja de contar pasado el tiempo', async () => {
     vi.useFakeTimers();
-    const maq = { device_id: 'dev-orden-2' };
-    await dispositivos.encender(maq);
-    vi.advanceTimersByTime(61 * 1000);
-    expect(dispositivos.ordenReciente(maq)).toBe(false);
-    vi.useRealTimers();
+    try {
+      const maq = { device_id: 'dev-orden-2' };
+      await dispositivos.encender(maq);
+      vi.advanceTimersByTime(61 * 1000);
+      expect(dispositivos.ordenReciente(maq)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

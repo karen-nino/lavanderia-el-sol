@@ -51,6 +51,9 @@ function registrarLimite(error) {
 const precargados = new Map();
 const VIGENCIA_PRECARGA_MS = 90 * 1000;
 
+/** Cuándo (epoch ms) se le mandó la última orden a cada Sonoff, por device_id. */
+const ultimasOrdenes = new Map();
+
 /** Se renueva un día antes de que caduque. */
 const MARGEN_RENOVACION_MS = 24 * 60 * 60 * 1000;
 
@@ -200,6 +203,7 @@ export async function precargarEstados(maquinas) {
   }
   for (const { sucursal, lote } of lotes) {
     if (enPausaPorLimite()) return;
+    const pedidaEn = Date.now();
     try {
       const data = await llamarAuth('/v2/device/thing', {
         method: 'POST',
@@ -215,6 +219,8 @@ export async function precargarEstados(maquinas) {
       for (const t of data?.data?.thingList ?? []) {
         const d = t?.itemData;
         if (!d?.deviceid || !lote.includes(d.deviceid)) continue;
+        /* Pedida antes de una orden que salió mientras llegaba: ya es vieja. */
+        if ((ultimasOrdenes.get(d.deviceid) ?? 0) >= pedidaEn) continue;
         precargados.set(d.deviceid, { params: d.params ?? {}, online: d.online !== false, at: ahora });
       }
     } catch (err) {
@@ -235,9 +241,14 @@ export function leidoEnLote(maquina) {
   return valor === 'on' || valor === 'off' ? { ok: true, estado: valor } : null;
 }
 
-/** Descarta lo leído en lote de este Sonoff (se le acaba de mandar una orden). */
+/**
+ * Se le acaba de mandar una orden: descarta lo leído en lote de este Sonoff y
+ * lo que llegue de una lectura pedida antes.
+ */
 export function olvidarLectura(maquina) {
-  precargados.delete(maquina?.device_id);
+  if (!maquina?.device_id) return;
+  ultimasOrdenes.set(maquina.device_id, Date.now());
+  precargados.delete(maquina.device_id);
 }
 
 export async function estado(maquina) {
@@ -277,4 +288,5 @@ export function _reset() {
   sesion = null;
   limiteHasta = 0;
   precargados.clear();
+  ultimasOrdenes.clear();
 }
