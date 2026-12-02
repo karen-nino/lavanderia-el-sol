@@ -606,6 +606,8 @@ export async function sincronizarSonoff(maquinaId, { reconciliando = false } = {
       const real = await leerEnBarrido(maq);
       if (dispositivos.esSimulacion(maq)) return maq;
       if (real.ok && real.estado === 'off') {
+        /* Orden recién mandada (p. ej. Encender de Gestión): la lectura no la refleja aún. */
+        if (dispositivos.ordenReciente(maq)) return marcar(maq.id, 'enlazada');
         // Un encendido manual que ya apagaron se suelta en el acto (con una nota
         // en curso no: ese estado lo manda la nota).
         if (maq.encendida_manual_at && !(await notaEnCurso(maq.id))) {

@@ -275,6 +275,20 @@ describe('el encendido manual caduca', () => {
     expect(driver.encender).not.toHaveBeenCalled(); // no se le lleva la contraria
   });
 
+  it('recién encendida a mano (orden hace segundos) y la lectura dice apagada → NO la suelta', async () => {
+    filas.maquina = {
+      ...maquinaEnUso('enlazada'), estado: 'en_uso', encendida_manual_at: new Date().toISOString(),
+    };
+    driver.estado.mockResolvedValueOnce({ ok: true, estado: 'off' });
+    driver.ordenReciente.mockReturnValueOnce(true);
+
+    const res = await sincronizarSonoff(1, { reconciliando: true });
+
+    expect(res.encendida_manual_at).toBeTruthy();
+    expect(res.estado).toBe('en_uso');
+    expect(driver.encender).not.toHaveBeenCalled();
+  });
+
   it('la apagaron a mano pero una nota la está usando: NO la suelta', async () => {
     // Aquí el estado lo manda el flujo de la nota, no el relé: soltarla
     // ofrecería una máquina cargada.
