@@ -61,6 +61,7 @@ const driver = {
   apagar:   vi.fn(async () => ({ ok: true, estado: 'off' })),
   estado:   vi.fn(async () => ({ ok: true, estado: 'on' })),
   leidoEnLote: vi.fn(() => null),
+  ordenReciente: vi.fn(() => false),
   tieneDispositivo: (m) => Boolean(m?.device_id),
   esSimulacion: () => false,
 };
@@ -69,6 +70,7 @@ vi.mock('./dispositivos/index.js', () => ({
   apagar:   (...a) => driver.apagar(...a),
   estado:   (...a) => driver.estado(...a),
   leidoEnLote: (...a) => driver.leidoEnLote(...a),
+  ordenReciente: (...a) => driver.ordenReciente(...a),
   tieneDispositivo: (...a) => driver.tieneDispositivo(...a),
   esSimulacion: (...a) => driver.esSimulacion(...a),
 }));
@@ -152,6 +154,19 @@ describe('el barrido no apaga una máquina que alguien prendió', () => {
     expect(driver.apagar).not.toHaveBeenCalled();
     expect(res.estado).toBe('en_uso');           // ocupada: no se ofrece en notas
     expect(res.encendida_manual_at).toBeTruthy(); // y el barrido la respeta
+  });
+
+  it('recién finalizada (orden de apagado hace segundos) y la lectura dice encendida → NO la adopta', async () => {
+    /* Caso L4 Retiro 2026-12-02: el barrido leyó el relé antes del apagado de Finalizar. */
+    filas.maquina = { ...maquinaEnUso('enlazada'), estado: 'disponible' };
+    driver.estado.mockResolvedValueOnce({ ok: true, estado: 'on' });
+    driver.ordenReciente.mockReturnValueOnce(true);
+
+    const res = await sincronizarSonoff(1, { reconciliando: true });
+
+    expect(res.estado).toBe('disponible');
+    expect(res.encendida_manual_at).toBeFalsy();
+    expect(notificaciones).toHaveLength(0);
   });
 
   it('al adoptarla avisa una sola vez en la campana', async () => {

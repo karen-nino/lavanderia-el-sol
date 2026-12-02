@@ -35,6 +35,25 @@ describe('capa driver de dispositivos (index)', () => {
   });
 });
 
+describe('ordenReciente', () => {
+  it('cuenta como reciente la orden recién mandada a ese relé y no a otro', async () => {
+    const maq = { device_id: 'dev-orden', device_canal: 1 };
+    expect(dispositivos.ordenReciente(maq)).toBe(false);
+    await dispositivos.apagar(maq);
+    expect(dispositivos.ordenReciente(maq)).toBe(true);
+    expect(dispositivos.ordenReciente({ device_id: 'dev-orden', device_canal: 2 })).toBe(false);
+  });
+
+  it('deja de contar pasado el tiempo', async () => {
+    vi.useFakeTimers();
+    const maq = { device_id: 'dev-orden-2' };
+    await dispositivos.encender(maq);
+    vi.advanceTimersByTime(61 * 1000);
+    expect(dispositivos.ordenReciente(maq)).toBe(false);
+    vi.useRealTimers();
+  });
+});
+
 describe('nullDriver (simulación en memoria)', () => {
   const maq = { device_id: 'dev-sim' };
 

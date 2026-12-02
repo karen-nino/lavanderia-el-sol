@@ -235,6 +235,11 @@ export function leidoEnLote(maquina) {
   return valor === 'on' || valor === 'off' ? { ok: true, estado: valor } : null;
 }
 
+/** Descarta lo leído en lote de este Sonoff (se le acaba de mandar una orden). */
+export function olvidarLectura(maquina) {
+  precargados.delete(maquina?.device_id);
+}
+
 export async function estado(maquina) {
   if (!configCompleta()) return NO_CONFIGURADO;
   // Lo leído en lote por el barrido, si es reciente (se usa una sola vez).

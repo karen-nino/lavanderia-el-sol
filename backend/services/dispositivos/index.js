@@ -46,13 +46,38 @@ export const nombreDriver = (maquina) => {
  */
 export const esSimulacion = (maquina) => nombreDriver(maquina) !== 'ewelink';
 
+/** Cuánto dura una orden recién mandada como "reciente": 60 s. */
+const ORDEN_RECIENTE_MS = 60 * 1000;
+
+/** Cuándo (epoch ms) se le mandó la última orden a cada relé. */
+const ultimaOrden = new Map();
+const claveRele = (maquina) => `${maquina.device_id}:${maquina.device_canal ?? ''}`;
+
+/**
+ * Anota la orden y descarta lo leído en lote del Sonoff: esa lectura es de antes
+ * de la orden.
+ */
+function anotarOrden(maquina) {
+  ultimaOrden.set(claveRele(maquina), Date.now());
+  if (!esSimulacion(maquina)) ewelinkDriver.olvidarLectura(maquina);
+}
+
+/**
+ * ¿Se le mandó una orden a este relé hace poco? Entonces una lectura que la
+ * contradiga puede ser vieja (o la nube aún no se entera) y no prueba nada.
+ */
+export const ordenReciente = (maquina, ms = ORDEN_RECIENTE_MS) =>
+  tieneDispositivo(maquina) && Date.now() - (ultimaOrden.get(claveRele(maquina)) ?? 0) < ms;
+
 export async function encender(maquina) {
   if (!tieneDispositivo(maquina)) return SIN_ENLAZAR;
+  anotarOrden(maquina);
   return driverDe(maquina).encender(maquina);
 }
 
 export async function apagar(maquina) {
   if (!tieneDispositivo(maquina)) return SIN_ENLAZAR;
+  anotarOrden(maquina);
   return driverDe(maquina).apagar(maquina);
 }
 

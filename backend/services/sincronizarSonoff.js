@@ -634,6 +634,8 @@ export async function sincronizarSonoff(maquinaId, { reconciliando = false } = {
       const real = await leerEnBarrido(maq);
       if (dispositivos.esSimulacion(maq)) return maq;
       if (real.ok && real.estado === 'on') {
+        /* Orden recién mandada (p. ej. el apagado de Finalizar): la lectura no la refleja aún. */
+        if (dispositivos.ordenReciente(maq)) return marcar(maq.id, 'enlazada');
         return adoptarEncendidoManual(maq);
       }
       return marcar(maq.id, real.ok ? 'enlazada' : 'error', real.motivo);
