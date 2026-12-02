@@ -199,6 +199,8 @@ CON LA CAJA CERRADA, SALIDAS SOLO DEJA TERMINAR. No se agregan, cambian ni encie
         claves: ['arrancar', 'prender', 'acabar', 'terminar carga', 'secado'],
         cuerpo: `Con la máquina asignada, toca Iniciar. A partir de ahí la tarjeta muestra el tiempo corriendo.
 
+LAS MÁQUINAS DE FICHAS TAMBIÉN SE INICIAN. Funcionan solas en cuanto el cliente echa sus fichas, pero si no le das Iniciar la app no se entera: no queda que se usó, no se descuentan las fichas y la nota se queda esperando esa máquina. Si una de fichas lleva 10 minutos puesta sin iniciar, Salidas te lo recuerda con un recuadro amarillo.
+
 Cuando la máquina acaba, su tarjeta se pone VERDE y el botón te dice el siguiente paso:
 
 · INICIAR SECADO — si esa carga lleva secado.
@@ -210,7 +212,9 @@ Cuando terminas la ÚLTIMA carga de la nota:
 · AUTOSERVICIO — pasa sola a Finalizada si ya pagó; si debe, espera a que la cobres.
 ${E('· EDREDÓN — pasa sola a Por Entregar.\n')}· POR ENCARGO — se queda como está hasta que toques Procesado en la nota (ver "Marcar como procesada y avisar").
 
-Si una máquina se queda encendida y nadie la libera, el cierre automático de medianoche la suelta.`,
+Si una máquina se queda encendida y nadie la libera, el cierre automático de medianoche la suelta.
+
+En ese cierre, cada máquina de autoservicio que quedó puesta y nadie inició deja un aviso en la campana ("Máquina sin iniciar", con la nota y la máquina), porque al soltarla ya no se sabe cuál era. Y la nota de autoservicio ya cobrada que se quedó en espera sin nada pendiente pasa sola a Finalizada.`,
       },
       {
         id: 'maquina-ocupada',
