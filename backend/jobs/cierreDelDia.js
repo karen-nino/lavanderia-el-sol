@@ -4,6 +4,7 @@ import { sellarPasadasVivas, soltarVueltaSinArrancar } from '../db/pasadas.js';
 import {
   ventasDeSesion, totalesMovimientos, ingresosDeSesion, porEncargoPendienteDeSesion,
 } from '../controllers/caja.controller.js';
+import { hayCargasPendientes, cerrarNotaSinCargasPendientes } from '../controllers/notas.controller.js';
 
 /** Hora local del cierre del día: CIERRE_HORA (0-23) y TZ_NEGOCIO; por defecto, medianoche en México. */
 const TZ = process.env.TZ_NEGOCIO || 'America/Mexico_City';
@@ -21,11 +22,15 @@ const fmtFecha = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric
  * 1. Libera las máquinas en uso y saca sus notas del proceso (LISTA; Por Encargo
  *    vuelve a EN ESPERA, porque "Procesado" lo marca una persona).
  * 2. Suelta las máquinas asignadas que nunca arrancaron (la nota sigue viva).
+ * 3. Avisa en la campana de las cobradas que nunca se iniciaron (antes de soltarlas).
+ * 4. Finaliza el Autoservicio cobrado que se quedó En Espera sin nada pendiente.
  */
 export async function liberarMaquinasCierreDelDia() {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // Antes de soltar nada: lo cobrado que nadie inició se borra al soltarlo.
+    const avisosSinIniciar = await avisarCobradasSinIniciar(client);
     // Antes de soltarlas, cada máquina en marcha cierra su vuelta.
     const { rows: enMarcha } = await client.query(
       `SELECT id FROM maquinas WHERE estado = 'en_uso' AND en_uso_desde IS NOT NULL`
@@ -95,11 +100,30 @@ export async function liberarMaquinasCierreDelDia() {
     }
     const sueltas = sinArrancar.length;
 
+    // Autoservicio cobrado que ya usó máquina y se quedó En Espera sin nada
+    // pendiente: nadie más lo va a cerrar. Las que el barrido pasó a LISTA no entran.
+    const { rows: atoradas } = await client.query(
+      `SELECT n.id, n.sucursal FROM notas n
+        WHERE n.tipo_servicio = 'AUTOSERVICIO' AND n.estado = 'EN_ESPERA'
+          AND n.estado_pago = 'PAGADO'
+          AND EXISTS (SELECT 1 FROM nota_cargas nc WHERE nc.nota_id = n.id
+                       AND (nc.lavadora_usada_id IS NOT NULL OR nc.secadora_usada_id IS NOT NULL))
+        FOR UPDATE OF n`
+    );
+    let notasFinalizadas = 0;
+    for (const n of atoradas) {
+      if (await hayCargasPendientes(client, n.id)) continue;
+      await cerrarNotaSinCargasPendientes(client, n.id, { sucursal: n.sucursal, usuarioId: null });
+      notasFinalizadas += 1;
+    }
+
     await client.query('COMMIT');
     return {
       maquinasLiberadas: maquinas.rowCount,
       notasListas: notas.rowCount,
       cargasSueltas: sueltas,
+      avisosSinIniciar,
+      notasFinalizadas,
     };
   } catch (err) {
     await client.query('ROLLBACK');
@@ -107,6 +131,41 @@ export async function liberarMaquinasCierreDelDia() {
   } finally {
     client.release();
   }
+}
+
+/**
+ * Un aviso en la campana por cada máquina asignada a un Autoservicio cobrado
+ * que nadie inició. Las de fichas funcionan sin la app: el cliente pudo usarla
+ * sin que conste, y al soltarla el barrido borra cuál era.
+ *
+ * @returns {Promise<number>} cuántos avisos dejó.
+ */
+async function avisarCobradasSinIniciar(client) {
+  const { rows } = await client.query(
+    `SELECT n.folio, n.id AS nota_id, n.sucursal, m.id AS maquina_id, m.nombre, x.precio
+       FROM notas n
+       JOIN nota_cargas nc ON nc.nota_id = n.id
+       CROSS JOIN LATERAL (VALUES
+         (nc.lavadora_id, nc.lavadora_iniciada_at, nc.precio_lavadora),
+         (nc.secadora_id, nc.secadora_iniciada_at, nc.precio_secadora)
+       ) AS x(maquina_id, iniciada_at, precio)
+       JOIN maquinas m ON m.id = x.maquina_id
+      WHERE n.tipo_servicio = 'AUTOSERVICIO' AND n.estado_pago = 'PAGADO'
+        AND n.estado IN ('EN_ESPERA', 'LAVANDO', 'SECANDO')
+        AND x.iniciada_at IS NULL
+      ORDER BY n.id, nc.orden`
+  );
+  for (const r of rows) {
+    const folio = r.folio ?? `#${r.nota_id}`;
+    const cobro = Number(r.precio) > 0 ? ` (se cobró $${Number(r.precio).toFixed(2)})` : '';
+    await client.query(
+      `INSERT INTO notificaciones (tipo, mensaje, maquina_id, nota_folio, sucursal)
+       VALUES ('maquina_sin_iniciar', $1, $2, $3, $4)`,
+      [`Nota ${folio}: ${r.nombre} nunca se inició${cobro}. Si el cliente sí la usó, faltó darle Iniciar.`,
+        r.maquina_id, folio, r.sucursal]
+    );
+  }
+  return rows.length;
 }
 
 /**
@@ -189,6 +248,10 @@ export function iniciarCierreDelDia() {
       if (r.maquinasLiberadas > 0 || r.cargasSueltas > 0) {
         console.log(`[cierre] ${fecha}: ${r.maquinasLiberadas} máquina(s) liberada(s), ${r.notasListas} nota(s) a LISTA, ` +
                     `${r.cargasSueltas} carga(s) sin arrancar liberada(s)`);
+      }
+      if (r.avisosSinIniciar > 0 || r.notasFinalizadas > 0) {
+        console.log(`[cierre] ${fecha}: ${r.avisosSinIniciar} aviso(s) de máquina cobrada sin iniciar, ` +
+                    `${r.notasFinalizadas} Autoservicio(s) atorado(s) finalizado(s)`);
       }
     } catch (err) {
       console.error('[cierre] error al liberar máquinas:', err.message);

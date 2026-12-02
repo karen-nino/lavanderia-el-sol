@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
-import { pool, limpiarBase, seedSucursal, seedUsuario, seedLogin, seedMaquina, auth } from '../helpers.js';
+import { pool, limpiarBase, seedSucursal, seedUsuario, seedLogin, seedMaquina, auth, autoservicioLavando } from '../helpers.js';
 import { liberarMaquinasCierreDelDia, cerrarSesionesEmpleados, cerrarCajasAbiertas } from '../../jobs/cierreDelDia.js';
 
 let admin;
@@ -29,7 +29,9 @@ describe('liberarMaquinasCierreDelDia', () => {
     expect(arranque.body.estado).toBe('LAVANDO');
 
     const r = await liberarMaquinasCierreDelDia();
-    expect(r).toEqual({ maquinasLiberadas: 1, notasListas: 1, cargasSueltas: 0 });
+    expect(r).toEqual({
+      maquinasLiberadas: 1, notasListas: 1, cargasSueltas: 0, avisosSinIniciar: 0, notasFinalizadas: 0,
+    });
 
     // La nota quedó LISTA y la máquina disponible.
     const { rows: nota } = await pool.query('SELECT estado FROM notas WHERE id = $1', [creada.body.id]);
@@ -80,7 +82,81 @@ describe('liberarMaquinasCierreDelDia', () => {
 
   it('es idempotente: sin notas en proceso no cambia nada', async () => {
     const r = await liberarMaquinasCierreDelDia();
-    expect(r).toEqual({ maquinasLiberadas: 0, notasListas: 0, cargasSueltas: 0 });
+    expect(r).toEqual({
+      maquinasLiberadas: 0, notasListas: 0, cargasSueltas: 0, avisosSinIniciar: 0, notasFinalizadas: 0,
+    });
+  });
+});
+
+// Caso #0354 (Zapopan): al Autoservicio cobrado le agregaron una lavadora de
+// fichas que nadie inició. Funciona sin la app, así que la nota se quedaba En
+// Espera para siempre y el cierre borraba cuál máquina era sin decir nada.
+describe('cierre del día con una máquina cobrada que nunca se inició', () => {
+  async function notaConExtraSinIniciar(estado_pago) {
+    const { notaId, lavadoraId } = await autoservicioLavando({ token: admin.token });
+    const extraId = await seedMaquina({ nombre: 'L-extra', tipo: 'lavadora_mediana', tamano: 'mediana' });
+    await request(app).patch(`/api/notas/${notaId}/asignar-maquina`).set(auth(admin.token))
+      .send({ maquina_id: extraId, cobrar: true }).expect(200);
+    await pool.query('UPDATE notas SET estado_pago = $1 WHERE id = $2', [estado_pago, notaId]);
+    await request(app).patch(`/api/notas/${notaId}/terminar-lavado-final`).set(auth(admin.token))
+      .send({ lavadora_id: lavadoraId }).expect(200);
+    const { rows: [n] } = await pool.query('SELECT estado, folio FROM notas WHERE id = $1', [notaId]);
+    expect(n.estado).toBe('EN_ESPERA'); // espera la lavadora extra
+    return { notaId, folio: n.folio };
+  }
+
+  it('cobrada: deja aviso en la campana y finaliza la nota', async () => {
+    const { notaId, folio } = await notaConExtraSinIniciar('PAGADO');
+
+    const r = await liberarMaquinasCierreDelDia();
+    expect(r.avisosSinIniciar).toBe(1);
+    expect(r.notasFinalizadas).toBe(1);
+
+    const { rows: avisos } = await pool.query(
+      "SELECT mensaje, nota_folio, sucursal FROM notificaciones WHERE tipo = 'maquina_sin_iniciar'"
+    );
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0].nota_folio).toBe(folio);
+    expect(avisos[0].mensaje).toContain('L-extra nunca se inició');
+    expect(avisos[0].sucursal).toBe('centro');
+
+    const { rows: [n] } = await pool.query('SELECT estado FROM notas WHERE id = $1', [notaId]);
+    expect(n.estado).toBe('FINALIZADA');
+
+    // Correrlo otra vez no repite nada.
+    const otra = await liberarMaquinasCierreDelDia();
+    expect(otra.avisosSinIniciar).toBe(0);
+    expect(otra.notasFinalizadas).toBe(0);
+  });
+
+  it('sin cobrar: no avisa ni finaliza (la nota sigue esperando su cobro)', async () => {
+    const { notaId } = await notaConExtraSinIniciar('PENDIENTE');
+
+    const r = await liberarMaquinasCierreDelDia();
+    expect(r.avisosSinIniciar).toBe(0);
+    expect(r.notasFinalizadas).toBe(0);
+    const { rows: [n] } = await pool.query('SELECT estado FROM notas WHERE id = $1', [notaId]);
+    expect(n.estado).toBe('EN_ESPERA');
+  });
+
+  it('no finaliza la nota cobrada a la que todavía le falta un lavado pedido', async () => {
+    const lavadoraId = await seedMaquina({ nombre: 'L-sola', tipo: 'lavadora_mediana' });
+    const creada = await request(app).post('/api/notas').set(auth(admin.token)).send({
+      tipo_servicio: 'AUTOSERVICIO', tipo_prenda: 'ROPA', estado_pago: 'PENDIENTE',
+      cargas: [{ lavadora_tipo: 'mediana' }, { lavadora_tipo: 'mediana' }],
+    });
+    await request(app).patch(`/api/notas/${creada.body.id}/asignar-carga-maquina`).set(auth(admin.token))
+      .send({ carga_id: creada.body.cargas[0].id, slot: 'lavadora', maquina_id: lavadoraId });
+    await request(app).patch(`/api/notas/${creada.body.id}/activar-pendientes`).set(auth(admin.token))
+      .send({ maquina_id: lavadoraId });
+    await pool.query("UPDATE notas SET estado_pago = 'PAGADO' WHERE id = $1", [creada.body.id]);
+    await request(app).patch(`/api/notas/${creada.body.id}/terminar-lavado-final`).set(auth(admin.token))
+      .send({ lavadora_id: lavadoraId }).expect(200);
+
+    const r = await liberarMaquinasCierreDelDia();
+    expect(r.notasFinalizadas).toBe(0);
+    const { rows: [n] } = await pool.query('SELECT estado FROM notas WHERE id = $1', [creada.body.id]);
+    expect(n.estado).toBe('EN_ESPERA');
   });
 });
 

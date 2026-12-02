@@ -40,6 +40,9 @@ function unidadDeRenglon(p) {
  */
 const MOSTRAR_DETENER_CICLO = true;
 
+/** Minutos que una máquina de fichas cobrada puede seguir sin Iniciar antes del aviso. */
+const MIN_FICHAS_SIN_INICIAR = 10;
+
 const BADGE_MAQUINA_ESTADO = {
   // Asignada a la carga pero sin iniciar: gris.
   disponible:    { label: 'En espera',     cls: 'bg-gray-100 text-gray-600',   dot: 'bg-gray-400'  },
@@ -736,6 +739,7 @@ export default function Salidas() {
               // Identifica la vuelta, no la máquina (puede repetirse).
               pasadaId: u.id,
               actual: Boolean(u.actual),
+              asignada_at: u.asignada_at ?? null,
               // Hueco de la vuelta, para saber si quedó libre.
               slot: u.slot,
               nombre: u.nombre,
@@ -879,6 +883,15 @@ export default function Salidas() {
                   : tiempos.mediana;
     return now - new Date(m.en_uso_desde).getTime() >= Math.max(0, Number(minutos) || 0) * 60000;
   };
+
+  /**
+   * Autoservicio cobrado con una máquina de fichas puesta y sin Iniciar desde
+   * hace rato: funciona sin la app, así que el cliente pudo usarla sin que conste.
+   */
+  const fichasSinIniciar = (m) => esAutoservicio && nota?.estado_pago === 'PAGADO'
+    && m.actual && m.solo_fichas && m.estado === 'disponible' && !m.esperandoArranque
+    && !m.tomadaPor && Boolean(m.asignada_at)
+    && now - new Date(m.asignada_at).getTime() >= MIN_FICHAS_SIN_INICIAR * 60000;
 
   // ¿La de cronómetro ya pasó su tope?
   const topeAlcanzado = (m) => Boolean(m.cronometro && m.en_uso_desde && m.ciclo_minutos)
@@ -1248,6 +1261,11 @@ export default function Salidas() {
                       {m.esperandoArranque && (
                         <span className="text-sm font-medium text-green-700 basis-full">
                           Encendida. Carga la ropa, arráncala y dale a Iniciar.
+                        </span>
+                      )}
+                      {fichasSinIniciar(m) && (
+                        <span className="text-sm font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 basis-full">
+                          Cobrada y sin iniciar. ¿El cliente ya echó sus fichas? Dale a Iniciar para que cuente.
                         </span>
                       )}
                       {m.cronometro && m.estado === 'en_uso' && !m.esperandoArranque && !m.tomadaPor && (

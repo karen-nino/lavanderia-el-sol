@@ -378,6 +378,7 @@ const sevCls = (sev) =>
   : sev === 'noencendio' ? 'bg-light-red text-red'
   : sev === 'tope'      ? 'bg-light-blue text-blue'
   : sev === 'manual'    ? 'bg-light-blue text-blue'
+  : sev === 'siniciar'  ? 'bg-light-bronce text-bronce'
   : 'bg-light-bronce text-bronce';
 const sevBadge = (sev) =>
     sev === 'agotado'   ? 'Agotado'
@@ -389,6 +390,7 @@ const sevBadge = (sev) =>
   : sev === 'noencendio' ? 'No encendió'
   : sev === 'tope'      ? 'Tope alcanzado'
   : sev === 'manual'    ? 'Encendida a mano'
+  : sev === 'siniciar'  ? 'Sin iniciar'
   : 'Por agotarse';
 const AlertTriangle = (
   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -846,6 +848,13 @@ export default function Layout() {
                   :                                   { title: 'Encendida a mano',    severity: 'manual' }),
                 to: '/maquinas', accionLabel: 'Ver máquinas',
                 detalles: [
+                  { label: 'Máquina',      value: n.maquina_nombre ?? '—' },
+                  { label: 'Fecha y hora', value: fechaHora },
+                ] }
+        : n.tipo === 'maquina_sin_iniciar'
+            ? { title: 'Cobrada sin iniciar', severity: 'siniciar', to: '/notas', accionLabel: 'Ver notas',
+                detalles: [
+                  { label: 'Nota',         value: n.nota_folio ?? '—' },
                   { label: 'Máquina',      value: n.maquina_nombre ?? '—' },
                   { label: 'Fecha y hora', value: fechaHora },
                 ] }

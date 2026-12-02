@@ -152,7 +152,7 @@ const SQL_SUCURSALES_ETIQUETA_EDREDON =
  * Un servicio Por Encargo sin máquina no cuenta: sus máquinas se manejan
  * aparte en Salidas.
  */
-async function hayCargasPendientes(client, notaId) {
+export async function hayCargasPendientes(client, notaId) {
   const { rows } = await client.query(
     `SELECT ${sqlHayCargasPendientes('$1')} AS pendientes`,
     [notaId]
@@ -200,7 +200,7 @@ async function estadoAlTerminarCargas(client, notaId) {
  * Cierra la nota sin cargas pendientes y devuelve su estado. Si queda
  * FINALIZADA, descuenta sus productos del inventario.
  */
-async function cerrarNotaSinCargasPendientes(client, notaId, { sucursal, usuarioId }) {
+export async function cerrarNotaSinCargasPendientes(client, notaId, { sucursal, usuarioId }) {
   const estado = await estadoAlTerminarCargas(client, notaId);
   if (estado === 'FINALIZADA') {
     await consumirProductosDeNota(client, notaId, sucursal, usuarioId);
