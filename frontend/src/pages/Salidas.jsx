@@ -40,7 +40,7 @@ function unidadDeRenglon(p) {
  */
 const MOSTRAR_DETENER_CICLO = true;
 
-/** Minutos que una máquina de fichas cobrada puede seguir sin Iniciar antes del aviso. */
+/** Minutos que una máquina de fichas puesta puede seguir sin Iniciar antes del aviso. */
 const MIN_FICHAS_SIN_INICIAR = 10;
 
 const BADGE_MAQUINA_ESTADO = {
@@ -885,10 +885,11 @@ export default function Salidas() {
   };
 
   /**
-   * Autoservicio cobrado con una máquina de fichas puesta y sin Iniciar desde
-   * hace rato: funciona sin la app, así que el cliente pudo usarla sin que conste.
+   * Autoservicio con una máquina de fichas puesta y sin Iniciar desde hace rato
+   * (cobrada o no: se suele cobrar al final). Funciona sin la app, así que el
+   * cliente pudo usarla sin que conste.
    */
-  const fichasSinIniciar = (m) => esAutoservicio && nota?.estado_pago === 'PAGADO'
+  const fichasSinIniciar = (m) => esAutoservicio
     && m.actual && m.solo_fichas && m.estado === 'disponible' && !m.esperandoArranque
     && !m.tomadaPor && Boolean(m.asignada_at)
     && now - new Date(m.asignada_at).getTime() >= MIN_FICHAS_SIN_INICIAR * 60000;
@@ -1265,7 +1266,7 @@ export default function Salidas() {
                       )}
                       {fichasSinIniciar(m) && (
                         <span className="text-sm font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 basis-full">
-                          Cobrada y sin iniciar. ¿El cliente ya echó sus fichas? Dale a Iniciar para que cuente.
+                          Lleva rato sin iniciar. ¿El cliente ya echó sus fichas? Dale a Iniciar para que cuente.
                         </span>
                       )}
                       {m.cronometro && m.estado === 'en_uso' && !m.esperandoArranque && !m.tomadaPor && (

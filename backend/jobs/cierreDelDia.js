@@ -22,15 +22,15 @@ const fmtFecha = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric
  * 1. Libera las máquinas en uso y saca sus notas del proceso (LISTA; Por Encargo
  *    vuelve a EN ESPERA, porque "Procesado" lo marca una persona).
  * 2. Suelta las máquinas asignadas que nunca arrancaron (la nota sigue viva).
- * 3. Avisa en la campana de las cobradas que nunca se iniciaron (antes de soltarlas).
+ * 3. Avisa en la campana de las máquinas de Autoservicio que nunca se iniciaron (antes de soltarlas).
  * 4. Finaliza el Autoservicio cobrado que se quedó En Espera sin nada pendiente.
  */
 export async function liberarMaquinasCierreDelDia() {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    // Antes de soltar nada: lo cobrado que nadie inició se borra al soltarlo.
-    const avisosSinIniciar = await avisarCobradasSinIniciar(client);
+    // Antes de soltar nada: la máquina que nadie inició se borra al soltarla.
+    const avisosSinIniciar = await avisarMaquinasSinIniciar(client);
     // Antes de soltarlas, cada máquina en marcha cierra su vuelta.
     const { rows: enMarcha } = await client.query(
       `SELECT id FROM maquinas WHERE estado = 'en_uso' AND en_uso_desde IS NOT NULL`
@@ -134,15 +134,17 @@ export async function liberarMaquinasCierreDelDia() {
 }
 
 /**
- * Un aviso en la campana por cada máquina asignada a un Autoservicio cobrado
- * que nadie inició. Las de fichas funcionan sin la app: el cliente pudo usarla
- * sin que conste, y al soltarla el barrido borra cuál era.
+ * Un aviso en la campana por cada máquina asignada a un Autoservicio que nadie
+ * inició, cobrado o no (se suele cobrar al final). Las de fichas funcionan sin
+ * la app: el cliente pudo usarla sin que conste, y al soltarla el barrido borra
+ * cuál era.
  *
  * @returns {Promise<number>} cuántos avisos dejó.
  */
-async function avisarCobradasSinIniciar(client) {
+async function avisarMaquinasSinIniciar(client) {
   const { rows } = await client.query(
-    `SELECT n.folio, n.id AS nota_id, n.sucursal, m.id AS maquina_id, m.nombre, x.precio
+    `SELECT n.folio, n.id AS nota_id, n.sucursal, n.estado_pago,
+            m.id AS maquina_id, m.nombre, x.precio
        FROM notas n
        JOIN nota_cargas nc ON nc.nota_id = n.id
        CROSS JOIN LATERAL (VALUES
@@ -150,14 +152,16 @@ async function avisarCobradasSinIniciar(client) {
          (nc.secadora_id, nc.secadora_iniciada_at, nc.precio_secadora)
        ) AS x(maquina_id, iniciada_at, precio)
        JOIN maquinas m ON m.id = x.maquina_id
-      WHERE n.tipo_servicio = 'AUTOSERVICIO' AND n.estado_pago = 'PAGADO'
+      WHERE n.tipo_servicio = 'AUTOSERVICIO'
         AND n.estado IN ('EN_ESPERA', 'LAVANDO', 'SECANDO')
         AND x.iniciada_at IS NULL
       ORDER BY n.id, nc.orden`
   );
   for (const r of rows) {
     const folio = r.folio ?? `#${r.nota_id}`;
-    const cobro = Number(r.precio) > 0 ? ` (se cobró $${Number(r.precio).toFixed(2)})` : '';
+    const monto = `$${Number(r.precio).toFixed(2)}`;
+    const cobro = Number(r.precio) <= 0 ? ''
+      : r.estado_pago === 'PAGADO' ? ` (se cobró ${monto})` : ` (${monto} por cobrar)`;
     await client.query(
       `INSERT INTO notificaciones (tipo, mensaje, maquina_id, nota_folio, sucursal)
        VALUES ('maquina_sin_iniciar', $1, $2, $3, $4)`,

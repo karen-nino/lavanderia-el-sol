@@ -852,7 +852,7 @@ export default function Layout() {
                   { label: 'Fecha y hora', value: fechaHora },
                 ] }
         : n.tipo === 'maquina_sin_iniciar'
-            ? { title: 'Cobrada sin iniciar', severity: 'siniciar', to: '/notas', accionLabel: 'Ver notas',
+            ? { title: 'Máquina sin iniciar', severity: 'siniciar', to: '/notas', accionLabel: 'Ver notas',
                 detalles: [
                   { label: 'Nota',         value: n.nota_folio ?? '—' },
                   { label: 'Máquina',      value: n.maquina_nombre ?? '—' },

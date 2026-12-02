@@ -117,7 +117,7 @@ describe('cierre del día con una máquina cobrada que nunca se inició', () => 
     );
     expect(avisos).toHaveLength(1);
     expect(avisos[0].nota_folio).toBe(folio);
-    expect(avisos[0].mensaje).toContain('L-extra nunca se inició');
+    expect(avisos[0].mensaje).toContain('L-extra nunca se inició (se cobró');
     expect(avisos[0].sucursal).toBe('centro');
 
     const { rows: [n] } = await pool.query('SELECT estado FROM notas WHERE id = $1', [notaId]);
@@ -129,12 +129,17 @@ describe('cierre del día con una máquina cobrada que nunca se inició', () => 
     expect(otra.notasFinalizadas).toBe(0);
   });
 
-  it('sin cobrar: no avisa ni finaliza (la nota sigue esperando su cobro)', async () => {
+  // En Zapopan se suele cobrar al final: el aviso sale igual, pero sin finalizar.
+  it('sin cobrar: avisa (por cobrar) y no finaliza (la nota sigue esperando su cobro)', async () => {
     const { notaId } = await notaConExtraSinIniciar('PENDIENTE');
 
     const r = await liberarMaquinasCierreDelDia();
-    expect(r.avisosSinIniciar).toBe(0);
+    expect(r.avisosSinIniciar).toBe(1);
     expect(r.notasFinalizadas).toBe(0);
+    const { rows: [aviso] } = await pool.query(
+      "SELECT mensaje FROM notificaciones WHERE tipo = 'maquina_sin_iniciar'"
+    );
+    expect(aviso.mensaje).toContain('por cobrar');
     const { rows: [n] } = await pool.query('SELECT estado FROM notas WHERE id = $1', [notaId]);
     expect(n.estado).toBe('EN_ESPERA');
   });
