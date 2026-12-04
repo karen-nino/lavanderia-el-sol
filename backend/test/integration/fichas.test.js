@@ -296,13 +296,13 @@ describe('Ajustes → Fichas', () => {
   });
 
   it('el admin fija cuántas fichas hay en una sucursal y queda en el historial', async () => {
-    const res = await api('patch', '/api/fichas/sucursales/centro', { fichas_disponibles: 107 });
+    const res = await api('patch', '/api/fichas/sucursales/centro', { fichas_total: 107 });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ fichas_disponibles: 107, fichas_dentro: 0 });
     const { rows: [mov] } = await pool.query(`SELECT tipo, cantidad, disponibles_despues FROM fichas_movimientos`);
     expect(mov).toEqual({ tipo: 'ajuste', cantidad: 97, disponibles_despues: 107 });
-    await api('patch', '/api/fichas/sucursales/centro', { fichas_disponibles: 'muchas' }).expect(400);
-    await api('patch', '/api/fichas/sucursales/centro', { fichas_disponibles: 5 }, empleado.token).expect(403);
+    await api('patch', '/api/fichas/sucursales/centro', { fichas_total: 'muchas' }).expect(400);
+    await api('patch', '/api/fichas/sucursales/centro', { fichas_total: 5 }, empleado.token).expect(403);
   });
 });
 
@@ -317,7 +317,7 @@ describe('tipos de ficha (mig. 179)', () => {
 
   it('la máquina usa y recoge las fichas de su tipo, no las generales', async () => {
     const amarilla = await crearTipo('Secadora Amarilla');
-    await api('patch', `/api/fichas/tipos/${amarilla}`, { disponibles: 5 }).expect(200);
+    await api('patch', `/api/fichas/tipos/${amarilla}`, { total: 5 }).expect(200);
     await api('patch', `/api/fichas/maquinas/${secadora}`, { ficha_tipo_id: amarilla }).expect(200);
 
     const nota = await notaConSecadora();
@@ -338,6 +338,23 @@ describe('tipos de ficha (mig. 179)', () => {
     ]);
   });
 
+  it('Ajustes captura el total: las de dentro de las máquinas se restan solas', async () => {
+    const amarilla = await crearTipo('Secadora Amarilla');
+    await api('patch', `/api/fichas/tipos/${amarilla}`, { total: 5 }).expect(200);
+    await api('patch', `/api/fichas/maquinas/${secadora}`, { ficha_tipo_id: amarilla }).expect(200);
+    const nota = await notaConSecadora();
+    await api('patch', `/api/notas/${nota}/activar-pendientes`, { maquina_id: secadora, fichas: 2 }).expect(200);
+
+    const res = await api('patch', `/api/fichas/tipos/${amarilla}`, { total: 8 }).expect(200);
+    expect(res.body.tipos).toEqual([{ id: amarilla, nombre: 'Secadora Amarilla', disponibles: 6, dentro: 2 }]);
+    const { rows: [mov] } = await pool.query(`SELECT cantidad, disponibles_despues FROM fichas_movimientos ORDER BY id DESC LIMIT 1`);
+    expect(mov).toEqual({ cantidad: 3, disponibles_despues: 6 });
+
+    const menos = await api('patch', `/api/fichas/tipos/${amarilla}`, { total: 1 }).expect(400);
+    expect(menos.body.message).toMatch(/Hay 2 dentro/);
+    expect(await disponiblesDe(amarilla)).toBe(6);
+  });
+
   it('no se cambia el tipo de una máquina con fichas dentro', async () => {
     const amarilla = await crearTipo('Secadora Amarilla');
     const nota = await notaConSecadora();
@@ -351,9 +368,9 @@ describe('tipos de ficha (mig. 179)', () => {
     const blanca = await crearTipo('Secadora Blanca');
     await api('post', '/api/fichas/sucursales/centro/tipos', { nombre: 'secadora  blanca' }).expect(409);
     await api('post', '/api/fichas/sucursales/centro/tipos', { nombre: '  ' }).expect(400);
-    await api('patch', `/api/fichas/tipos/${blanca}`, { disponibles: 4 }).expect(200);
+    await api('patch', `/api/fichas/tipos/${blanca}`, { total: 4 }).expect(200);
     await api('delete', `/api/fichas/tipos/${blanca}`).expect(400);
-    await api('patch', `/api/fichas/tipos/${blanca}`, { disponibles: 0, nombre: 'Blanca' }).expect(200);
+    await api('patch', `/api/fichas/tipos/${blanca}`, { total: 0, nombre: 'Blanca' }).expect(200);
     await api('patch', `/api/fichas/maquinas/${secadora}`, { ficha_tipo_id: blanca }).expect(200);
     const res = await api('delete', `/api/fichas/tipos/${blanca}`).expect(200);
     expect(res.body.tipos).toEqual([]);
@@ -363,7 +380,7 @@ describe('tipos de ficha (mig. 179)', () => {
   it('solo el admin maneja los tipos', async () => {
     await api('post', '/api/fichas/sucursales/centro/tipos', { nombre: 'Redonda' }, empleado.token).expect(403);
     const redonda = await crearTipo('Redonda');
-    await api('patch', `/api/fichas/tipos/${redonda}`, { disponibles: 3 }, empleado.token).expect(403);
+    await api('patch', `/api/fichas/tipos/${redonda}`, { total: 3 }, empleado.token).expect(403);
     await api('patch', `/api/fichas/maquinas/${secadora}`, { ficha_tipo_id: redonda }, empleado.token).expect(403);
     await api('delete', `/api/fichas/tipos/${redonda}`, null, empleado.token).expect(403);
   });

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { api } from '../lib/api';
-import { textoFichas } from '../lib/fichas';
 import Selector from './Selector';
 import ConfirmacionModal from './ConfirmacionModal';
 
@@ -10,10 +9,11 @@ const BOTON_CLS = 'flex-shrink-0 px-5 py-3.5 rounded-lg bg-blue text-white text-
 const SIN_TIPO = 'sin';
 
 /**
- * Campo de cuántas fichas hay con su Guardar: `valor` es el guardado y
- * `onGuardar(n)` guarda el nuevo; "Guardado ✓" un momento al terminar.
+ * Campo de cuántas fichas hay en total con su Guardar: `valor` es el guardado,
+ * `minimo` las de dentro de las máquinas y `onGuardar(n)` guarda el nuevo;
+ * "Guardado ✓" un momento al terminar.
  */
-function CampoTotal({ valor, etiquetaAria, inputCls, deshabilitado, onGuardar }) {
+function CampoTotal({ valor, minimo = 0, etiquetaAria, inputCls, deshabilitado, onGuardar }) {
   const [texto, setTexto] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [ok, setOk] = useState(false);
@@ -34,7 +34,7 @@ function CampoTotal({ valor, etiquetaAria, inputCls, deshabilitado, onGuardar })
   return (
     <div className="flex items-center gap-2">
       <input
-        type="number" inputMode="numeric" min="0" step="1" value={actual}
+        type="number" inputMode="numeric" min={minimo} step="1" value={actual}
         aria-label={etiquetaAria}
         disabled={deshabilitado}
         onChange={e => setTexto(e.target.value)}
@@ -148,7 +148,7 @@ export default function TiposFicha({ sucursal: s, inputCls, soloConsulta = false
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-base font-medium text-gray-800 truncate">{t.nombre}</p>
-                      {t.dentro > 0 && <p className="text-sm text-gray-500">{textoFichas(t.dentro)} dentro de las máquinas</p>}
+                      {t.dentro > 0 && <p className="text-sm text-gray-500">Sueltas: {t.disponibles} · dentro de las máquinas: {t.dentro}</p>}
                     </div>
                     {!soloConsulta && (
                       <div className="flex items-center gap-3 flex-shrink-0">
@@ -161,11 +161,12 @@ export default function TiposFicha({ sucursal: s, inputCls, soloConsulta = false
                   </div>
                 )}
                 <CampoTotal
-                  valor={t.disponibles}
-                  etiquetaAria={`Fichas ${t.nombre} disponibles`}
+                  valor={t.disponibles + t.dentro}
+                  minimo={t.dentro}
+                  etiquetaAria={`Fichas ${t.nombre} en total`}
                   inputCls={inputCls}
                   deshabilitado={soloConsulta}
-                  onGuardar={(n) => enviar(() => api.patch(`/fichas/tipos/${t.id}`, { disponibles: n }))}
+                  onGuardar={(n) => enviar(() => api.patch(`/fichas/tipos/${t.id}`, { total: n }))}
                 />
               </div>
             ))}
@@ -187,26 +188,27 @@ export default function TiposFicha({ sucursal: s, inputCls, soloConsulta = false
           </div>
         )}
         <p className="text-sm text-gray-400 mt-1">
-          Las que hay de cada tipo para usar, sin contar las que están dentro de las máquinas.
+          Las que hay de cada tipo en total, contando las que están dentro de las máquinas.
         </p>
       </div>
 
       {/* Conteo general, para las máquinas que no tienen tipo. */}
       {verSinTipo && (
         <div>
-          <p className="text-sm font-medium text-gray-700 mb-1.5">{s.tipos.length > 0 ? 'Fichas sin tipo' : 'Fichas disponibles'}</p>
+          <p className="text-sm font-medium text-gray-700 mb-1.5">{s.tipos.length > 0 ? 'Fichas sin tipo' : 'Fichas en total'}</p>
           <CampoTotal
-            valor={s.fichas_disponibles}
+            valor={s.fichas_disponibles + s.fichas_dentro}
+            minimo={s.fichas_dentro}
             etiquetaAria={`Fichas sin tipo en ${s.nombre}`}
             inputCls={inputCls}
             deshabilitado={soloConsulta}
-            onGuardar={(n) => enviar(() => api.patch(`/fichas/sucursales/${s.slug}`, { fichas_disponibles: n }))}
+            onGuardar={(n) => enviar(() => api.patch(`/fichas/sucursales/${s.slug}`, { fichas_total: n }))}
           />
           <p className="text-sm text-gray-400 mt-1">
             {s.tipos.length > 0
               ? 'Las usan las máquinas que no tienen tipo de ficha. Si ya todas tienen, ponlo en 0.'
-              : 'Las que hay para usar, sin contar las que están dentro de las máquinas.'}
-            {s.fichas_dentro > 0 ? ` Dentro de las máquinas: ${s.fichas_dentro}.` : ''}
+              : 'Las que hay en total, contando las que están dentro de las máquinas.'}
+            {s.fichas_dentro > 0 ? ` Sueltas: ${s.fichas_disponibles} · dentro de las máquinas: ${s.fichas_dentro}.` : ''}
           </p>
         </div>
       )}

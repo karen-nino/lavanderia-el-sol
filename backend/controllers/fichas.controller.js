@@ -276,16 +276,16 @@ export const getSucursalesFichas = async (req, res) => {
   }
 };
 
-/** Encender o apagar las fichas (`usa_fichas`) y/o fijar cuántas hay sin tipo (`fichas_disponibles`, queda en el historial). */
+/** Encender o apagar las fichas (`usa_fichas`) y/o fijar cuántas hay sin tipo en total (`fichas_total`, sueltas + dentro; queda en el historial). */
 export const setUsaFichas = async (req, res) => {
-  const { usa_fichas, fichas_disponibles } = req.body ?? {};
-  if (usa_fichas === undefined && fichas_disponibles === undefined) {
+  const { usa_fichas, fichas_total } = req.body ?? {};
+  if (usa_fichas === undefined && fichas_total === undefined) {
     return res.status(400).json({ message: 'No hay cambios que guardar.' });
   }
   if (usa_fichas !== undefined && typeof usa_fichas !== 'boolean') {
     return res.status(400).json({ message: 'Indica si la sucursal usa fichas.' });
   }
-  const total = fichas_disponibles === undefined ? null : Number(fichas_disponibles);
+  const total = fichas_total === undefined ? null : Number(fichas_total);
   if (total !== null && (!Number.isInteger(total) || total < 0 || total > 100000)) {
     return res.status(400).json({ message: 'Escribe cuántas fichas hay: un número entero de 0 en adelante.' });
   }
@@ -303,12 +303,14 @@ export const setUsaFichas = async (req, res) => {
       await client.query('UPDATE sucursales SET usa_fichas = $2 WHERE slug = $1', [req.params.slug, usa_fichas]);
     }
     if (total !== null) {
-      await ajustarFichas(client, { sucursal: req.params.slug, disponibles: total, usuarioId: req.user.id });
+      const disponibles = await sueltasDelTotal(client, { sucursal: req.params.slug, fichaTipoId: null, total });
+      await ajustarFichas(client, { sucursal: req.params.slug, disponibles, usuarioId: req.user.id });
     }
     await client.query('COMMIT');
     res.json(await filaPorSlug(pool, req.params.slug));
   } catch (err) {
     await client.query('ROLLBACK');
+    if (err.status) return res.status(err.status).json({ message: err.message });
     console.error('setUsaFichas error:', err);
     res.status(500).json({ message: 'No se pudo guardar. Intenta de nuevo.' });
   } finally {
@@ -329,6 +331,22 @@ const leerTotal = (v) => {
 };
 
 const NOMBRE_REPETIDO = 'Ya hay un tipo de ficha con ese nombre en esta sucursal.';
+
+/**
+ * Sueltas que quedan si en total hay `total` (sueltas + dentro de las máquinas)
+ * del tipo `fichaTipoId` (null = sin tipo); con menos que las de dentro, 400.
+ */
+async function sueltasDelTotal(client, { sucursal, fichaTipoId, total }) {
+  const { rows: [{ dentro }] } = await client.query(
+    `SELECT COALESCE(SUM(fichas_dentro), 0)::int AS dentro FROM maquinas
+      WHERE sucursal = $1 AND ficha_tipo_id IS NOT DISTINCT FROM $2`,
+    [sucursal, fichaTipoId]
+  );
+  if (total < dentro) {
+    throw fallo(400, `Hay ${dentro} dentro de las máquinas: el total no puede ser menos. Si ya no están, primero recógelas.`);
+  }
+  return total - dentro;
+}
 
 /** Corre `fn(client)` en una transacción; los errores con `status` se devuelven tal cual. */
 async function enTransaccion(res, mensaje, fn) {
@@ -365,9 +383,9 @@ export const crearTipo = (req, res) => {
   });
 };
 
-/** Renombrar (`nombre`) y/o fijar cuántas hay (`disponibles`, queda en el historial). */
+/** Renombrar (`nombre`) y/o fijar cuántas hay en total (`total`, sueltas + dentro; queda en el historial). */
 export const editarTipo = (req, res) => {
-  const { nombre: nombreBody, disponibles: totalBody } = req.body ?? {};
+  const { nombre: nombreBody, total: totalBody } = req.body ?? {};
   if (nombreBody === undefined && totalBody === undefined) {
     return res.status(400).json({ message: 'No hay cambios que guardar.' });
   }
@@ -386,7 +404,8 @@ export const editarTipo = (req, res) => {
     if (!tipo) throw fallo(404, 'No se encontró el tipo de ficha.');
     if (nombre) await client.query('UPDATE fichas_tipos SET nombre = $2 WHERE id = $1', [tipo.id, nombre]);
     if (total !== null) {
-      await ajustarFichas(client, { sucursal: tipo.sucursal, disponibles: total, usuarioId: req.user.id, fichaTipoId: tipo.id });
+      const disponibles = await sueltasDelTotal(client, { sucursal: tipo.sucursal, fichaTipoId: tipo.id, total });
+      await ajustarFichas(client, { sucursal: tipo.sucursal, disponibles, usuarioId: req.user.id, fichaTipoId: tipo.id });
     }
     return tipo.sucursal;
   });
