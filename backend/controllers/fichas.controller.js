@@ -15,14 +15,14 @@ import pool from '../db/pool.js';
 import { soloFichasSql } from '../db/sqlMaquina.js';
 import { recogerFichas, ajustarFichas } from '../services/fichas.js';
 
-/** Tipos de ficha de la sucursal con sus disponibles y las que están dentro de sus máquinas. */
+/** Tipos de ficha de la sucursal (por su orden, mig. 181) con sus disponibles y las que están dentro de sus máquinas. */
 async function tiposDeFicha(client, sucursal) {
   const { rows } = await client.query(
     `SELECT ft.id, ft.nombre, ft.disponibles,
             COALESCE((SELECT SUM(m.fichas_dentro) FROM maquinas m WHERE m.ficha_tipo_id = ft.id), 0)::int AS dentro
        FROM fichas_tipos ft
       WHERE ft.sucursal = $1
-      ORDER BY ft.nombre`,
+      ORDER BY ft.orden, ft.nombre`,
     [sucursal]
   );
   return rows;
@@ -378,7 +378,11 @@ export const crearTipo = (req, res) => {
       'SELECT slug FROM sucursales WHERE slug = $1 AND oculta = FALSE', [req.params.slug]
     );
     if (rows.length === 0) throw fallo(404, 'No se encontró la sucursal.');
-    await client.query('INSERT INTO fichas_tipos (sucursal, nombre) VALUES ($1, $2)', [req.params.slug, nombre]);
+    await client.query(
+      `INSERT INTO fichas_tipos (sucursal, nombre, orden)
+       VALUES ($1, $2, (SELECT COALESCE(MAX(orden), 0) + 1 FROM fichas_tipos WHERE sucursal = $1))`,
+      [req.params.slug, nombre]
+    );
     return req.params.slug;
   });
 };

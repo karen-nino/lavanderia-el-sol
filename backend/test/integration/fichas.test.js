@@ -377,6 +377,13 @@ describe('tipos de ficha (mig. 179)', () => {
     expect(res.body.maquinas.find(m => m.id === secadora).ficha_tipo_id).toBeNull();
   });
 
+  it('los tipos salen por su orden y uno nuevo va al final (mig. 181)', async () => {
+    await crearTipo('Secadora Amarilla');
+    await crearTipo('Lavadora Cuadrada');
+    const res = await api('get', '/api/fichas', null, empleado.token).expect(200);
+    expect(res.body.tipos.map(t => t.nombre)).toEqual(['Secadora Amarilla', 'Lavadora Cuadrada']);
+  });
+
   it('solo el admin maneja los tipos', async () => {
     await api('post', '/api/fichas/sucursales/centro/tipos', { nombre: 'Redonda' }, empleado.token).expect(403);
     const redonda = await crearTipo('Redonda');
