@@ -684,8 +684,10 @@ export const createMaquina = async (req, res) => {
 };
 
 /**
- * ¿Se puede pasar a mantenimiento? Solo apagada para la app: sin uso de nota ni
- * encendido a mano (no se lee el Sonoff: de noche está sin conexión). Null si
+ * ¿Se puede pasar a mantenimiento? Solo apagada para la app: sin uso de nota,
+ * sin reserva de una nota abierta (se quedaría atorada: no se puede iniciar ni
+ * cambiar) y sin encendido a mano (no se lee el Sonoff: de noche está sin
+ * conexión). Null si
  * se puede; si no, { codigo, message }. El Admin Main puede forzar el encendido
  * a mano (por si "Apagar" no responde).
  */
@@ -697,7 +699,7 @@ async function bloqueoMantenimiento(db, maquinaId, sucursal) {
                 AND EXISTS (SELECT 1 FROM nota_cargas nc
                              WHERE nc.nota_id = n.id
                                AND (nc.lavadora_id = m.id OR nc.secadora_id = m.id))
-              ORDER BY n.id DESC LIMIT 1) AS folio
+              ORDER BY n.created_at ASC LIMIT 1) AS folio
        FROM maquinas m WHERE m.id = $1 AND m.sucursal = $2`,
     [maquinaId, sucursal]
   );
@@ -708,6 +710,13 @@ async function bloqueoMantenimiento(db, maquinaId, sucursal) {
       codigo: 'en_uso_nota',
       message: `${m.nombre} está en uso${m.folio ? ` (Nota ${m.folio})` : ''}. ` +
                'Finalízala primero para ponerla en mantenimiento.',
+    };
+  }
+  if (m.estado === 'disponible' && m.folio) {
+    return {
+      codigo: 'reservada',
+      message: `${m.nombre} está reservada para la Nota ${m.folio}. ` +
+               'Cámbiala por otra máquina en Salidas para ponerla en mantenimiento.',
     };
   }
   if (m.encendida_manual_at) {

@@ -371,9 +371,11 @@ export default function GestionMaquinas() {
   const motivoMant = !maqEditando || maqEditando.estado === 'mantenimiento' ? null
     : maqEditando.encendida_manual_at ? 'manual'
     : maqEditando.estado === 'en_uso' ? 'nota'
+    : maqEditando.reservada ? 'reservada'
     : null;
   /* El Admin Main sí puede intentarlo con una prendida a mano (y forzarlo). */
-  const mantBloqueado = motivoMant === 'nota' || (motivoMant === 'manual' && !esAdminMain);
+  const mantBloqueado = motivoMant === 'nota' || motivoMant === 'reservada'
+    || (motivoMant === 'manual' && !esAdminMain);
 
   const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -948,9 +950,11 @@ export default function GestionMaquinas() {
                 {/* Solo apagada: por qué no se puede todavía. */}
                 {motivoMant && (
                   <p className="text-sm text-gray-500 mt-1.5">
-                    {motivoMant === 'nota'
-                      ? 'Está en uso: finaliza su carga para ponerla en mantenimiento.'
-                      : 'Está prendida a mano: apágala primero con "Apagar".'}
+                    {{
+                      nota: 'Está en uso: finaliza su carga para ponerla en mantenimiento.',
+                      reservada: `Está reservada para la Nota ${maqEditando.reservada_folio ?? ''}: cámbiala por otra máquina en Salidas para ponerla en mantenimiento.`,
+                      manual: 'Está prendida a mano: apágala primero con "Apagar".',
+                    }[motivoMant]}
                   </p>
                 )}
                 </div>
