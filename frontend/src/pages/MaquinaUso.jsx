@@ -374,7 +374,7 @@ export default function MaquinaUso() {
                       <th className="text-right px-4 py-2.5 font-medium">Ciclos</th>
                       <th className="text-right px-4 py-2.5 font-medium">Empleados</th>
                       <th className="text-right px-4 py-2.5 font-medium">Clientes</th>
-                      <th className="text-right px-4 py-2.5 font-medium whitespace-nowrap">A mano</th>
+                      <th className="text-right px-4 py-2.5 font-medium whitespace-nowrap">Manual</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
