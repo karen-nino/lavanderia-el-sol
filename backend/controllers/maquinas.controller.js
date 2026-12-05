@@ -2,6 +2,7 @@ import pool from '../db/pool.js';
 import { fichasDelArranque, usarFichas, ErrorFichas } from '../services/fichas.js';
 import { sellarPasadasVivas } from '../db/pasadas.js';
 import { TZ_NEGOCIO, esFechaISO } from '../utils/tz.js';
+import { abiertaConMargen } from '../utils/horario.js';
 import * as dispositivos from '../services/dispositivos/index.js';
 import { explicarFalla, resumirMotivo } from '../services/dispositivos/mensajes.js';
 import { MINUTOS_CONFIGURADOS, TIEMPOS_DEL_MODELO, OPCIONES_DE_MARCA, MINUTOS_POR_FICHA, PRECIO_POR_FICHA, TOPE_RELOJ, esCronometroSql, conIniciarSql, soloFichasSql, PRECIO_DEL_MODELO, pideFichasSql, maxFichasSql, TOPE_DE_FICHAS } from '../db/sqlMaquina.js';
@@ -83,9 +84,9 @@ const MSG_SIMULACION =
 /** Guarda el estado del enlace y, si falló, el motivo para la tarjeta. */
 const guardarEnlace = async (id, ok, motivo) => {
   const { rows } = await pool.query(
-    `UPDATE maquinas SET sonoff_estado = $1, sonoff_detalle = $2, sonoff_sync_at = NOW()
-      WHERE id = $3 RETURNING *`,
-    [ok ? 'enlazada' : 'error', ok ? null : resumirMotivo(motivo), id]
+    `UPDATE maquinas SET sonoff_estado = $1, sonoff_detalle = $2, sonoff_motivo = $3, sonoff_sync_at = NOW()
+      WHERE id = $4 RETURNING *`,
+    [ok ? 'enlazada' : 'error', ok ? null : resumirMotivo(motivo), ok ? null : (motivo ?? null), id]
   );
   return rows[0];
 };
@@ -184,8 +185,10 @@ export const getMaquinas = async (req, res) => {
               u.folio               AS en_uso_folio,
               u.id                  AS en_uso_nota_id,
               c.ciclos              AS ciclos_carga,
-              c.ciclo_unico         AS ciclo_unico
+              c.ciclo_unico         AS ciclo_unico,
+              suc.horario_semana    AS horario_sucursal
          FROM maquinas m
+         LEFT JOIN sucursales suc ON suc.slug = m.sucursal
          LEFT JOIN LATERAL (
            SELECT n.id, n.folio, n.tipo_servicio, n.estado_pago,
                   NOT EXISTS (
@@ -253,7 +256,12 @@ export const getMaquinas = async (req, res) => {
         ORDER BY m.tipo ASC, m.nombre ASC`,
       [req.sucursal]
     );
-    res.json(rows.map(conDatosDeOtroCiclo));
+    /* Cerrada = fuera del horario de Ajustes: ahí un Sonoff sin conexión es el corte de luz. */
+    const ahora = new Date();
+    res.json(rows.map(({ horario_sucursal, ...m }) => ({
+      ...conDatosDeOtroCiclo(m),
+      sucursal_cerrada: !abiertaConMargen(horario_sucursal, ahora),
+    })));
   } catch (err) {
     console.error('getMaquinas error:', err);
     res.status(500).json({ message: 'No se pudieron cargar las máquinas. Intenta de nuevo.' });
@@ -706,6 +714,12 @@ export const updateMaquina = async (req, res) => {
                  OR device_canal IS DISTINCT FROM $13 THEN NULL
                ELSE sonoff_detalle
              END,
+             sonoff_motivo = CASE
+               WHEN $12::varchar IS NULL THEN NULL
+               WHEN device_id IS DISTINCT FROM $12::varchar
+                 OR device_canal IS DISTINCT FROM $13 THEN NULL
+               ELSE sonoff_motivo
+             END,
              sonoff_sync_at = CASE
                WHEN device_id IS DISTINCT FROM $12::varchar
                  OR device_canal IS DISTINCT FROM $13 THEN NULL
@@ -882,7 +896,8 @@ export const probarSonoff = async (req, res) => {
 
     if (!dispositivos.tieneDispositivo(maq)) {
       const { rows: upd } = await pool.query(
-        `UPDATE maquinas SET sonoff_estado = 'sin_enlazar', sonoff_detalle = NULL, sonoff_sync_at = NOW()
+        `UPDATE maquinas SET sonoff_estado = 'sin_enlazar', sonoff_detalle = NULL, sonoff_motivo = NULL,
+                sonoff_sync_at = NOW()
           WHERE id = $1 RETURNING *`,
         [id]
       );
@@ -1045,6 +1060,7 @@ export const encenderSonoff = async (req, res) => {
               en_uso_desde = CASE WHEN estado = 'disponible' THEN NOW() ELSE en_uso_desde END,
               sonoff_estado = 'enlazada',
               sonoff_detalle = NULL,
+              sonoff_motivo = NULL,
               sonoff_sync_at = NOW()
         WHERE id = $1
         RETURNING *`,

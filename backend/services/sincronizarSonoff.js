@@ -272,9 +272,10 @@ async function leerEnBarrido(maq) {
 /** Guarda el estado del Sonoff y, si falló, el motivo para la tarjeta. */
 async function marcar(id, sonoffEstado, motivo = null) {
   const { rows } = await pool.query(
-    `UPDATE maquinas SET sonoff_estado = $1, sonoff_detalle = $2, sonoff_sync_at = NOW()
-      WHERE id = $3 RETURNING *`,
-    [sonoffEstado, sonoffEstado === 'error' ? resumirMotivo(motivo) : null, id]
+    `UPDATE maquinas SET sonoff_estado = $1, sonoff_detalle = $2, sonoff_motivo = $3, sonoff_sync_at = NOW()
+      WHERE id = $4 RETURNING *`,
+    [sonoffEstado, sonoffEstado === 'error' ? resumirMotivo(motivo) : null,
+     sonoffEstado === 'error' ? (motivo ?? null) : null, id]
   );
   return rows[0] ?? null;
 }
@@ -291,6 +292,7 @@ async function adoptarEncendidoManual(maq) {
             en_uso_desde = CASE WHEN estado = 'disponible' THEN NOW() ELSE en_uso_desde END,
             sonoff_estado = 'enlazada',
             sonoff_detalle = NULL,
+            sonoff_motivo = NULL,
             sonoff_sync_at = NOW()
       WHERE id = $1
       RETURNING *`,
@@ -468,7 +470,8 @@ async function mandarFichas(maq, total) {
       console.warn(`[sonoff] ${maq.nombre ?? maq.id}: falló la ficha ${i} de ${total} (${res.motivo}).`);
       if (dispositivos.esSimulacion(maq)) return maq;
       const { rows: upd } = await pool.query(
-        `UPDATE maquinas SET sonoff_estado = 'error', sonoff_detalle = $1, sonoff_sync_at = NOW()
+        `UPDATE maquinas SET sonoff_estado = 'error', sonoff_detalle = $1, sonoff_motivo = 'fichas_incompletas',
+                sonoff_sync_at = NOW()
           WHERE id = $2 RETURNING *`,
         [`${AVISO_FICHAS} ${i - 1} de ${total} fichas: completa en la máquina. ${resumirMotivo(res.motivo)}`, maq.id]
       );

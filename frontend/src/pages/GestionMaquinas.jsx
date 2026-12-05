@@ -26,13 +26,47 @@ const ESTADO_CFG = {
 /**
  * Pastilla del enlace Sonoff en la tarjeta: aquí se asignan los Device ID, así
  * que se ve de un vistazo cuáles faltan. 'sin_probar' = capturado pero sin
- * verificar.
+ * verificar. Las de falla salen de `sonoff_motivo` (ver `pastillaSonoff`).
  */
 const SONOFF_CFG = {
-  enlazada:    { label: 'Sonoff OK',    cls: 'bg-green-50 text-green-700 border-green-200', dot: 'bg-green-500' },
-  error:       { label: 'Sin conexión', cls: 'bg-red-50 text-red-700 border-red-200',       dot: 'bg-red-500'   },
-  sin_probar:  { label: 'Sin probar',   cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
-  sin_enlazar: { label: 'Sin Sonoff',   cls: 'bg-gray-50 text-gray-500 border-gray-200',    dot: 'bg-gray-400'  },
+  enlazada:       { label: 'Sonoff OK',      cls: 'bg-green-50 text-green-700 border-green-200', dot: 'bg-green-500' },
+  sin_probar:     { label: 'Sin probar',     cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
+  sin_enlazar:    { label: 'Sin Sonoff',     cls: 'bg-gray-50 text-gray-500 border-gray-200',    dot: 'bg-gray-400'  },
+  cerrado:        { label: 'Local cerrado',  cls: 'bg-gray-50 text-gray-600 border-gray-200',    dot: 'bg-gray-400'  },
+  fuera_de_linea: { label: 'Fuera de línea', cls: 'bg-red-50 text-red-700 border-red-200',       dot: 'bg-red-500'   },
+  no_contesto:    { label: 'Señal débil',    cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
+  cuenta:         { label: 'Cuenta eWeLink', cls: 'bg-red-50 text-red-700 border-red-200',       dot: 'bg-red-500'   },
+  limite:         { label: 'Sin llamadas',   cls: 'bg-red-50 text-red-700 border-red-200',       dot: 'bg-red-500'   },
+  red:            { label: 'eWeLink caído',  cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
+  apagado:        { label: 'Control apagado', cls: 'bg-gray-50 text-gray-600 border-gray-200',   dot: 'bg-gray-400'  },
+  fichas:         { label: 'Faltan fichas',  cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
+  error:          { label: 'Con error',      cls: 'bg-red-50 text-red-700 border-red-200',       dot: 'bg-red-500'   },
+};
+
+/** Motivos que no dependen del Sonoff ni de la luz del local: se ven aunque esté cerrado. */
+const MOTIVO_A_PASTILLA = {
+  sin_cuenta_conectada: 'cuenta',
+  sesion_expirada: 'cuenta',
+  ewelink_no_configurado: 'cuenta',
+  ewelink_402: 'cuenta',
+  ewelink_412: 'limite',
+  error_red: 'red',
+  driver_deshabilitado: 'apagado',
+  fichas_incompletas: 'fichas',
+};
+
+/** Qué pastilla lleva la máquina según su enlace, el motivo de la falla y el horario. */
+const pastillaSonoff = (m) => {
+  if (!m.device_id) return 'sin_enlazar';
+  if (m.sonoff_estado !== 'error') return m.sonoff_estado ?? 'sin_probar';
+  const motivo = m.sonoff_motivo ?? '';
+  if (MOTIVO_A_PASTILLA[motivo]) return MOTIVO_A_PASTILLA[motivo];
+  if (motivo.startsWith('ewelink_401')) return 'cuenta';
+  /* Con el local cerrado lo normal es que le corten la luz. */
+  if (m.sucursal_cerrada) return 'cerrado';
+  if (motivo === 'fuera_de_linea') return 'fuera_de_linea';
+  if (motivo === 'ewelink_4002') return 'no_contesto';
+  return 'error';
 };
 
 /** Texto bajo la pastilla: el motivo del último fallo o qué significa el estado. */
@@ -42,6 +76,9 @@ const sonoffExplicacion = (m) => {
     return 'Encendida a mano, sin nota. Queda ocupada hasta que la apagues.';
   }
   if (!m.device_id) return 'Esta máquina no tiene un Sonoff asignado: no enciende ni apaga sola.';
+  if (pastillaSonoff(m) === 'cerrado') {
+    return 'Fuera de horario: sin corriente es lo normal. Al abrir se vuelve a conectar sola.';
+  }
   if (m.sonoff_estado === 'error') {
     return m.sonoff_detalle || 'La última orden al Sonoff no llegó. Prueba el enlace para ver por qué.';
   }
@@ -221,7 +258,7 @@ export default function GestionMaquinas() {
   // Si falla una acción de Sonoff, el backend manda la máquina con su error:
   // se recoge para que la tarjeta lo muestre sin recargar.
   const refrescarDesdeError = (err, id) => {
-    if (err?.data?.maquina) setMaquinas(prev => prev.map(m => m.id === id ? err.data.maquina : m));
+    if (err?.data?.maquina) setMaquinas(prev => prev.map(m => m.id === id ? { ...m, ...err.data.maquina } : m));
   };
 
   // Prueba el enlace guardado (no cambia la máquina). `id` explícito para probar
@@ -232,7 +269,7 @@ export default function GestionMaquinas() {
     setProbarMsg(null);
     try {
       const r = await api.post(`/maquinas/${id}/probar-sonoff`, {});
-      if (r?.maquina) setMaquinas(prev => prev.map(m => m.id === id ? r.maquina : m));
+      if (r?.maquina) setMaquinas(prev => prev.map(m => m.id === id ? { ...m, ...r.maquina } : m));
       // En simulación un "ok" no prueba nada.
       setProbarMsg(r?.simulado
         ? { tipo: 'sim', texto: r.message }
@@ -292,7 +329,7 @@ export default function GestionMaquinas() {
     setProbarMsg(null);
     try {
       const r = await api.post(`/maquinas/${editandoId}/apagar-sonoff`, {});
-      if (r?.maquina) setMaquinas(prev => prev.map(m => m.id === editandoId ? r.maquina : m));
+      if (r?.maquina) setMaquinas(prev => prev.map(m => m.id === editandoId ? { ...m, ...r.maquina } : m));
       setProbarMsg(r?.simulado
         ? { tipo: 'sim', texto: r.message }
         : { tipo: 'ok', texto: r?.message ?? 'Orden de apagado enviada.' });
@@ -549,7 +586,7 @@ export default function GestionMaquinas() {
               : null;
             // La pastilla siempre (aquí se enlazan), salvo en modelos de fichas.
             const sonoffCfg = m.solo_fichas ? null
-              : SONOFF_CFG[m.device_id ? (m.sonoff_estado ?? 'sin_probar') : 'sin_enlazar'];
+              : SONOFF_CFG[pastillaSonoff(m)] ?? SONOFF_CFG.error;
 
             // La tarjeta abre la información de uso (solo admin, también con teclado).
             const verUso = () => navigate(`/gestion-maquinas/${m.id}/uso`);

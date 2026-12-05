@@ -25,6 +25,31 @@ describe('GET /api/maquinas — aislamiento por sucursal', () => {
   });
 });
 
+describe('GET /api/maquinas — sucursal cerrada (pastilla del Sonoff)', () => {
+  const semana = (abierto) => Array.from({ length: 7 }, (_, dia) => (
+    abierto ? { dia, abierto: true, abre: '00:00', cierra: '23:59' } : { dia, abierto: false, abre: null, cierra: null }
+  ));
+  const cerradaDe = async () => {
+    const res = await request(app).get('/api/maquinas').set(auth(admin.token));
+    return res.body[0];
+  };
+
+  it('dice si la sucursal está fuera de horario y no expone el horario', async () => {
+    await seedMaquina({ nombre: 'L1', sucursal: 'centro' });
+
+    // Sin horario capturado: nunca se da por cerrada.
+    expect((await cerradaDe()).sucursal_cerrada).toBe(false);
+
+    await pool.query("UPDATE sucursales SET horario_semana = $1 WHERE slug = 'centro'", [JSON.stringify(semana(false))]);
+    const m = await cerradaDe();
+    expect(m.sucursal_cerrada).toBe(true);
+    expect(m).not.toHaveProperty('horario_sucursal');
+
+    await pool.query("UPDATE sucursales SET horario_semana = $1 WHERE slug = 'centro'", [JSON.stringify(semana(true))]);
+    expect((await cerradaDe()).sucursal_cerrada).toBe(false);
+  });
+});
+
 describe('POST /api/maquinas — validaciones', () => {
   it('crea una máquina', async () => {
     const res = await request(app).post('/api/maquinas').set(auth(admin.token))
