@@ -1,6 +1,6 @@
 /**
- * Piezas compartidas para exportar a Excel (archivo descargado) y PDF (ventana con
- * HTML propio que se manda a imprimir). Sin dependencias.
+ * Piezas compartidas para exportar a Excel (archivo descargado), PDF (ventana con
+ * HTML propio que se manda a imprimir) y JPG (el mismo HTML como imagen).
  */
 
 import { formatHora12 } from './fecha';
@@ -131,6 +131,18 @@ const ESTILOS = `
   @media print { body { padding: 0; } @page { margin: 16mm; } }
 `;
 
+/** Cabecera, cuerpo y pie del documento (sin <html>): lo comparten la impresión y el JPG. */
+const contenidoDocumento = ({ titulo, subtitulo, cuerpo }) => `
+  <header>
+    <div>
+      <div class="marca">Lavandería El Sol</div>
+      <h1>${esc(titulo)}</h1>
+    </div>
+    ${subtitulo ? `<div class="sub">${esc(subtitulo)}</div>` : ''}
+  </header>
+  ${cuerpo}
+  <footer><span>Lavandería El Sol</span><span>Generado el ${esc(formatFechaImpresion())}</span></footer>`;
+
 // Abre una ventana con el documento (cabecera + cuerpo HTML) y lanza la
 // impresión (Guardar como PDF). `cuerpo` es HTML ya escapado por quien lo arma.
 export function imprimirDocumento({ titulo, subtitulo, cuerpo }) {
@@ -142,20 +154,58 @@ export function imprimirDocumento({ titulo, subtitulo, cuerpo }) {
   win.document.write(`<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title>
 <style>${ESTILOS}</style></head>
-<body>
-  <header>
-    <div>
-      <div class="marca">Lavandería El Sol</div>
-      <h1>${esc(titulo)}</h1>
-    </div>
-    ${subtitulo ? `<div class="sub">${esc(subtitulo)}</div>` : ''}
-  </header>
-  ${cuerpo}
-  <footer><span>Lavandería El Sol</span><span>Generado el ${esc(formatFechaImpresion())}</span></footer>
+<body>${contenidoDocumento({ titulo, subtitulo, cuerpo })}
 </body></html>`);
   win.document.close();
   win.focus();
   const lanzar = () => { try { win.print(); } catch { /* ventana cerrada */ } };
   if (win.document.readyState === 'complete') setTimeout(lanzar, 200);
   else win.onload = () => setTimeout(lanzar, 200);
+}
+
+// ── JPG (el mismo documento, como imagen) ───────────────────
+
+/** ESTILOS limitados a `.doc-jpg` (body pasa a ser el contenedor; sin @media print). */
+const estilosAcotados = () =>
+  ESTILOS.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media print[^\n]*\n/, '')
+    .replace(/(^|})\s*([^{}@]+){/g, (_, cierre, selectores) =>
+      `${cierre}\n${selectores.split(',').map((sel) => {
+        const t = sel.trim();
+        return t === 'body' ? '.doc-jpg' : `.doc-jpg ${t === '*' ? '*' : t}`;
+      }).join(', ')} {`);
+
+/**
+ * Guarda el documento (el mismo de imprimir) como JPG: en el celular abre la
+ * hoja de compartir (Guardar imagen); en la computadora lo descarga.
+ * @param {{ titulo: string, subtitulo?: string, cuerpo: string, nombre: string }} doc
+ */
+export async function guardarDocumentoJpg({ titulo, subtitulo, cuerpo, nombre }) {
+  const { toBlob } = await import('html-to-image');
+  const caja = document.createElement('div');
+  /* Fuera de la pantalla, con ancho de hoja para que no se apriete. */
+  caja.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;';
+  caja.innerHTML = `<style>${estilosAcotados()}</style>
+    <div class="doc-jpg" style="background:#fff">${contenidoDocumento({ titulo, subtitulo, cuerpo })}</div>`;
+  document.body.appendChild(caja);
+  try {
+    const blob = await toBlob(caja.querySelector('.doc-jpg'), {
+      type: 'image/jpeg', quality: 0.92, pixelRatio: 2,
+      backgroundColor: '#ffffff', cacheBust: true, skipFonts: true,
+    });
+    if (!blob) throw new Error('sin imagen');
+    const archivo = new File([blob], `${nombre}.jpg`, { type: 'image/jpeg' });
+    const esCelular = window.matchMedia?.('(pointer: coarse)').matches;
+    if (esCelular && navigator.canShare?.({ files: [archivo] })) {
+      try {
+        await navigator.share({ files: [archivo], title: titulo });
+      } catch (err) {
+        /* Cancelar la hoja de compartir no es error. */
+        if (err?.name !== 'AbortError') throw err;
+      }
+      return;
+    }
+    descargarArchivo(archivo.name, blob, 'image/jpeg');
+  } finally {
+    caja.remove();
+  }
 }
