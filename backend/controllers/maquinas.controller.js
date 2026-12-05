@@ -19,7 +19,7 @@ import {
   programaTerminado,
   meterFichasExtra,
 } from '../services/sincronizarSonoff.js';
-import { esAdmin } from '../middleware/roles.js';
+import { esAdmin, esAdminMain } from '../middleware/roles.js';
 import { recalcularPrecioTotal, respondioCorteCerrado } from './notas.controller.js';
 
 const ESTADOS_VALIDOS = ['disponible', 'en_uso', 'mantenimiento'];
@@ -683,6 +683,57 @@ export const createMaquina = async (req, res) => {
   }
 };
 
+/**
+ * ¿Se puede pasar a mantenimiento? Solo apagada para la app: sin uso de nota ni
+ * encendido a mano (no se lee el Sonoff: de noche está sin conexión). Null si
+ * se puede; si no, { codigo, message }. El Admin Main puede forzar el encendido
+ * a mano (por si "Apagar" no responde).
+ */
+async function bloqueoMantenimiento(db, maquinaId, sucursal) {
+  const { rows } = await db.query(
+    `SELECT m.nombre, m.estado, m.encendida_manual_at,
+            (SELECT n.folio FROM notas n
+              WHERE n.estado IN ('EN_ESPERA', 'LAVANDO', 'SECANDO')
+                AND EXISTS (SELECT 1 FROM nota_cargas nc
+                             WHERE nc.nota_id = n.id
+                               AND (nc.lavadora_id = m.id OR nc.secadora_id = m.id))
+              ORDER BY n.id DESC LIMIT 1) AS folio
+       FROM maquinas m WHERE m.id = $1 AND m.sucursal = $2`,
+    [maquinaId, sucursal]
+  );
+  const m = rows[0];
+  if (!m || m.estado === 'mantenimiento') return null;
+  if (m.estado === 'en_uso' && (m.folio || !m.encendida_manual_at)) {
+    return {
+      codigo: 'en_uso_nota',
+      message: `${m.nombre} está en uso${m.folio ? ` (Nota ${m.folio})` : ''}. ` +
+               'Finalízala primero para ponerla en mantenimiento.',
+    };
+  }
+  if (m.encendida_manual_at) {
+    return {
+      codigo: 'encendida_a_mano',
+      message: `${m.nombre} está prendida a mano. Apágala primero con "Apagar" para ponerla en mantenimiento.`,
+    };
+  }
+  return null;
+}
+
+/**
+ * Revisa el paso a mantenimiento y, si el Admin Main lo forzó sobre un
+ * encendido a mano, lo suelta y cierra su tiempo (dentro de `db`, en transacción).
+ * Devuelve el bloqueo que impide seguir, o null.
+ */
+async function prepararMantenimiento(db, req, maquinaId) {
+  const bloqueo = await bloqueoMantenimiento(db, maquinaId, req.sucursal);
+  if (!bloqueo) return null;
+  const puedeForzar = bloqueo.codigo === 'encendida_a_mano' && esAdminMain(req.user?.rol);
+  if (!(puedeForzar && req.body?.forzar === true)) return { ...bloqueo, puede_forzar: puedeForzar };
+  await cerrarEncendidosManuales(db, [maquinaId]);
+  await db.query('UPDATE maquinas SET encendida_manual_at = NULL WHERE id = $1', [maquinaId]);
+  return null;
+}
+
 export const updateMaquina = async (req, res) => {
   const { id } = req.params;
   const { nombre, tipo, tamano, marca, modelo, capacidad, numero_serie, fecha_adquisicion, notas, estado, device_id, device_canal } = req.body;
@@ -706,17 +757,28 @@ export const updateMaquina = async (req, res) => {
   const deviceId = normalizarDeviceId(device_id);
   const deviceCanal = normalizarDeviceCanal(device_canal);
 
+  const client = await pool.connect();
   try {
     const yaUsado = await buscarMaquinaConMismoDevice(deviceId, deviceCanal, id);
     if (yaUsado) {
       return res.status(409).json({ message: mensajeDeviceDuplicado(yaUsado, deviceCanal) });
     }
 
+    await client.query('BEGIN');
+    // A mantenimiento solo apagada (ver bloqueoMantenimiento).
+    if (estado === 'mantenimiento') {
+      const bloqueo = await prepararMantenimiento(client, req, id);
+      if (bloqueo) {
+        await client.query('ROLLBACK');
+        return res.status(409).json(bloqueo);
+      }
+    }
+
     // `estado` null conserva el actual. El estado del Sonoff según el enlace:
     // sin dispositivo → 'sin_enlazar'; si cambia el device_id o el canal →
     // 'sin_probar' (a reverificar); si no, se conserva. El detalle de la falla
     // anterior se borra.
-    const { rows } = await pool.query(
+    const { rows } = await client.query(
       `UPDATE maquinas
          SET nombre = $1, tipo = $2, tamano = $3, modelo = $4, capacidad = $5, numero_serie = $6, fecha_adquisicion = $7, notas = $8,
              marca = $14,
@@ -757,12 +819,17 @@ export const updateMaquina = async (req, res) => {
       [nombre, tipo, tamanoDeMaquina(tipo, tamano), modelo, capacidad, numero_serie, fecha_adquisicion, notas, estado ?? null, id, req.sucursal, deviceId, deviceCanal, marca || null]
     );
     if (rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ message: 'Máquina no encontrada.' });
     }
+    await client.query('COMMIT');
     res.json(rows[0]);
   } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
     console.error('updateMaquina error:', err);
     res.status(500).json({ message: 'No se pudieron guardar los cambios de la máquina. Intenta de nuevo.' });
+  } finally {
+    client.release();
   }
 };
 
@@ -884,9 +951,19 @@ export const cambiarEstadoMaquina = async (req, res) => {
     });
   }
 
+  const client = await pool.connect();
   try {
+    await client.query('BEGIN');
+    // A mantenimiento solo apagada (ver bloqueoMantenimiento).
+    if (estado === 'mantenimiento') {
+      const bloqueo = await prepararMantenimiento(client, req, id);
+      if (bloqueo) {
+        await client.query('ROLLBACK');
+        return res.status(409).json(bloqueo);
+      }
+    }
     // $1 casteado al enum: dentro del CASE Postgres no infiere el tipo.
-    const { rows } = await pool.query(
+    const { rows } = await client.query(
       `UPDATE maquinas
          SET estado       = $1::estado_maquina,
              en_uso_desde = CASE
@@ -898,12 +975,17 @@ export const cambiarEstadoMaquina = async (req, res) => {
       [estado, id, req.sucursal]
     );
     if (rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ message: 'Máquina no encontrada.' });
     }
+    await client.query('COMMIT');
     res.json(rows[0]);
   } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
     console.error('cambiarEstadoMaquina error:', err);
     res.status(500).json({ message: 'No se pudo cambiar el estado de la máquina. Intenta de nuevo.' });
+  } finally {
+    client.release();
   }
 };
 

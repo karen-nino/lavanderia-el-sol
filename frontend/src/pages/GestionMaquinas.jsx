@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
-import { esAdmin as esAdminFn } from '../lib/roles';
+import { esAdmin as esAdminFn, esAdminMain as esAdminMainFn } from '../lib/roles';
 import { estadoVisual, contarPorEstado, filtrarPorEstado } from '../lib/estadoMaquina';
 import SucursalBar from '../components/SucursalBar';
 import ConfirmacionModal from '../components/ConfirmacionModal';
@@ -143,6 +143,7 @@ export default function GestionMaquinas() {
   const location = useLocation();
   const { usuario } = useAuth();
   const esAdmin = esAdminFn(usuario?.rol);
+  const esAdminMain = esAdminMainFn(usuario?.rol);
   const [maquinas, setMaquinas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -150,6 +151,8 @@ export default function GestionMaquinas() {
   const [form, setForm] = useState(FORM_INIT);
   const [editandoId, setEditandoId] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  // El Admin Main puede poner en mantenimiento una prendida a mano si "Apagar" no responde.
+  const [mantForzable, setMantForzable] = useState(false);
   const [formError, setFormError] = useState('');
   const [probando, setProbando] = useState(false);
   const [apagando, setApagando] = useState(false);
@@ -198,6 +201,7 @@ export default function GestionMaquinas() {
     setForm(FORM_INIT);
     setEditandoId(null);
     setFormError('');
+    setMantForzable(false);
     setProbarMsg(null);
     setModalOpen(true);
   };
@@ -218,6 +222,7 @@ export default function GestionMaquinas() {
     });
     setEditandoId(m.id);
     setFormError('');
+    setMantForzable(false);
     setProbarMsg(null);
     setModalOpen(true);
   };
@@ -361,15 +366,25 @@ export default function GestionMaquinas() {
     mo.marca === form.marca && mo.nombre === form.modelo && (mo.solo_fichas || mo.fichas_con_tiempo)
   ));
 
+  // A mantenimiento solo apagada para la app (el backend lo vuelve a revisar).
+  const maqEditando = editandoId != null ? maquinas.find(m => m.id === editandoId) : null;
+  const motivoMant = !maqEditando || maqEditando.estado === 'mantenimiento' ? null
+    : maqEditando.encendida_manual_at ? 'manual'
+    : maqEditando.estado === 'en_uso' ? 'nota'
+    : null;
+  /* El Admin Main sí puede intentarlo con una prendida a mano (y forzarlo). */
+  const mantBloqueado = motivoMant === 'nota' || (motivoMant === 'manual' && !esAdminMain);
+
   const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
 
   // Cambiar marca, tipo o tamaño limpia el modelo.
   const handleCambioConModelo = e =>
     setForm(f => ({ ...f, [e.target.name]: e.target.value, modelo: '' }));
 
-  const handleSubmit = async e => {
-    e.preventDefault();
+  const handleSubmit = async (e, { forzar = false } = {}) => {
+    e?.preventDefault();
     setFormError('');
+    setMantForzable(false);
     setGuardando(true);
     try {
       const { tipo, tamano, mantenimiento, ...rest } = form;
@@ -389,6 +404,7 @@ export default function GestionMaquinas() {
         const original = maquinas.find(m => m.id === editandoId);
         if (mantenimiento) {
           payload.estado = 'mantenimiento';
+          if (forzar) payload.forzar = true;
         } else if (original?.estado === 'mantenimiento') {
           payload.estado = 'disponible';
         }
@@ -411,6 +427,7 @@ export default function GestionMaquinas() {
       }
     } catch (err) {
       setFormError(err.message);
+      setMantForzable(Boolean(err.data?.puede_forzar));
     } finally {
       setGuardando(false);
     }
@@ -908,14 +925,16 @@ export default function GestionMaquinas() {
               </>)}
 
               {editandoId != null && (
+                <div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-700">Mantenimiento</span>
                   <button
                     type="button"
                     role="switch"
                     aria-checked={form.mantenimiento}
+                    disabled={mantBloqueado}
                     onClick={() => setForm(f => ({ ...f, mantenimiento: !f.mantenimiento }))}
-                    className={`relative inline-flex h-[39px] w-[67px] items-center rounded-full transition-colors ${
+                    className={`relative inline-flex h-[39px] w-[67px] items-center rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                       form.mantenimiento ? 'bg-red-500' : 'bg-gray-300'
                     }`}
                   >
@@ -925,6 +944,15 @@ export default function GestionMaquinas() {
                       }`}
                     />
                   </button>
+                </div>
+                {/* Solo apagada: por qué no se puede todavía. */}
+                {motivoMant && (
+                  <p className="text-sm text-gray-500 mt-1.5">
+                    {motivoMant === 'nota'
+                      ? 'Está en uso: finaliza su carga para ponerla en mantenimiento.'
+                      : 'Está prendida a mano: apágala primero con "Apagar".'}
+                  </p>
+                )}
                 </div>
               )}
 
@@ -942,6 +970,19 @@ export default function GestionMaquinas() {
               {formError && (
                 <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">
                   {formError}
+                  {mantForzable && (
+                    <div className="mt-2 space-y-2">
+                      <p>Si "Apagar" no responde, puedes ponerla en mantenimiento de todos modos: se deja de contar como prendida a mano.</p>
+                      <button
+                        type="button"
+                        disabled={guardando}
+                        onClick={() => handleSubmit(null, { forzar: true })}
+                        className="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-medium"
+                      >
+                        Ponerla de todos modos
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
 
