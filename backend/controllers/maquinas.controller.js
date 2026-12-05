@@ -791,10 +791,18 @@ export const updateMaquina = async (req, res) => {
       `UPDATE maquinas
          SET nombre = $1, tipo = $2, tamano = $3, modelo = $4, capacidad = $5, numero_serie = $6, fecha_adquisicion = $7, notas = $8,
              marca = $14,
-             estado = COALESCE($9::estado_maquina, estado),
+             -- Sale de mantenimiento prendida a mano: queda ocupada (como al
+             -- encenderla disponible), para que no se ofrezca a una nota.
+             estado = CASE
+               WHEN $9::estado_maquina = 'disponible'::estado_maquina AND encendida_manual_at IS NOT NULL
+                 THEN 'en_uso'::estado_maquina
+               ELSE COALESCE($9::estado_maquina, estado)
+             END,
              en_uso_desde = CASE
                WHEN $9::estado_maquina IS NULL THEN en_uso_desde
                WHEN $9::estado_maquina = 'en_uso'::estado_maquina THEN NOW()
+               WHEN $9::estado_maquina = 'disponible'::estado_maquina AND encendida_manual_at IS NOT NULL
+                 THEN NOW()
                ELSE NULL
              END,
              device_id = $12::varchar,
@@ -971,17 +979,36 @@ export const cambiarEstadoMaquina = async (req, res) => {
         return res.status(409).json(bloqueo);
       }
     }
+    // Liberarla (FINALIZAR de una prendida a mano, sin nota) suelta también el
+    // encendido a mano: si no, el barrido la mantendría prendida.
+    let sueltaManual = false;
+    if (estado === 'disponible') {
+      const { rows: man } = await client.query(
+        `SELECT 1 FROM maquinas m
+          WHERE m.id = $1 AND m.sucursal = $2 AND m.encendida_manual_at IS NOT NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM notas n
+               WHERE n.estado IN ('EN_ESPERA', 'LAVANDO', 'SECANDO')
+                 AND EXISTS (SELECT 1 FROM nota_cargas nc
+                              WHERE nc.nota_id = n.id
+                                AND (nc.lavadora_id = m.id OR nc.secadora_id = m.id)))`,
+        [id, req.sucursal]
+      );
+      sueltaManual = man.length > 0;
+      if (sueltaManual) await cerrarEncendidosManuales(client, [Number(id)]);
+    }
     // $1 casteado al enum: dentro del CASE Postgres no infiere el tipo.
     const { rows } = await client.query(
       `UPDATE maquinas
-         SET estado       = $1::estado_maquina,
+         SET encendida_manual_at = CASE WHEN $4 THEN NULL ELSE encendida_manual_at END,
+             estado       = $1::estado_maquina,
              en_uso_desde = CASE
                WHEN $1::estado_maquina = 'en_uso'::estado_maquina THEN NOW()
                ELSE NULL
              END
        WHERE id = $2 AND sucursal = $3
        RETURNING *`,
-      [estado, id, req.sucursal]
+      [estado, id, req.sucursal, sueltaManual]
     );
     if (rows.length === 0) {
       await client.query('ROLLBACK');

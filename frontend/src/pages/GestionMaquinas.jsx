@@ -974,7 +974,8 @@ export default function GestionMaquinas() {
               {formError && (
                 <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">
                   {formError}
-                  {mantForzable && (
+                  {/* Solo si sigue pidiendo mantenimiento. */}
+                  {mantForzable && form.mantenimiento && (
                     <div className="mt-2 space-y-2">
                       <p>Si "Apagar" no responde, puedes ponerla en mantenimiento de todos modos: se deja de contar como prendida a mano.</p>
                       <button
