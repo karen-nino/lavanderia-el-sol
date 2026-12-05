@@ -43,6 +43,14 @@ function formatMMSS(totalSegundos) {
   return `${mm}:${ss}`;
 }
 
+/** Tiempo de un encendido a mano, que puede pasar de una hora: "47:05" o "1:02:09". */
+function formatTranscurrido(totalSegundos) {
+  const s = Math.max(0, Math.floor(totalSegundos));
+  if (s < 3600) return formatMMSS(s);
+  const h = Math.floor(s / 3600);
+  return `${h}:${formatMMSS(s % 3600)}`;
+}
+
 /**
  * Máquinas en uso: tarjetas con su reloj y la confirmación de Finalizar. Consulta
  * y refresca sus propios datos (página Máquinas y Dashboard).
@@ -336,8 +344,22 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
       ? (notas.find(n => String(n.id) === String(m.en_uso_nota_id))
          ?? { id: m.en_uso_nota_id, folio: m.en_uso_folio })
       : undefined);
-    // Encendida a mano y sin nota: no hay ciclo que contar.
+    // Encendida a mano y sin nota: no hay ciclo ni tope; el cronómetro cuenta
+    // desde que se prendió (en_uso_desde) hasta que la apagan.
     const soloManual = Boolean(m.encendida_manual_at) && !notaRel;
+    if (soloManual) {
+      return {
+        nota: undefined,
+        maquina: {
+          ...m,
+          progreso: 1,
+          tiempo_restante: inicio ? formatTranscurrido(transcurridoSeg) : '—:—',
+          necesita_terminar_ciclo: false,
+          puede_otro_ciclo: false,
+          espera_otro_ciclo: 0,
+        },
+      };
+    }
     // Otro ciclo de la misma carga: `otro_ciclo_desde` lo calcula el backend; aquí
     // solo se cuenta hacia atrás.
     const habilitaEn = m.otro_ciclo_desde ? new Date(m.otro_ciclo_desde).getTime() : null;
@@ -345,7 +367,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
     // Con cronómetro cuenta hacia arriba y termina al finalizarla. `ciclo_minutos`
     // es su tope: ahí se corta la luz y el reloj se para. Con programa elegido, al
     // cumplirlo se avisa.
-    if (m.cronometro && !soloManual) {
+    if (m.cronometro) {
       const programaSeg = Math.max(0, Number(m.ciclo_elegido_minutos) || 0) * 60;
       // Secadora de fichas: nunca se le corta la luz; con "Otra ficha" el reloj
       // llega hasta donde se le acaba el tiempo.
@@ -372,8 +394,8 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
       nota: notaRel,
       maquina: {
         ...m,
-        progreso: soloManual ? 1 : progreso,
-        tiempo_restante: soloManual || !inicio ? '—:—' : formatMMSS(restanteSeg),
+        progreso,
+        tiempo_restante: !inicio ? '—:—' : formatMMSS(restanteSeg),
         necesita_terminar_ciclo: Boolean(notaRel) && inicio != null && restanteSeg <= 0,
         puede_otro_ciclo: Boolean(notaRel) && habilitaEn != null,
         espera_otro_ciclo: esperaSeg,
