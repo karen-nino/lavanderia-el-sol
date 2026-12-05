@@ -1864,6 +1864,36 @@ describe('aislamiento por sucursal', () => {
       .send({ carga_id: creada.body.cargas[0].id, slot: 'lavadora', maquina_id: ajena });
     expect(res.status).toBe(404);
   });
+
+  it('una nota de otra sucursal no se ve, no se cobra, no se edita ni se borra (404)', async () => {
+    await seedSucursal('norte', 'Norte');
+    const ajena = await request(app).post('/api/notas').set(auth(admin.token, 'norte')).send({
+      tipo_servicio: 'AUTOSERVICIO',
+      tipo_prenda: 'ROPA',
+      estado_pago: 'PENDIENTE',
+      cargas: [{ lavadora_tipo: 'mediana' }],
+    });
+    expect(ajena.status).toBe(201);
+    const id = ajena.body.id;
+    /* Desde su sucursal sí existe: el 404 de abajo es por la sucursal, no por otra cosa. */
+    expect((await request(app).get(`/api/notas/${id}`).set(auth(admin.token, 'norte'))).status).toBe(200);
+
+    /* Parados en 'centro', la nota de 'norte' no existe para ninguna operación por id. */
+    const desdeCentro = (rq, token = admin.token) => rq.set(auth(token, 'centro'));
+    expect((await desdeCentro(request(app).get(`/api/notas/${id}`))).status).toBe(404);
+    expect((await desdeCentro(request(app).patch(`/api/notas/${id}/estado-pago`))
+      .send({ estado_pago: 'PAGADO', forma_pago: 'EFECTIVO' })).status).toBe(404);
+    expect((await desdeCentro(request(app).patch(`/api/notas/${id}/estado`))
+      .send({ estado: 'CANCELADA' })).status).toBe(404);
+    expect((await desdeCentro(request(app).patch(`/api/notas/${id}/telefono`))
+      .send({ telefono: '3300000000' })).status).toBe(404);
+    expect((await desdeCentro(request(app).delete(`/api/notas/${id}`), adminMain.token)).status).toBe(404);
+
+    /* Y en su sucursal sigue intacta. */
+    const { rows } = await pool.query('SELECT estado, estado_pago FROM notas WHERE id = $1', [id]);
+    expect(rows[0].estado).not.toBe('CANCELADA');
+    expect(rows[0].estado_pago).toBe('PENDIENTE');
+  });
 });
 
 describe('bolsas en Por Encargo', () => {

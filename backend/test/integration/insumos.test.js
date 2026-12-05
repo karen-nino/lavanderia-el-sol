@@ -39,6 +39,22 @@ describe('GET /api/insumos — aislamiento por sucursal', () => {
     expect(res.body).toHaveLength(1);
     expect(res.body[0].nombre).toBe('DelCentro');
   });
+
+  it('un insumo de otra sucursal no se edita, no se mueve ni se borra (404)', async () => {
+    await seedSucursal('norte', 'Norte');
+    const id = await seedInsumo({ nombre: 'DelNorte', sucursal: 'norte', stock_actual: 10 });
+
+    const desdeCentro = (rq) => rq.set(auth(admin.token, 'centro'));
+    expect((await desdeCentro(request(app).patch(`/api/insumos/${id}`)).send({ nombre: 'Cambiado' })).status).toBe(404);
+    expect((await desdeCentro(request(app).post(`/api/insumos/${id}/movimiento`))
+      .send({ tipo: 'salida', cantidad: 5 })).status).toBe(404);
+    expect((await desdeCentro(request(app).delete(`/api/insumos/${id}`))).status).toBe(404);
+
+    /* Sigue intacto en su sucursal. */
+    const { rows } = await pool.query('SELECT nombre, stock_actual FROM insumos WHERE id = $1', [id]);
+    expect(rows[0].nombre).toBe('DelNorte');
+    expect(Number(rows[0].stock_actual)).toBe(10);
+  });
 });
 
 describe('POST /api/insumos/:id/movimiento', () => {
