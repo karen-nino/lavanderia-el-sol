@@ -14,6 +14,10 @@ import MenuExportar from '../components/MenuExportar';
 import { formatHora12 } from '../lib/fecha';
 import { imprimirCortes, descargarCortesExcel, guardarCorteJpg } from '../lib/exportCorte';
 import { slug } from '../lib/exportUtils';
+
+/** Nombre del JPG de un corte: fecha y, si lo hay, quién abrió el turno. */
+const nombreJpgCorte = (c, fecha) =>
+  ['corte', slug(fecha), c.usuario_apertura && slug(c.usuario_apertura)].filter(Boolean).join('-');
 import SucursalBar from '../components/SucursalBar';
 
 const fmt = (n) =>
@@ -888,7 +892,7 @@ function Historial() {
                   setMenuCorte(null);
                   guardarCorteJpg(c, {
                     titulo: `Corte del ${fmtFechaCorta(c.cerrada_at)}`,
-                    nombre: `corte-${slug(fmtFechaCorta(c.cerrada_at))}-${slug(c.usuario_apertura)}`,
+                    nombre: nombreJpgCorte(c, fmtFechaCorta(c.cerrada_at)),
                   }).catch(() => alert('No se pudo guardar la imagen del corte. Intenta de nuevo.'));
                 }}
                 className="w-full flex items-center gap-2 px-3 py-3.5 text-left text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -969,8 +973,8 @@ function Historial() {
       const fecha = fmtFechaCorta(c.en_curso ? c.abierta_at : c.cerrada_at);
       return guardarCorteJpg(c, c.en_curso
         ? { titulo: 'Corte de caja', subtitulo: `Turno en curso · ${c.usuario_apertura || ''}`,
-            nombre: `corte-${slug(fecha)}-${slug(c.usuario_apertura)}` }
-        : { titulo: `Corte del ${fecha}`, nombre: `corte-${slug(fecha)}-${slug(c.usuario_apertura)}` })
+            nombre: nombreJpgCorte(c, fecha) }
+        : { titulo: `Corte del ${fecha}`, nombre: nombreJpgCorte(c, fecha) })
         .catch(() => alert('No se pudo guardar la imagen del corte. Intenta de nuevo.'));
     };
     // Notas y avisos del turno para "Detalles".

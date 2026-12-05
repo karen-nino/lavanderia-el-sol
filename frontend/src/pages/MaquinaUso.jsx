@@ -181,7 +181,7 @@ function MetricaModal({ metrica, fecha, count, items, onClose }) {
           ) : metrica === 'manual' ? (
             items.map((e, i) => (
               <FilaModal key={i}
-                left={e.origen === 'fuera' ? 'Desde eWeLink o el interruptor' : 'Con el botón Encender'}
+                left={{ fuera: 'Desde eWeLink o el interruptor', app: 'Con el botón Encender' }[e.origen] ?? 'Encendida a mano'}
                 sub={e.usuario}
                 // Inicio, fin y cuánto estuvo prendida (si ya se apagó).
                 sub2={[horarioCiclo(e), fmtEncendida(e.segundos)].filter(Boolean).join(' · ') || null}

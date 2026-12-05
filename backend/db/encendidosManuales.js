@@ -22,7 +22,8 @@ export async function abrirEncendidoManual(db, maquinaId, { origen, usuarioId = 
            WHERE n.estado IN ('EN_ESPERA', 'LAVANDO', 'SECANDO')
              AND EXISTS (SELECT 1 FROM nota_cargas nc
                           WHERE nc.nota_id = n.id
-                            AND (nc.lavadora_id = $1 OR nc.secadora_id = $1)))`,
+                            AND (nc.lavadora_id = $1 OR nc.secadora_id = $1)))
+     ON CONFLICT (maquina_id) WHERE apagada_at IS NULL DO NOTHING`,
     [maquinaId, origen, usuarioId]
   );
 }

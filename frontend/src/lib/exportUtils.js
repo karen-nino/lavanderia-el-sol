@@ -198,11 +198,13 @@ export async function guardarDocumentoJpg({ titulo, subtitulo, cuerpo, nombre })
     if (esCelular && navigator.canShare?.({ files: [archivo] })) {
       try {
         await navigator.share({ files: [archivo], title: titulo });
+        return;
       } catch (err) {
         /* Cancelar la hoja de compartir no es error. */
-        if (err?.name !== 'AbortError') throw err;
+        if (err?.name === 'AbortError') return;
+        /* Sin permiso (tardó en armarse la imagen): se descarga. */
+        if (err?.name !== 'NotAllowedError') throw err;
       }
-      return;
     }
     descargarArchivo(archivo.name, blob, 'image/jpeg');
   } finally {
