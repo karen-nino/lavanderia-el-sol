@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import pool from '../db/pool.js';
 import { sellarPasadasVivas, soltarVueltaSinArrancar } from '../db/pasadas.js';
+import { cerrarEncendidosManuales } from '../db/encendidosManuales.js';
 import {
   ventasDeSesion, totalesMovimientos, ingresosDeSesion, porEncargoPendienteDeSesion,
 } from '../controllers/caja.controller.js';
@@ -66,6 +67,7 @@ export async function liberarMaquinasCierreDelDia() {
 
     // Se cancelan también encendidos manuales y esperas de arranque: nada
     // queda prendido. Solo se libera lo que estaba 'en_uso' (mantenimiento se queda).
+    await cerrarEncendidosManuales(client);
     const maquinas = await client.query(
       `UPDATE maquinas
           SET estado       = CASE WHEN estado = 'en_uso' THEN 'disponible'::estado_maquina ELSE estado END,

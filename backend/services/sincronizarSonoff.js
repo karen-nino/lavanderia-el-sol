@@ -14,6 +14,7 @@
  */
 
 import pool from '../db/pool.js';
+import { abrirEncendidoManual, cerrarEncendidosManuales } from '../db/encendidosManuales.js';
 import * as dispositivos from './dispositivos/index.js';
 import { resumirMotivo } from './dispositivos/mensajes.js';
 import { cronometroActivo, esCronometroSql, MINUTOS_POR_FICHA, soloFichasSql } from '../db/sqlMaquina.js';
@@ -301,6 +302,11 @@ async function adoptarEncendidoManual(maq) {
   const actualizada = rows[0] ?? maq;
 
   if (!maq.encendida_manual_at) {
+    try {
+      await abrirEncendidoManual(pool, maq.id, { origen: 'fuera' });
+    } catch (err) {
+      console.error('[sonoff] no se pudo guardar el encendido manual:', err.message);
+    }
     console.warn(`[sonoff] ${maq.nombre ?? maq.id} apareció encendida sin nota: se prendió a mano. No se apaga.`);
     try {
       await pool.query(
@@ -330,6 +336,7 @@ async function liberarEncendidoManual(id) {
       WHERE id = $1 RETURNING *`,
     [id]
   );
+  await cerrarEncendidosManuales(pool, [id]);
   return rows[0] ?? null;
 }
 

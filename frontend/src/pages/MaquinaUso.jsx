@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import SucursalBar from '../components/SucursalBar';
 import AccionesMaquina from '../components/AccionesMaquina';
-import { fmtEncendidaConTope, horarioCiclo } from '../lib/tiempoEncendida';
+import { fmtEncendida, fmtEncendidaConTope, horarioCiclo } from '../lib/tiempoEncendida';
 
 const fmtMoneda = (n) =>
   '$' + Number(n ?? 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -133,12 +133,14 @@ const METRICA_TITULO = {
   cargas:    'Ciclos',
   empleados: 'Empleados',
   clientes:  'Clientes',
+  // Encendidos sin nota (botón Encender, eWeLink o interruptor).
+  manual:    'Encendidos a mano',
 };
 
 /** Detalle de una métrica de un día. */
 function MetricaModal({ metrica, fecha, count, items, onClose }) {
   const navigate = useNavigate();
-  const noun = { usos: 'nota', cargas: 'ciclo', empleados: 'empleado', clientes: 'cliente' }[metrica];
+  const noun = { usos: 'nota', cargas: 'ciclo', empleados: 'empleado', clientes: 'cliente', manual: 'encendido' }[metrica];
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div
@@ -175,6 +177,15 @@ function MetricaModal({ metrica, fecha, count, items, onClose }) {
                 sub2={[horarioCiclo(c), fmtEncendidaConTope(c.segundos, c.tope)]
                   .filter(Boolean).join(' · ') || null}
                 right={fmtMoneda(c.precio)} />
+            ))
+          ) : metrica === 'manual' ? (
+            items.map((e, i) => (
+              <FilaModal key={i}
+                left={e.origen === 'fuera' ? 'Desde eWeLink o el interruptor' : 'Con el botón Encender'}
+                sub={e.usuario}
+                // Inicio, fin y cuánto estuvo prendida (si ya se apagó).
+                sub2={[horarioCiclo(e), fmtEncendida(e.segundos)].filter(Boolean).join(' · ') || null}
+                right={e.fin_at ? null : 'Encendida'} />
             ))
           ) : metrica === 'empleados' ? (
             items.map((e, i) => (
@@ -363,12 +374,13 @@ export default function MaquinaUso() {
                       <th className="text-right px-4 py-2.5 font-medium">Ciclos</th>
                       <th className="text-right px-4 py-2.5 font-medium">Empleados</th>
                       <th className="text-right px-4 py-2.5 font-medium">Clientes</th>
+                      <th className="text-right px-4 py-2.5 font-medium whitespace-nowrap">A mano</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {diasPagina.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-10 text-center text-gray-400 text-sm">
+                        <td colSpan={7} className="px-4 py-10 text-center text-gray-400 text-sm">
                           No hay días en el rango seleccionado.
                         </td>
                       </tr>
@@ -387,6 +399,9 @@ export default function MaquinaUso() {
                         </td>
                         <td className="px-4 py-2.5 text-right">
                           <CeldaNumero value={d.clientes} onClick={() => setModal({ dia: d, metrica: 'clientes' })} />
+                        </td>
+                        <td className="px-4 py-2.5 text-right">
+                          <CeldaNumero value={d.manual} onClick={() => setModal({ dia: d, metrica: 'manual' })} />
                         </td>
                       </tr>
                     ))}

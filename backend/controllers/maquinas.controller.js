@@ -1,6 +1,7 @@
 import pool from '../db/pool.js';
 import { fichasDelArranque, usarFichas, ErrorFichas } from '../services/fichas.js';
 import { sellarPasadasVivas } from '../db/pasadas.js';
+import { abrirEncendidoManual, cerrarEncendidosManuales } from '../db/encendidosManuales.js';
 import { TZ_NEGOCIO, esFechaISO } from '../utils/tz.js';
 import { abiertaConMargen } from '../utils/horario.js';
 import * as dispositivos from '../services/dispositivos/index.js';
@@ -499,6 +500,20 @@ export const getUsoMaquina = async (req, res) => {
       [id]
     );
 
+    // Encendidos a mano (sin nota): inicio, fin y quién, por día de arranque.
+    const { rows: manuales } = await pool.query(
+      `SELECT to_char(e.encendida_at AT TIME ZONE $2, 'YYYY-MM-DD') AS fecha,
+              e.origen, e.encendida_at AS inicio_at, e.apagada_at AS fin_at,
+              CASE WHEN e.apagada_at IS NOT NULL
+                   THEN ROUND(EXTRACT(EPOCH FROM e.apagada_at - e.encendida_at))::int END AS segundos,
+              TRIM(u.nombre || ' ' || COALESCE(u.apellido, '')) AS usuario_nombre
+         FROM maquina_encendidos_manuales e
+         LEFT JOIN usuarios u ON u.id = e.usuario_id
+        WHERE e.maquina_id = $1
+        ORDER BY e.encendida_at DESC`,
+      [id, TZ_NEGOCIO]
+    );
+
     // ── Agregación por día ──────────────────────────────────
     const notaPorId = new Map(notas.map((n) => [n.id, n]));
     const buckets = new Map();
@@ -513,6 +528,7 @@ export const getUsoMaquina = async (req, res) => {
           _clientesReg: new Map(), // cliente_id -> { nombre, folios }
           _autoservicios: [],      // { folio }
           _mostrador: [],          // { folio }: Por Encargo sin cliente
+          _manual: [],             // { origen, usuario, inicio_at, fin_at, segundos }
         });
       }
       return buckets.get(k);
@@ -566,6 +582,16 @@ export const getUsoMaquina = async (req, res) => {
       });
     }
 
+    for (const e of manuales) {
+      getBucket(e.fecha)._manual.push({
+        origen:    e.origen,
+        usuario:   e.usuario_nombre || null,
+        inicio_at: e.inicio_at,
+        fin_at:    e.fin_at,
+        segundos:  e.segundos,
+      });
+    }
+
     // Cada nota vale lo que generó en esta máquina, no su total.
     const generadoPorNota = new Map();
     for (const c of cargas) {
@@ -591,7 +617,8 @@ export const getUsoMaquina = async (req, res) => {
           cargas:    b._cargas.length,
           empleados: empleados.length,
           clientes:  clientes.length,
-          detalle:   { usos: b._usos, cargas: b._cargas, empleados, clientes },
+          manual:    b._manual.length,
+          detalle:   { usos: b._usos, cargas: b._cargas, empleados, clientes, manual: b._manual },
         };
       });
 
@@ -972,7 +999,7 @@ export const apagarSonoff = async (req, res) => {
     // Se borra el encendido manual (si no, el barrido la volvería a prender) y
     // se libera si solo la ocupaba eso.
     if (apagado.ok && maq.encendida_manual_at) {
-      await pool.query(
+      const { rowCount: soltada } = await pool.query(
         `UPDATE maquinas
             SET encendida_manual_at = NULL,
                 estado       = CASE WHEN estado = 'en_uso' THEN 'disponible'::estado_maquina ELSE estado END,
@@ -989,6 +1016,7 @@ export const apagarSonoff = async (req, res) => {
             )`,
         [id]
       );
+      if (soltada > 0) await cerrarEncendidosManuales(pool, [maq.id]);
     }
 
     const actualizada = await guardarEnlace(id, apagado.ok, apagado.motivo);
@@ -1066,6 +1094,7 @@ export const encenderSonoff = async (req, res) => {
         RETURNING *`,
       [id]
     );
+    await abrirEncendidoManual(pool, maq.id, { origen: 'app', usuarioId: req.user?.id ?? null });
 
     res.json({
       message: `${maq.nombre} encendida. Queda ocupada hasta que la apagues; ` +
