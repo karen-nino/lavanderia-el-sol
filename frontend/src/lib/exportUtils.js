@@ -174,17 +174,33 @@ const estilosAcotados = () =>
         return t === 'body' ? '.doc-jpg' : `.doc-jpg ${t === '*' ? '*' : t}`;
       }).join(', ')} {`);
 
+/* Hay una imagen armándose (evita el doble toque). */
+let generandoJpg = false;
+
 /**
  * Guarda el documento (el mismo de imprimir) como JPG: en el celular abre la
  * hoja de compartir (Guardar imagen); en la computadora lo descarga.
  * @param {{ titulo: string, subtitulo?: string, cuerpo: string, nombre: string }} doc
  */
 export async function guardarDocumentoJpg({ titulo, subtitulo, cuerpo, nombre }) {
+  /* Doble toque: la segunda hoja de compartir fallaría con la primera abierta. */
+  if (generandoJpg) return;
+  generandoJpg = true;
+  try {
+    await armarYGuardarJpg({ titulo, subtitulo, cuerpo, nombre });
+  } finally {
+    generandoJpg = false;
+  }
+}
+
+/** Arma la imagen fuera de la pantalla y la comparte o descarga. */
+async function armarYGuardarJpg({ titulo, subtitulo, cuerpo, nombre }) {
   const { toBlob } = await import('html-to-image');
   const caja = document.createElement('div');
   /* Fuera de la pantalla, con ancho de hoja para que no se apriete. */
   caja.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;';
-  caja.innerHTML = `<style>${estilosAcotados()}</style>
+  /* Tailwind (preflight) quita lo negrita de h1/h2; en la hoja impresa sí la tienen. */
+  caja.innerHTML = `<style>${estilosAcotados()} .doc-jpg h1, .doc-jpg h2 { font-weight: 700; }</style>
     <div class="doc-jpg" style="background:#fff">${contenidoDocumento({ titulo, subtitulo, cuerpo })}</div>`;
   document.body.appendChild(caja);
   try {
