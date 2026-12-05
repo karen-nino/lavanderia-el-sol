@@ -964,6 +964,15 @@ function Historial() {
     const imprimirModal = () => (c.en_curso
       ? imprimirCortes(c, { titulo: 'Corte de caja', subtitulo: `Turno en curso · ${c.usuario_apertura || ''}` })
       : imprimirCortes([c], { titulo: `Corte del ${fmtFechaCorta(c.cerrada_at)}` }));
+    // La misma hoja, como imagen.
+    const guardarJpgModal = () => {
+      const fecha = fmtFechaCorta(c.en_curso ? c.abierta_at : c.cerrada_at);
+      return guardarCorteJpg(c, c.en_curso
+        ? { titulo: 'Corte de caja', subtitulo: `Turno en curso · ${c.usuario_apertura || ''}`,
+            nombre: `corte-${slug(fecha)}-${slug(c.usuario_apertura)}` }
+        : { titulo: `Corte del ${fecha}`, nombre: `corte-${slug(fecha)}-${slug(c.usuario_apertura)}` })
+        .catch(() => alert('No se pudo guardar la imagen del corte. Intenta de nuevo.'));
+    };
     // Notas y avisos del turno para "Detalles".
     const cerroOtro = !c.en_curso && !c.cierre_automatico && c.usuario_cierre && c.usuario_cierre !== c.usuario_apertura;
     const notasModal = [
@@ -1011,7 +1020,7 @@ function Historial() {
               </p>
               {pastillaTurno(c) && <div className="pt-3">{pastillaTurno(c)}</div>}
             </div>
-            {/* Opciones (⋮: PDF, imprimir, Excel) y cerrar. */}
+            {/* Opciones (⋮: imprimir, JPG, PDF, Excel) y cerrar. */}
             <div className="flex items-center gap-1 flex-shrink-0 -mt-1.5">
               <div className="relative" ref={menuModalRef}>
                 <button
@@ -1032,6 +1041,7 @@ function Historial() {
                   <div role="menu" className="absolute right-0 mt-1 z-10 w-56 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
                     {[
                       ['Imprimir', 'M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 0 1 1.913-.247m10.5 0a48.536 48.536 0 0 0-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659', imprimirModal],
+                      ['Guardar JPG', 'm2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0 0 22.5 18.75V5.25A2.25 2.25 0 0 0 20.25 3H3.75A2.25 2.25 0 0 0 1.5 5.25v13.5A2.25 2.25 0 0 0 3.75 21Zm10.5-11.25h.008v.008h-.008V9.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z', guardarJpgModal],
                       ['Exportar PDF', 'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12 3 3m0 0 3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z', imprimirModal],
                       ['Descargar Excel', 'M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3', () => descargarCortesExcel([c], fmtFechaCorta(c.en_curso ? c.abierta_at : c.cerrada_at))],
                     ].map(([texto, icono, accion]) => (
