@@ -824,10 +824,13 @@ export const detenerCiclo = async (req, res) => {
     }
     const estabaEnUso = maq.estado === 'en_uso';
 
-    // Cierra su vuelta antes de soltarla.
+    // Cierra su vuelta y su encendido a mano antes de soltarla.
     await sellarPasadasVivas(client, [maq.id]);
+    await cerrarEncendidosManuales(client, [maq.id]);
+    // También se suelta el encendido a mano: si no, el barrido la volvería a prender.
     const { rows: upd } = await client.query(
-      `UPDATE maquinas SET estado = 'disponible', en_uso_desde = NULL WHERE id = $1 RETURNING *`,
+      `UPDATE maquinas SET estado = 'disponible', en_uso_desde = NULL, encendida_manual_at = NULL
+        WHERE id = $1 RETURNING *`,
       [id]
     );
 
