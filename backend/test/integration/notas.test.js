@@ -734,6 +734,28 @@ describe('un cambio de costo desmarca el pago', () => {
     expect(aviso).toBeTruthy();
     expect(aviso.mensaje).toMatch(/PENDIENTE de cobro/);
   });
+
+  it('si el total sube y vuelve a bajar a lo abonado, la nota queda PAGADA otra vez', async () => {
+    const creada = await crearNotaEncargo('PENDIENTE');
+    const id = creada.body.id;
+    const total = Number(creada.body.precio_total);
+    await request(app).post(`/api/notas/${id}/abonos`).set(auth(admin.token))
+      .send({ monto: total, forma_pago: 'TRANSFERENCIA' }).expect(201);
+
+    const sube = await request(app).patch(`/api/notas/${id}/ajuste`)
+      .set(auth(admin.token)).send({ ajuste: 5 });
+    expect(sube.status).toBe(200);
+    expect(sube.body.estado_pago).toBe('PENDIENTE');
+
+    const baja = await request(app).patch(`/api/notas/${id}/ajuste`)
+      .set(auth(admin.token)).send({ ajuste: 0 });
+    expect(baja.status).toBe(200);
+    expect(Number(baja.body.precio_total)).toBe(total);
+    expect(baja.body.estado_pago).toBe('PAGADO');
+    expect(baja.body.forma_pago).toBe('TRANSFERENCIA');
+    expect(baja.body.pagado_por).toBe(admin.id);
+    expect(baja.body.pagado_en).not.toBeNull();
+  });
 });
 
 // Nota Por Encargo de una carga con lavado mediana (tarifa 70). Va Por Encargo

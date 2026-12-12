@@ -462,7 +462,28 @@ export async function recalcularPrecioTotal(client, notaId, opciones = {}) {
     }
     await desmarcarPagoPorCambio(client, antes, Number(antes.precio_total), Number(nuevo), usuarioId, sucursal);
   }
+  if (abonado > 0 && Math.abs(Number(nuevo) - abonado) < 1e-9) {
+    await marcarPagadaPorAbonos(client, notaId);
+  }
   return nuevo;
+}
+
+/**
+ * Nota PENDIENTE cuyos abonos ya cubren el total (p. ej. subió y volvió a bajar):
+ * queda PAGADA con la forma de pago y quien cobró del último abono. No entra
+ * dinero: en la caja suma total − abonos = $0.
+ */
+async function marcarPagadaPorAbonos(client, notaId) {
+  if (await secadoraPorDefinir(client, notaId)) return;
+  await client.query(
+    `UPDATE notas n
+        SET estado_pago = 'PAGADO', forma_pago = ult.forma_pago, pagado_por = ult.usuario_id
+       FROM (SELECT forma_pago, usuario_id FROM nota_abonos
+              WHERE nota_id = $1 AND revertido_at IS NULL
+              ORDER BY created_at DESC, id DESC LIMIT 1) ult
+      WHERE n.id = $1 AND n.estado_pago = 'PENDIENTE' AND n.estado <> 'CANCELADA'`,
+    [notaId]
+  );
 }
 
 /**
