@@ -64,3 +64,29 @@ describe('productos sueltos de una nota reabierta', () => {
     expect(await stock()).toEqual({ actual: 7, reservado: 0 });
   });
 });
+
+// El total baja hasta lo abonado: queda pagada sola y, como al liquidar, el
+// Autoservicio en Por Cobrar se cierra y su producto sale del estante.
+describe('autoservicio en Por Cobrar cubierto por sus abonos', () => {
+  it('al bajar el total a lo abonado queda PAGADA y FINALIZADA', async () => {
+    const n = await api('post', '/api/notas', {
+      tipo_servicio: 'AUTOSERVICIO', tipo_prenda: 'ROPA', estado_pago: 'PENDIENTE',
+      cargas: [{ lavadora_tipo: 'mediana' }],
+      productos: [{ producto_id: ariel, cantidad: 2 }],
+    });
+    expect(n.status).toBe(201);
+    const id = n.body.id;
+    expect(Number(n.body.precio_total)).toBe(40);
+    // Su lavadora ya corrió y la nota espera el cobro.
+    await pool.query('UPDATE nota_cargas SET lavadora_iniciada_at = NOW() WHERE nota_id = $1', [id]);
+    await pool.query(`UPDATE notas SET estado = 'LISTA' WHERE id = $1`, [id]);
+    await api('post', `/api/notas/${id}/abonos`, { monto: 20, forma_pago: 'EFECTIVO' }).expect(201);
+
+    await api('patch', `/api/notas/${id}/productos/${ariel}`, { cantidad: 1 }).expect(200);
+
+    const { rows: [nota] } = await pool.query('SELECT estado, estado_pago, precio_total FROM notas WHERE id = $1', [id]);
+    expect(nota).toMatchObject({ estado: 'FINALIZADA', estado_pago: 'PAGADO' });
+    expect(Number(nota.precio_total)).toBe(20);
+    expect(await stock()).toEqual({ actual: 9, reservado: 0 });
+  });
+});

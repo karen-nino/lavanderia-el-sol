@@ -461,9 +461,9 @@ export async function recalcularPrecioTotal(client, notaId, opciones = {}) {
       await congelarCobroComoAbono(client, antes, abonado);
     }
     await desmarcarPagoPorCambio(client, antes, Number(antes.precio_total), Number(nuevo), usuarioId, sucursal);
-  }
-  if (abonado > 0 && Math.abs(Number(nuevo) - abonado) < 1e-9) {
-    await marcarPagadaPorAbonos(client, notaId);
+  } else if (abonado > 0 && Math.abs(Number(nuevo) - abonado) < 1e-9) {
+    /* Si se acaba de desmarcar no: lo liquidado aparte hay que devolverlo. */
+    await marcarPagadaPorAbonos(client, notaId, usuarioId);
   }
   return nuevo;
 }
@@ -473,17 +473,24 @@ export async function recalcularPrecioTotal(client, notaId, opciones = {}) {
  * queda PAGADA con la forma de pago y quien cobró del último abono. No entra
  * dinero: en la caja suma total − abonos = $0.
  */
-async function marcarPagadaPorAbonos(client, notaId) {
+async function marcarPagadaPorAbonos(client, notaId, usuarioId) {
   if (await secadoraPorDefinir(client, notaId)) return;
-  await client.query(
+  const { rows } = await client.query(
     `UPDATE notas n
         SET estado_pago = 'PAGADO', forma_pago = ult.forma_pago, pagado_por = ult.usuario_id
        FROM (SELECT forma_pago, usuario_id FROM nota_abonos
               WHERE nota_id = $1 AND revertido_at IS NULL
               ORDER BY created_at DESC, id DESC LIMIT 1) ult
-      WHERE n.id = $1 AND n.estado_pago = 'PENDIENTE' AND n.estado <> 'CANCELADA'`,
+      WHERE n.id = $1 AND n.estado_pago = 'PENDIENTE' AND n.estado <> 'CANCELADA'
+      RETURNING n.tipo_servicio, n.estado, n.sucursal`,
     [notaId]
   );
+  /* Como al liquidar: un Autoservicio en Por Cobrar sin pendientes se cierra. */
+  const nota = rows[0];
+  if (nota?.tipo_servicio === 'AUTOSERVICIO' && nota.estado === 'LISTA'
+      && !(await hayCargasPendientes(client, notaId))) {
+    await cerrarNotaSinCargasPendientes(client, notaId, { sucursal: nota.sucursal, usuarioId });
+  }
 }
 
 /**
