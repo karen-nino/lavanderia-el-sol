@@ -1040,15 +1040,23 @@ export default function DetalleNota() {
           </svg>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-amber-900">Esta nota quedó pendiente de cobro</p>
-            <p className="text-sm text-amber-800 mt-0.5">
-              Cambió en Salidas y el total {avisoCobro.ahora > avisoCobro.antes ? 'subió' : 'bajó'} de{' '}
-              <span className="font-medium">{fmtMonto(avisoCobro.antes)}</span> a{' '}
-              <span className="font-medium">{fmtMonto(avisoCobro.ahora)}</span>, así que el pago
-              anterior ya no corresponde.{' '}
-              {avisoCobro.ahora > avisoCobro.antes
-                ? `Cobra la diferencia de ${fmtMonto(avisoCobro.ahora - avisoCobro.antes)} y vuelve a liquidarla.`
-                : `Devuelve ${fmtMonto(avisoCobro.antes - avisoCobro.ahora)} y vuelve a liquidarla.`}
-            </p>
+            {avisoCobro.ahora === avisoCobro.antes ? (
+              <p className="text-sm text-amber-800 mt-0.5">
+                Cambió en Salidas y el total volvió a{' '}
+                <span className="font-medium">{fmtMonto(avisoCobro.antes)}</span>, lo que el cliente ya
+                pagó. No le cobres otra vez: solo vuelve a liquidarla.
+              </p>
+            ) : (
+              <p className="text-sm text-amber-800 mt-0.5">
+                Cambió en Salidas y el total {avisoCobro.ahora > avisoCobro.antes ? 'subió' : 'bajó'} de{' '}
+                <span className="font-medium">{fmtMonto(avisoCobro.antes)}</span> a{' '}
+                <span className="font-medium">{fmtMonto(avisoCobro.ahora)}</span>, así que el pago
+                anterior ya no corresponde.{' '}
+                {avisoCobro.ahora > avisoCobro.antes
+                  ? `Cobra la diferencia de ${fmtMonto(avisoCobro.ahora - avisoCobro.antes)} y vuelve a liquidarla.`
+                  : `Devuelve ${fmtMonto(avisoCobro.antes - avisoCobro.ahora)} y vuelve a liquidarla.`}
+              </p>
+            )}
           </div>
           <button
             type="button"

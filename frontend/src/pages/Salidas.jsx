@@ -3,7 +3,7 @@ import { etiquetaEstadoLista } from '../lib/estadoNota';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { tituloProducto, etiquetaProducto, plural, seVendePorUnidad, esPolvo } from '../lib/formatoInventario';
-import { guardarAvisoCobro } from '../lib/avisoCobro';
+import { guardarAvisoCobro, leerAvisoCobro } from '../lib/avisoCobro';
 import { useAuth } from '../context/AuthContext';
 import { esAdmin as esAdminFn, esAdminMain } from '../lib/roles';
 import MaquinaCicloOverlay from '../components/MaquinaCicloOverlay';
@@ -201,6 +201,11 @@ export default function Salidas() {
           antes: Number(previa.precio_total),
           ahora: Number(notaData.precio_total),
         });
+      } else if (notaData?.estado_pago === 'PENDIENTE'
+                 && Number(previa?.precio_total) !== Number(notaData.precio_total)) {
+        /* Siguió cambiando sin cobrarse: el aviso guarda el total de ahora. */
+        const aviso = leerAvisoCobro(id);
+        if (aviso) guardarAvisoCobro(id, { antes: aviso.antes, ahora: Number(notaData.precio_total) });
       }
       setNota(notaData);
       if (Array.isArray(maquinasData)) setTodasMaquinas(maquinasData);

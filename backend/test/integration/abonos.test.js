@@ -280,3 +280,60 @@ describe('una nota sin abonos', () => {
     expect(pool).toBeTruthy();
   });
 });
+
+// Una nota cobrada cuyo total cambia en Salidas: si sube, lo ya cobrado queda
+// como abono (en cualquier aparato se ve que solo falta la diferencia); si
+// baja, vuelve a PENDIENTE para devolver y liquidar de nuevo.
+describe('cambia el total de una nota ya cobrada', () => {
+  const cobrarCompleta = (id) => request(app).patch(`/api/notas/${id}/estado-pago`)
+    .set(auth(admin.token)).send({ estado_pago: 'PAGADO', forma_pago: 'TRANSFERENCIA' }).expect(200);
+  const ajustar = (id, ajuste) => request(app).patch(`/api/notas/${id}/ajuste`)
+    .set(auth(admin.token)).send({ ajuste });
+  const ventasCaja = async () =>
+    (await request(app).get('/api/caja/actual').set(auth(admin.token))).body.totales.ventas;
+
+  beforeEach(async () => {
+    await request(app).post('/api/caja/abrir').set(auth(admin.token))
+      .send({ monto_inicial: 0 }).expect(201);
+  });
+
+  it('si sube, lo cobrado queda como abono y solo se debe la diferencia', async () => {
+    const id = await notaDe100();
+    await cobrarCompleta(id);
+
+    const res = await ajustar(id, 5);
+    expect(res.status).toBe(200);
+    expect(res.body.estado_pago).toBe('PENDIENTE');
+    const det = await detalle(id);
+    expect(det.body.abonos).toHaveLength(1);
+    expect(det.body.abonos[0]).toMatchObject({ monto: '100.00', forma_pago: 'TRANSFERENCIA' });
+    // El corte sigue contando los $100 que entraron, ni más ni menos.
+    expect(await ventasCaja()).toBe(100);
+
+    const avisos = await request(app).get('/api/notificaciones').set(auth(admin.token));
+    const aviso = (avisos.body ?? []).find(n => n.tipo === 'pago_desmarcado');
+    expect(aviso.mensaje).toMatch(/PENDIENTE de cobro por la diferencia de \$5\.00/);
+  });
+
+  it('si sube y vuelve a bajar, queda PAGADA sin mover la caja', async () => {
+    const id = await notaDe100();
+    await cobrarCompleta(id);
+    await ajustar(id, 5).expect(200);
+
+    const res = await ajustar(id, 0);
+    expect(res.status).toBe(200);
+    expect(res.body.estado_pago).toBe('PAGADO');
+    expect(await ventasCaja()).toBe(100);
+  });
+
+  it('si baja, vuelve a PENDIENTE sin abono, para devolver y liquidar de nuevo', async () => {
+    const id = await notaDe100();
+    await cobrarCompleta(id);
+
+    const res = await ajustar(id, -10);
+    expect(res.status).toBe(200);
+    expect(res.body.estado_pago).toBe('PENDIENTE');
+    expect((await detalle(id)).body.abonos).toHaveLength(0);
+    expect(await ventasCaja()).toBe(0);
+  });
+});

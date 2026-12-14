@@ -453,13 +453,13 @@ export async function recalcularPrecioTotal(client, notaId, opciones = {}) {
 
   const antes = previas[0];
   if (antes && antes.estado_pago === 'PAGADO' && Number(nuevo) !== Number(antes.precio_total)) {
+    const sube = Number(nuevo) > Number(antes.precio_total);
     // Un cobro sin caja no está en ningún corte y sí se puede deshacer.
-    if (antes.caja_id && antes.caja_estado !== 'abierta') {
-      if (Number(nuevo) < Number(antes.precio_total)) {
-        throw new CorteCerradoError(antes.folio ?? `#${antes.id}`);
-      }
-      await congelarCobroComoAbono(client, antes, abonado);
+    if (!sube && antes.caja_id && antes.caja_estado !== 'abierta') {
+      throw new CorteCerradoError(antes.folio ?? `#${antes.id}`);
     }
+    /* Si sube, lo ya cobrado queda como abono: solo se debe la diferencia. */
+    if (sube) await congelarCobroComoAbono(client, antes, abonado);
     await desmarcarPagoPorCambio(client, antes, Number(antes.precio_total), Number(nuevo), usuarioId, sucursal);
   } else if (abonado > 0 && Math.abs(Number(nuevo) - abonado) < 1e-9) {
     /* Si se acaba de desmarcar no: lo liquidado aparte hay que devolverlo. */
@@ -494,9 +494,9 @@ async function marcarPagadaPorAbonos(client, notaId, usuarioId) {
 }
 
 /**
- * Lo liquidado en un corte cerrado (total − abonos) pasa a abono de esa caja,
- * con su forma de pago, quién cobró y cuándo: aquel corte y Ventas siguen
- * contándolo igual, y al liquidar de nuevo solo entra la diferencia.
+ * Lo liquidado (total − abonos) pasa a abono de su caja, abierta o cerrada, con
+ * su forma de pago, quién cobró y cuándo: el corte y Ventas siguen contándolo
+ * igual, y al liquidar de nuevo solo entra la diferencia.
  */
 async function congelarCobroComoAbono(client, nota, abonado) {
   const monto = Math.round((Number(nota.precio_total) - abonado) * 100) / 100;
@@ -510,7 +510,7 @@ async function congelarCobroComoAbono(client, nota, abonado) {
 
 /**
  * Devuelve a PENDIENTE una nota cuyo total cambió y deja aviso en la campana
- * con los dos importes. Un trigger limpia `pagado_en`.
+ * con los dos importes y qué hacer. Un trigger limpia `pagado_en`.
  */
 async function desmarcarPagoPorCambio(client, nota, antes, ahora, usuarioId, sucursal) {
   await client.query(
@@ -520,11 +520,15 @@ async function desmarcarPagoPorCambio(client, nota, antes, ahora, usuarioId, suc
   if (!sucursal) return;
   const fmt = (n) => `$${Number(n).toFixed(2)}`;
   const etiqueta = nota.folio ?? `#${nota.id}`;
-  const verbo = ahora > antes ? 'subió' : 'bajó';
+  const sube = ahora > antes;
+  const queHacer = sube
+    ? `por la diferencia de ${fmt(ahora - antes)}`
+    : `(devuelve ${fmt(antes - ahora)} y vuelve a liquidarla)`;
   await client.query(
     `INSERT INTO notificaciones (tipo, mensaje, usuario_id, sucursal)
      VALUES ('pago_desmarcado', $1, $2, $3)`,
-    [`La nota ${etiqueta} ${verbo} de ${fmt(antes)} a ${fmt(ahora)} tras un cambio: quedó PENDIENTE de cobro`,
+    [`La nota ${etiqueta} ${sube ? 'subió' : 'bajó'} de ${fmt(antes)} a ${fmt(ahora)} tras un cambio: `
+       + `quedó PENDIENTE de cobro ${queHacer}`,
      usuarioId, sucursal]
   );
 }
