@@ -375,7 +375,8 @@ export async function recalcularPrecioTotal(client, notaId, opciones = {}) {
   const { desmarcarPagoSiCambia = false, usuarioId = null, sucursal = null } = opciones;
   const { rows: previas } = desmarcarPagoSiCambia
     ? await client.query(
-        `SELECT id, folio, precio_total, estado_pago, caja_id, forma_pago, pagado_en, pagado_por
+        `SELECT id, folio, precio_total, estado_pago, caja_id, forma_pago, pagado_en, pagado_por,
+                cobro_previo, cobro_previo_forma, cobro_previo_por, cobro_previo_en, cobro_previo_caja_id
            FROM notas WHERE id = $1`,
         [notaId]
       )
@@ -389,6 +390,12 @@ export async function recalcularPrecioTotal(client, notaId, opciones = {}) {
       'SELECT estado FROM cajas WHERE id = $1 FOR SHARE', [previas[0].caja_id]
     );
     previas[0].caja_estado = cj[0]?.estado ?? null;
+  }
+  if (previas[0]?.cobro_previo_caja_id) {
+    const { rows: cj } = await client.query(
+      'SELECT estado FROM cajas WHERE id = $1 FOR SHARE', [previas[0].cobro_previo_caja_id]
+    );
+    previas[0].cobro_previo_caja_estado = cj[0]?.estado ?? null;
   }
   const { rows } = await client.query(
     `UPDATE notas n
@@ -461,11 +468,83 @@ export async function recalcularPrecioTotal(client, notaId, opciones = {}) {
     /* Si sube, lo ya cobrado queda como abono: solo se debe la diferencia. */
     if (sube) await congelarCobroComoAbono(client, antes, abonado);
     await desmarcarPagoPorCambio(client, antes, Number(antes.precio_total), Number(nuevo), usuarioId, sucursal);
+    /* Si baja, se recuerda lo cobrado: si el total vuelve, no se pide otra vez. */
+    if (!sube) await guardarCobroPrevio(client, antes, abonado);
+  } else if (antes && antes.estado_pago === 'PENDIENTE' && cobroPrevioVigente(antes)) {
+    await aplicarCobroPrevio(client, antes, Number(nuevo), abonado, usuarioId);
   } else if (abonado > 0 && Math.abs(Number(nuevo) - abonado) < 1e-9) {
     /* Si se acaba de desmarcar no: lo liquidado aparte hay que devolverlo. */
     await marcarPagadaPorAbonos(client, notaId, usuarioId);
   }
   return nuevo;
+}
+
+/**
+ * Lo liquidado de una nota PAGADA que baja de total (total − abonos), con su
+ * forma, quién, cuándo y caja: el trigger los borra al volver a PENDIENTE.
+ */
+async function guardarCobroPrevio(client, nota, abonado) {
+  const monto = Math.round((Number(nota.precio_total) - abonado) * 100) / 100;
+  if (monto <= 0) return;
+  await client.query(
+    `UPDATE notas
+        SET cobro_previo = $2, cobro_previo_forma = $3, cobro_previo_por = $4,
+            cobro_previo_en = $5, cobro_previo_caja_id = $6
+      WHERE id = $1`,
+    [nota.id, monto, nota.forma_pago ?? 'EFECTIVO', nota.pagado_por, nota.pagado_en, nota.caja_id]
+  );
+}
+
+/**
+ * El cobro de antes del cambio solo sirve mientras su caja siga abierta (o si
+ * se cobró sin caja): cerrada, su corte ya se contó sin él.
+ */
+export function cobroPrevioVigente(nota) {
+  if (nota?.cobro_previo == null || Number(nota.cobro_previo) <= 0) return false;
+  return !nota.cobro_previo_caja_id || nota.cobro_previo_caja_estado === 'abierta';
+}
+
+/**
+ * Nota que bajó de total con lo que el cliente ya pagó guardado:
+ * - el total vuelve a lo pagado (abonos + cobro previo): queda PAGADA como antes;
+ * - lo pasa: lo pagado queda como abono y solo se debe la diferencia;
+ * - sigue por debajo: no cambia (hay que devolver la diferencia).
+ */
+async function aplicarCobroPrevio(client, nota, nuevo, abonado, usuarioId) {
+  const previo = Number(nota.cobro_previo);
+  const cubierto = abonado + previo;
+  if (nuevo < cubierto - 1e-9) return;
+  if (nuevo > cubierto + 1e-9) {
+    await client.query(
+      `INSERT INTO nota_abonos (nota_id, caja_id, usuario_id, monto, forma_pago, created_at)
+       VALUES ($1, $2, $3, $4, $5, COALESCE($6, NOW()))`,
+      [nota.id, nota.cobro_previo_caja_id, nota.cobro_previo_por, previo,
+       nota.cobro_previo_forma ?? 'EFECTIVO', nota.cobro_previo_en]
+    );
+    await client.query(
+      `UPDATE notas
+          SET cobro_previo = NULL, cobro_previo_forma = NULL, cobro_previo_por = NULL,
+              cobro_previo_en = NULL, cobro_previo_caja_id = NULL
+        WHERE id = $1`,
+      [nota.id]
+    );
+    return;
+  }
+  if (await secadoraPorDefinir(client, nota.id)) return;
+  /* El trigger borra el cobro previo al quedar PAGADA. */
+  const { rows } = await client.query(
+    `UPDATE notas
+        SET estado_pago = 'PAGADO', forma_pago = $2, pagado_por = $3, pagado_en = $4, caja_id = $5
+      WHERE id = $1 AND estado_pago = 'PENDIENTE' AND estado <> 'CANCELADA'
+      RETURNING tipo_servicio, estado, sucursal`,
+    [nota.id, nota.cobro_previo_forma ?? 'EFECTIVO', nota.cobro_previo_por,
+     nota.cobro_previo_en, nota.cobro_previo_caja_id]
+  );
+  const cerrada = rows[0];
+  if (cerrada?.tipo_servicio === 'AUTOSERVICIO' && cerrada.estado === 'LISTA'
+      && !(await hayCargasPendientes(client, nota.id))) {
+    await cerrarNotaSinCargasPendientes(client, nota.id, { sucursal: cerrada.sucursal, usuarioId });
+  }
 }
 
 /**
@@ -2184,6 +2263,17 @@ export const getNotaById = async (req, res) => {
       saldo: rows[0].estado_pago === 'PAGADO'
         ? 0
         : Math.max(0, Number(rows[0].precio_total) - abonado),
+      // Lo que ya pagó antes de que el total bajara (mientras su caja siga abierta).
+      cobro_previo_vigente: await (async () => {
+        const n = rows[0];
+        if (n.estado_pago !== 'PENDIENTE' || n.cobro_previo == null) return null;
+        const { rows: cj } = n.cobro_previo_caja_id
+          ? await pool.query('SELECT estado FROM cajas WHERE id = $1', [n.cobro_previo_caja_id])
+          : { rows: [] };
+        return cobroPrevioVigente({ ...n, cobro_previo_caja_estado: cj[0]?.estado ?? null })
+          ? Number(n.cobro_previo)
+          : null;
+      })(),
     });
   } catch (err) {
     console.error('getNotaById error:', err);
@@ -5218,6 +5308,14 @@ export const abonarNota = async (req, res) => {
       `INSERT INTO nota_abonos (nota_id, caja_id, usuario_id, monto, forma_pago)
        VALUES ($1, $2, $3, $4, $5) RETURNING *`,
       [id, cajaId, req.user?.id ?? null, importe, formaPago]
+    );
+    /* Se cobra de nuevo: el cobro de antes del cambio ya no cuenta. */
+    await client.query(
+      `UPDATE notas
+          SET cobro_previo = NULL, cobro_previo_forma = NULL, cobro_previo_por = NULL,
+              cobro_previo_en = NULL, cobro_previo_caja_id = NULL
+        WHERE id = $1`,
+      [id]
     );
 
     // Si quedó cubierta, la nota se cobra con la forma de este último abono.

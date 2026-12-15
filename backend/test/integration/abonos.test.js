@@ -335,5 +335,64 @@ describe('cambia el total de una nota ya cobrada', () => {
     expect(res.body.estado_pago).toBe('PENDIENTE');
     expect((await detalle(id)).body.abonos).toHaveLength(0);
     expect(await ventasCaja()).toBe(0);
+    // En cualquier aparato se ve lo que ya pagó, para devolver la diferencia.
+    expect((await detalle(id)).body.cobro_previo_vigente).toBe(100);
+  });
+
+  it('si baja y vuelve al total de antes, queda PAGADA como estaba (sin cobrar dos veces)', async () => {
+    const id = await notaDe100();
+    await cobrarCompleta(id);
+    await ajustar(id, -10).expect(200);
+
+    const res = await ajustar(id, 0);
+    expect(res.status).toBe(200);
+    expect(res.body.estado_pago).toBe('PAGADO');
+    expect(res.body.forma_pago).toBe('TRANSFERENCIA');
+    expect(res.body.pagado_por).toBe(admin.id);
+    expect(res.body.pagado_en).not.toBeNull();
+    expect(res.body.cobro_previo).toBeNull();
+    expect(await ventasCaja()).toBe(100);
+  });
+
+  it('si baja y luego sube de más, lo pagado queda como abono y solo se debe la diferencia', async () => {
+    const id = await notaDe100();
+    await cobrarCompleta(id);
+    await ajustar(id, -10).expect(200);
+
+    const res = await ajustar(id, 5);
+    expect(res.status).toBe(200);
+    expect(res.body.estado_pago).toBe('PENDIENTE');
+    const det = await detalle(id);
+    expect(det.body.abonos).toHaveLength(1);
+    expect(det.body.abonos[0]).toMatchObject({ monto: '100.00', forma_pago: 'TRANSFERENCIA' });
+    expect(det.body.saldo).toBe(5);
+    expect(det.body.cobro_previo_vigente).toBeNull();
+    expect(await ventasCaja()).toBe(100);
+  });
+
+  it('si baja y se liquida al total nuevo, el cobro de antes ya no cuenta', async () => {
+    const id = await notaDe100();
+    await cobrarCompleta(id);
+    await ajustar(id, -10).expect(200);
+    await cobrarCompleta(id);
+
+    const det = await detalle(id);
+    expect(det.body.estado_pago).toBe('PAGADO');
+    expect(det.body.cobro_previo).toBeNull();
+    expect(await ventasCaja()).toBe(90);
+  });
+
+  it('con la caja del cobro ya cerrada, el cobro de antes no se usa', async () => {
+    const id = await notaDe100();
+    await cobrarCompleta(id);
+    await ajustar(id, -10).expect(200);
+    await pool.query("UPDATE cajas SET estado = 'cerrada', cerrada_at = NOW() WHERE estado = 'abierta'");
+
+    expect((await detalle(id)).body.cobro_previo_vigente).toBeNull();
+    await request(app).post('/api/caja/abrir').set(auth(admin.token))
+      .send({ monto_inicial: 0 }).expect(201);
+    const res = await ajustar(id, 0);
+    expect(res.status).toBe(200);
+    expect(res.body.estado_pago).toBe('PENDIENTE');
   });
 });
