@@ -1423,9 +1423,12 @@ export default function DetalleNota() {
                     </div>
                   );
                 })}
-                <div className="text-sm font-semibold text-gray-700 pt-1 border-t border-gray-100">
-                  Abonado {fmtMonto(abonadoNota)} · Falta {fmtMonto(saldoNota)}
-                </div>
+                {/* Liquidada no falta nada: el resumen solo sirve mientras se debe. */}
+                {nota.estado_pago === 'PENDIENTE' && !cubiertaSinCobro && (
+                  <div className="text-sm font-semibold text-gray-700 pt-1 border-t border-gray-100">
+                    Abonado {fmtMonto(abonadoNota)} · Falta {fmtMonto(saldoNota)}
+                  </div>
+                )}
               </div>
             </FilaDetalle>
           )}
