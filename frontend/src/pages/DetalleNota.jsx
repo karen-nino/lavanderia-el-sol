@@ -780,10 +780,14 @@ export default function DetalleNota() {
   const abonosNota = nota.abonos ?? [];
   const abonadoNota = Number(nota.abonado ?? 0);
   const saldoNota = Number(nota.saldo ?? nota.precio_total ?? 0);
-  // Pendiente pero cubierta por sus abonos: no hay nada que cobrar, se lee como pagada.
-  const cubiertaSinCobro = nota.estado_pago === 'PENDIENTE' && abonadoNota > 0 && saldoNota <= 1e-9;
   // Lo que ya pagó antes de que el total bajara: hay que devolver la diferencia.
   const cobroPrevio = nota.cobro_previo_vigente != null ? Number(nota.cobro_previo_vigente) : null;
+  // Ese pago quedó en un turno que ya cerró: no se usa solo, pero se avisa para no cobrar dos veces.
+  const cobroPrevioCerrado = nota.cobro_previo_turno_cerrado != null
+    ? Number(nota.cobro_previo_turno_cerrado) : null;
+  // Pendiente pero cubierta por sus abonos y sin nada que devolver: se lee como pagada.
+  const cubiertaSinCobro = nota.estado_pago === 'PENDIENTE' && abonadoNota > 0 && saldoNota <= 1e-9
+    && cobroPrevio == null && cobroPrevioCerrado == null;
   // Autoservicio: secadora que cobra por programa, sin precio hasta iniciarla.
   const secadoraPorDefinir = nota.estado !== 'CANCELADA'
     && (nota.cargas ?? []).some(c => c.secadora_por_definir);
@@ -845,7 +849,7 @@ export default function DetalleNota() {
   const puedeReabrir = esAdmin && esEncargoNota && nota.estado === 'FINALIZADA';
   const hayAccionesCerrada = Boolean(botonCobrar) || puedeReabrir || puedeEliminar(nota, esAdminMain);
   const badgeTipoServicio    = BADGE_TIPO_SERVICIO[nota.tipo_servicio] ?? BADGE_TIPO_SERVICIO.AUTOSERVICIO;
-  const badgePago     = BADGE_PAGO[nota.estado_pago];
+  const badgePago     = BADGE_PAGO[cubiertaSinCobro && !secadoraPorDefinir ? 'PAGADO' : nota.estado_pago];
   const barcodeValue  = nota.folio ?? String(nota.id);
   const pasos         = pasosDeNota(nota);
   const pasoActual    = progresoPasos(nota, pasos);
@@ -1036,7 +1040,7 @@ export default function DetalleNota() {
         </div>
       )}
 
-      {avisoCobro && cobroPrevio == null && !cubiertaSinCobro
+      {avisoCobro && cobroPrevio == null && cobroPrevioCerrado == null && !cubiertaSinCobro
         && nota.estado_pago === 'PENDIENTE' && nota.estado !== 'CANCELADA' && (
         <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 flex items-start gap-3">
           <svg className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1098,6 +1102,12 @@ export default function DetalleNota() {
                   {cobroPrevio + abonadoNota > Number(nota.precio_total) + 1e-9
                     ? `: devuelve ${fmtMonto(cobroPrevio + abonadoNota - Number(nota.precio_total))} y liquídala.`
                     : '.'}
+                </p>
+              )}
+              {cobroPrevioCerrado != null && (
+                <p className="text-sm font-medium text-amber-900 mt-1">
+                  Ya pagó {fmtMonto(cobroPrevioCerrado)} antes del cambio, en un turno que ya cerró.
+                  No le cobres otra vez: avisa a un administrador.
                 </p>
               )}
             </div>
@@ -1922,6 +1932,7 @@ export default function DetalleNota() {
           sinLiquidar={secadoraPorDefinir
             ? 'Inicia la secadora en Salidas para saber cuánto cobrar: su precio depende del tiempo que se elija.'
             : null}
+          yaPago={cobroPrevio}
         />
       )}
 

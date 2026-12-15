@@ -2263,17 +2263,22 @@ export const getNotaById = async (req, res) => {
       saldo: rows[0].estado_pago === 'PAGADO'
         ? 0
         : Math.max(0, Number(rows[0].precio_total) - abonado),
-      // Lo que ya pagó antes de que el total bajara (mientras su caja siga abierta).
-      cobro_previo_vigente: await (async () => {
+      // Lo que ya pagó antes de que el total bajara: vigente mientras su caja
+      // siga abierta; con el turno ya cerrado solo se avisa (no se usa solo).
+      ...(await (async () => {
         const n = rows[0];
-        if (n.estado_pago !== 'PENDIENTE' || n.cobro_previo == null) return null;
+        if (n.estado_pago !== 'PENDIENTE' || n.cobro_previo == null || n.estado === 'CANCELADA') {
+          return { cobro_previo_vigente: null, cobro_previo_turno_cerrado: null };
+        }
         const { rows: cj } = n.cobro_previo_caja_id
           ? await pool.query('SELECT estado FROM cajas WHERE id = $1', [n.cobro_previo_caja_id])
           : { rows: [] };
-        return cobroPrevioVigente({ ...n, cobro_previo_caja_estado: cj[0]?.estado ?? null })
-          ? Number(n.cobro_previo)
-          : null;
-      })(),
+        const vigente = cobroPrevioVigente({ ...n, cobro_previo_caja_estado: cj[0]?.estado ?? null });
+        return {
+          cobro_previo_vigente: vigente ? Number(n.cobro_previo) : null,
+          cobro_previo_turno_cerrado: vigente ? null : Number(n.cobro_previo),
+        };
+      })()),
     });
   } catch (err) {
     console.error('getNotaById error:', err);
@@ -5368,7 +5373,8 @@ export const revertirAbono = async (req, res) => {
 
     const { rows } = await client.query(
       `SELECT ab.id, ab.monto, ab.caja_id, ab.revertido_at, n.estado_pago, n.estado AS nota_estado,
-              n.id AS nota_id, n.caja_id AS nota_caja_id
+              n.id AS nota_id, n.caja_id AS nota_caja_id, n.precio_total, n.forma_pago,
+              n.pagado_por, n.pagado_en
          FROM nota_abonos ab
          JOIN notas n ON n.id = ab.nota_id
         WHERE ab.id = $1 AND ab.nota_id = $2 AND n.sucursal = $3
@@ -5416,6 +5422,14 @@ export const revertirAbono = async (req, res) => {
                  + 'sus abonos ya no se pueden revertir.',
         });
       }
+    }
+
+    /* Lo liquidado aparte sí entró: queda como abono y solo se vuelve a deber este. */
+    if (abono.estado_pago === 'PAGADO') {
+      await congelarCobroComoAbono(client, {
+        id: abono.nota_id, precio_total: abono.precio_total, caja_id: abono.nota_caja_id,
+        pagado_por: abono.pagado_por, forma_pago: abono.forma_pago, pagado_en: abono.pagado_en,
+      }, await totalAbonado(client, abono.nota_id));
     }
 
     await client.query(

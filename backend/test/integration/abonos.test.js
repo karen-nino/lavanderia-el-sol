@@ -213,6 +213,29 @@ describe('PATCH /api/notas/:id/abonos/:abonoId/revertir', () => {
     expect(Number(det.body.saldo)).toBe(100);
   });
 
+  // Abono de $30 y el resto ($70) liquidado aparte: revertir el abono no borra
+  // los $70 que sí entraron; solo se vuelven a deber los $30.
+  it('si la nota se liquidó aparte, revertir un abono solo devuelve ese abono', async () => {
+    await request(app).post('/api/caja/abrir').set(auth(admin.token))
+      .send({ monto_inicial: 0 }).expect(201);
+    const id = await notaDe100();
+    const abono = await request(app).post(`/api/notas/${id}/abonos`)
+      .set(auth(admin.token)).send({ monto: 30, forma_pago: 'EFECTIVO' }).expect(201);
+    await request(app).patch(`/api/notas/${id}/estado-pago`).set(auth(admin.token))
+      .send({ estado_pago: 'PAGADO', forma_pago: 'TRANSFERENCIA' }).expect(200);
+
+    await request(app).patch(`/api/notas/${id}/abonos/${abono.body.id}/revertir`)
+      .set(auth(admin.token)).send({ motivo: 'se capturó de más' }).expect(200);
+
+    const det = await detalle(id);
+    expect(det.body.estado_pago).toBe('PENDIENTE');
+    expect(Number(det.body.saldo)).toBe(30);
+    const vivo = det.body.abonos.find(a => a.revertido_at == null);
+    expect(vivo).toMatchObject({ monto: '70.00', forma_pago: 'TRANSFERENCIA' });
+    const caja = await request(app).get('/api/caja/actual').set(auth(admin.token));
+    expect(caja.body.totales.ventas).toBe(70);
+  });
+
   // Una nota cubierta por abonos a la que se le revierte el pago debe devolver
   // también ese dinero; si no, queda "Pendiente de cobro $0.00" sin deber nada.
   it('revertir el PAGO revierte los abonos que lo cubrían y la nota vuelve a deber todo', async () => {
@@ -388,7 +411,10 @@ describe('cambia el total de una nota ya cobrada', () => {
     await ajustar(id, -10).expect(200);
     await pool.query("UPDATE cajas SET estado = 'cerrada', cerrada_at = NOW() WHERE estado = 'abierta'");
 
-    expect((await detalle(id)).body.cobro_previo_vigente).toBeNull();
+    const cerrado = (await detalle(id)).body;
+    expect(cerrado.cobro_previo_vigente).toBeNull();
+    // Solo se avisa, para no cobrarle dos veces.
+    expect(cerrado.cobro_previo_turno_cerrado).toBe(100);
     await request(app).post('/api/caja/abrir').set(auth(admin.token))
       .send({ monto_inicial: 0 }).expect(201);
     const res = await ajustar(id, 0);

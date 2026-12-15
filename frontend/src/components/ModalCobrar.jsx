@@ -13,12 +13,15 @@ function fmtMonto(n) {
  *
  * Con `sinLiquidar` (el motivo, p. ej. la secadora por definir) solo se abona.
  *
+ * Con `yaPago` (lo que pagó antes de que el total bajara) avisa que no se cobra
+ * otra vez: se devuelve la diferencia y se confirma.
+ *
  * Nueva Nota también lo usa para el pago anticipado de Por Encargo (sin folio,
  * con su título).
  */
 export default function ModalCobrar({ saldo, folio, titulo = 'Cobrar nota', monto, onMonto, formaPago, onFormaPago,
                        onCancelar, onConfirmar, loading, error, cajaAbierta, onAbrirCaja,
-                       abonado = 0, total, sinLiquidar = null }) {
+                       abonado = 0, total, sinLiquidar = null, yaPago = null }) {
   const sinSaldo = saldo <= 1e-9;
   const importe = Number(monto);
   const montoOk = Number.isFinite(importe) && importe > 0 && importe <= saldo + 1e-9;
@@ -51,6 +54,18 @@ export default function ModalCobrar({ saldo, folio, titulo = 'Cobrar nota', mont
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{error}</div>
+        )}
+
+        {yaPago != null && (
+          <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3">
+            <p className="text-sm font-semibold text-amber-900">
+              Ya pagó {fmtMonto(yaPago)} antes del cambio
+            </p>
+            <p className="mt-0.5 text-sm text-amber-800">
+              No le cobres otra vez
+              {yaPago - saldo > 1e-9 ? `: devuélvele ${fmtMonto(yaPago - saldo)} y confirma.` : ': solo confirma.'}
+            </p>
+          </div>
         )}
 
         {sinLiquidar && (
