@@ -2800,3 +2800,49 @@ describe('PATCH /api/notas/:id/referencia', () => {
     expect(res.status).toBe(400);
   });
 });
+
+// Inicio y Máquinas piden ?vista=activas cada 15 s: solo en proceso, por
+// entregar y las creadas desde ayer, en vez de toda la historia de la sucursal.
+describe('GET /api/notas?vista=activas', () => {
+  async function notaCon({ estado, tipo_servicio = 'POR_ENCARGO', diasAtras = 0 }) {
+    const creada = await crearNotaEncargo('PENDIENTE');
+    await pool.query(
+      `UPDATE notas SET estado = $1, tipo_servicio = $2,
+              created_at = NOW() - make_interval(days => $3) WHERE id = $4`,
+      [estado, tipo_servicio, diasAtras, creada.body.id]
+    );
+    return creada.body.id;
+  }
+
+  it('trae lo que usan Inicio y Máquinas y deja fuera lo cerrado y viejo', async () => {
+    const enEspera       = await notaCon({ estado: 'EN_ESPERA', diasAtras: 10 });
+    const lavando        = await notaCon({ estado: 'LAVANDO', diasAtras: 10 });
+    const lista          = await notaCon({ estado: 'LISTA', diasAtras: 10 });
+    const pagadaEncargo  = await notaCon({ estado: 'PAGADA', diasAtras: 10 });
+    const finalizadaHoy  = await notaCon({ estado: 'FINALIZADA' });
+    const finalizadaAyer = await notaCon({ estado: 'FINALIZADA', diasAtras: 1 });
+    const finalizadaVieja = await notaCon({ estado: 'FINALIZADA', diasAtras: 10 });
+    const canceladaVieja = await notaCon({ estado: 'CANCELADA', diasAtras: 10 });
+    const pagadaAuto     = await notaCon({ estado: 'PAGADA', tipo_servicio: 'AUTOSERVICIO', diasAtras: 10 });
+    const listaAuto      = await notaCon({ estado: 'LISTA', tipo_servicio: 'AUTOSERVICIO', diasAtras: 10 });
+
+    const res = await request(app).get('/api/notas?vista=activas').set(auth(admin.token));
+    expect(res.status).toBe(200);
+    const ids = res.body.map(n => n.id);
+    expect(ids).toEqual(expect.arrayContaining(
+      [enEspera, lavando, lista, pagadaEncargo, finalizadaHoy, finalizadaAyer]));
+    expect(ids).not.toContain(finalizadaVieja);
+    expect(ids).not.toContain(canceladaVieja);
+    expect(ids).not.toContain(pagadaAuto);
+    expect(ids).not.toContain(listaAuto);
+
+    // Sin la vista, la lista completa de siempre (página Notas, Clientes).
+    const todas = await request(app).get('/api/notas').set(auth(admin.token));
+    expect(todas.body).toHaveLength(10);
+  });
+
+  it('rechaza una vista desconocida', async () => {
+    const res = await request(app).get('/api/notas?vista=otra').set(auth(admin.token));
+    expect(res.status).toBe(400);
+  });
+});

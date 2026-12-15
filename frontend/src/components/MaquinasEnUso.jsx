@@ -93,7 +93,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
   const refrescarDatos = useCallback(async () => {
     try {
       const [n, m] = await Promise.all([
-        api.get('/notas'),
+        api.get('/notas?vista=activas'),
         api.get('/maquinas'),
       ]);
       // Sesión expirada: api redirige y devuelve undefined.
@@ -131,7 +131,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
   useEffect(() => {
     let cancelado = false;
     Promise.all([
-      api.get('/notas'),
+      api.get('/notas?vista=activas'),
       api.get('/maquinas'),
       api.get('/ajustes').catch(() => null),
     ])

@@ -60,7 +60,7 @@ export default function Dashboard() {
   const refrescarDatos = useCallback(async () => {
     try {
       const [n, m, v] = await Promise.all([
-        api.get('/notas'),
+        api.get('/notas?vista=activas'),
         api.get('/maquinas'),
         api.get('/ventas/resumen?periodo=hoy').catch(() => null),
       ]);
@@ -76,7 +76,7 @@ export default function Dashboard() {
   useEffect(() => {
     let cancelado = false;
     Promise.all([
-      api.get('/notas'),
+      api.get('/notas?vista=activas'),
       api.get('/maquinas'),
       api.get('/ventas/resumen?periodo=hoy').catch(() => null),
     ])

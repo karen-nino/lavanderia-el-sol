@@ -8,6 +8,7 @@ import { tarifaSecadora, precioProductoEnNota, unidadDeVenta, medidasPorUnidad, 
 import { sincronizarSonoff, maxCiclosDeMaquina } from '../services/sincronizarSonoff.js';
 import { sellarPasadasVivas, soltarVueltaSinArrancar } from '../db/pasadas.js';
 import { COBRO_APARTE_ENCARGO } from '../db/sqlProductos.js';
+import { TZ_NEGOCIO } from '../utils/tz.js';
 import {
   MINUTOS_CONFIGURADOS, MINUTOS_DEL_MODELO, PROGRAMAS_DEL_MODELO, PRECIOS_DE_PROGRAMAS, OPCIONES_DE_MARCA,
   esCronometroSql, conIniciarSql, soloFichasSql, cronometroActivo, TOPE_RELOJ, PRECIO_DEL_MODELO, pideFichasSql,
@@ -1998,6 +1999,12 @@ export const getNotas = async (req, res) => {
   if (clienteId !== null && !Number.isInteger(clienteId)) {
     return res.status(400).json({ message: 'Cliente inválido.' });
   }
+  // ?vista=activas: solo lo que usan Inicio y Máquinas (en proceso, por entregar
+  // y las creadas desde ayer); se refrescan cada 15 s y la lista completa pesa.
+  const vista = req.query.vista ?? null;
+  if (vista !== null && vista !== 'activas') {
+    return res.status(400).json({ message: 'Vista inválida.' });
+  }
   try {
     const { rows } = await pool.query(
       `SELECT n.*,
@@ -2110,9 +2117,18 @@ export const getNotas = async (req, res) => {
        LEFT JOIN sucursales su ON su.slug = n.sucursal
        WHERE n.sucursal = $1
          AND ($2::int IS NULL OR n.cliente_id = $2)
+         -- Activas: en proceso (Doblado y Edredón siguen EN_ESPERA), por
+         -- entregar (esPorEntregar del frontend) o creadas desde ayer (KPIs de
+         -- "Hoy" con margen en la medianoche).
+         AND (NOT $3::boolean
+              OR n.estado IN ('EN_ESPERA', 'LAVANDO', 'SECANDO')
+              OR (n.estado IN ('LISTA', 'PAGADA')
+                  AND n.tipo_servicio IS DISTINCT FROM 'AUTOSERVICIO')
+              OR n.created_at >= (date_trunc('day', NOW() AT TIME ZONE $4)
+                                  - INTERVAL '1 day') AT TIME ZONE $4)
        -- La más nueva arriba: el id crece con cada alta, igual que el folio.
        ORDER BY n.id DESC`,
-      [req.sucursal, clienteId]
+      [req.sucursal, clienteId, vista === 'activas', TZ_NEGOCIO]
     );
     res.json(rows);
   } catch (err) {
