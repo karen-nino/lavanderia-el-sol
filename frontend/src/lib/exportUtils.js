@@ -174,6 +174,20 @@ const estilosAcotados = () =>
         return t === 'body' ? '.doc-jpg' : `.doc-jpg ${t === '*' ? '*' : t}`;
       }).join(', ')} {`);
 
+/** Ajustes para la imagen vertical del celular: todo en una columna y cifras de dos en dos. */
+const ESTILOS_VERTICAL = `
+  .doc-jpg { padding: 20px; }
+  .doc-jpg header { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .doc-jpg header .sub { text-align: left; }
+  .doc-jpg .corte-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .doc-jpg .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doc-jpg .cifras > div:nth-child(odd) { border-left: 0; }
+  .doc-jpg .cifras > div:nth-child(n+3) { border-top: 1px solid #d9dee5; }
+  .doc-jpg .dos { grid-template-columns: 1fr; gap: 0; }
+  .doc-jpg .dos > div + div { margin-top: 24px; }
+  .doc-jpg .firmas { gap: 20px; }
+  .doc-jpg footer { flex-direction: column; gap: 2px; }`;
+
 /* Hay una imagen armándose (evita el doble toque). */
 let generandoJpg = false;
 
@@ -197,10 +211,12 @@ export async function guardarDocumentoJpg({ titulo, subtitulo, cuerpo, nombre })
 async function armarYGuardarJpg({ titulo, subtitulo, cuerpo, nombre }) {
   const { toBlob } = await import('html-to-image');
   const caja = document.createElement('div');
-  /* Fuera de la pantalla, con ancho de hoja para que no se apriete. */
-  caja.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;';
+  /* En el celular sale vertical (angosta, una columna); en la computadora, ancho de hoja. */
+  const vertical = window.matchMedia?.('(max-width: 767px)').matches;
+  caja.style.cssText = `position:fixed;left:-10000px;top:0;width:${vertical ? 480 : 900}px;`;
   /* Tailwind (preflight) quita lo negrita de h1/h2; en la hoja impresa sí la tienen. */
-  caja.innerHTML = `<style>${estilosAcotados()} .doc-jpg h1, .doc-jpg h2 { font-weight: 700; }</style>
+  caja.innerHTML = `<style>${estilosAcotados()} .doc-jpg h1, .doc-jpg h2 { font-weight: 700; }
+    ${vertical ? ESTILOS_VERTICAL : ''}</style>
     <div class="doc-jpg" style="background:#fff">${contenidoDocumento({ titulo, subtitulo, cuerpo })}</div>`;
   document.body.appendChild(caja);
   try {
