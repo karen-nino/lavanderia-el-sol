@@ -3574,8 +3574,9 @@ function AjustesAdmin() {
   const activeSection = seccionPorId(mobileSection);
 
   // En pruebas, toda sección salvo Mi Perfil es de consulta: sin Cancelar/Guardar.
+  // Corte de caja no: ahí el usuario de prueba pone el teléfono de su sucursal.
   const seccionDeConsulta = soloConsultaPruebas
-    && activeSection && !['instalar', 'actualizar', 'sonoffs', 'soporte'].includes(activeSection.id);
+    && activeSection && !['instalar', 'actualizar', 'sonoffs', 'soporte', 'corte'].includes(activeSection.id);
 
   // Aviso fijo del entorno de pruebas, arriba de la lista de ajustes.
   const avisoPruebas = soloConsultaPruebas && (
