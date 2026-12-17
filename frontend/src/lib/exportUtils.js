@@ -186,7 +186,6 @@ const ESTILOS_VERTICAL = `
   .doc-jpg .dos { grid-template-columns: 1fr; gap: 0; }
   .doc-jpg .dos > div + div { margin-top: 40px; }
   .doc-jpg .dos table + .seccion { margin-top: 40px; }
-  .doc-jpg .desglose td { padding: 11px 0; }
   .doc-jpg .desglose .sub td { padding-top: 28px; }
   .doc-jpg .firmas { gap: 20px; }
   .doc-jpg footer { flex-direction: column; gap: 2px; }`;
