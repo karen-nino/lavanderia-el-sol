@@ -1,6 +1,6 @@
 /**
  * Corte de caja por WhatsApp (mig. 186): el resumen escrito del corte que se
- * manda por wa.me al teléfono de la sucursal. Lleva lo mismo que el JPG del
+ * manda por WhatsApp al teléfono de la sucursal. Lleva lo mismo que el JPG del
  * corte y en el mismo orden (cifras, Ingresos, Egresos, entradas y gastos,
  * quién abrió y cerró), con el desglose de lib/desgloseCaja.js.
  */
@@ -87,7 +87,11 @@ export function mensajeCorteWhatsapp(corte, sucursal) {
   return lineas.filter((l) => l !== null).join('\n');
 }
 
-/** Enlace de wa.me al chat del teléfono con el resumen ya escrito. */
+/**
+ * Enlace al chat del teléfono con el resumen ya escrito. Va por
+ * api.whatsapp.com/send y no por wa.me: hay reportes de que wa.me cambia los
+ * emojis (✅ 🔴 🟢) por "?".
+ */
 export function enlaceCorteWhatsapp(telefono, corte, sucursal) {
-  return `https://wa.me/${telefonoWhatsapp(telefono)}?text=${encodeURIComponent(mensajeCorteWhatsapp(corte, sucursal))}`;
+  return `https://api.whatsapp.com/send?phone=${telefonoWhatsapp(telefono)}&text=${encodeURIComponent(mensajeCorteWhatsapp(corte, sucursal))}`;
 }

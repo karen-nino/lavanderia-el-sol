@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatTelefono, telefonoLegible } from './telefono.js';
+import { formatTelefono, telefonoLegible, telefonoEscrito } from './telefono.js';
 
 describe('formatTelefono', () => {
   it('formatea 10 dígitos como XX-XXXX-XXXX', () => {
@@ -36,5 +36,18 @@ describe('telefonoLegible', () => {
   });
   it('deja tal cual lo que no son 10 dígitos', () => {
     expect(telefonoLegible('+1 555 123')).toBe('+1 555 123');
+  });
+});
+
+describe('telefonoEscrito', () => {
+  it('quita la lada 52 al pegar un número con +52', () => {
+    expect(telefonoEscrito('+52 33 1234 5678')).toBe('33-1234-5678');
+    expect(telefonoEscrito('523312345678')).toBe('33-1234-5678');
+  });
+
+  it('deja igual lo que se va escribiendo', () => {
+    expect(telefonoEscrito('331')).toBe('33-1');
+    expect(telefonoEscrito('3312345678')).toBe('33-1234-5678');
+    expect(telefonoEscrito('5233')).toBe('52-33');
   });
 });

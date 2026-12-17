@@ -45,7 +45,15 @@ describe('mensajeCorteWhatsapp', () => {
 describe('enlaceCorteWhatsapp', () => {
   it('abre el chat del número con lada de México y el texto codificado', () => {
     const url = enlaceCorteWhatsapp('33 1234 5678', corte(), 'Retiro');
-    expect(url.startsWith('https://wa.me/523312345678?text=')).toBe(true);
-    expect(decodeURIComponent(url.split('?text=')[1])).toContain('Corte del día · Retiro');
+    expect(url.startsWith('https://api.whatsapp.com/send?phone=523312345678&text=')).toBe(true);
+    expect(decodeURIComponent(url.split('&text=')[1])).toContain('Corte del día · Retiro');
+  });
+});
+
+describe('enlaceCorteWhatsapp con emojis', () => {
+  it('los emojis van codificados completos', () => {
+    const url = enlaceCorteWhatsapp('3312345678', corte(), 'Retiro');
+    expect(url).toContain(encodeURIComponent('✅'));
+    expect(decodeURIComponent(url.split('&text=')[1])).toContain('✅ *Cuadra*');
   });
 });

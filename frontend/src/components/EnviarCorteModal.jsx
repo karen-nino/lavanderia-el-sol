@@ -23,7 +23,7 @@ function IconoWhatsapp({ className = 'w-5 h-5' }) {
 
 /**
  * Después de cerrar la caja (mig. 186): manda el resumen escrito del corte al
- * WhatsApp de la sucursal por wa.me, ya en el chat del número. La app solo sabe
+ * WhatsApp de la sucursal (api.whatsapp.com), ya en el chat del número. La app solo sabe
  * que se abrió WhatsApp, no si el mensaje llegó.
  */
 export default function EnviarCorteModal({ corte, telefono, sucursal, onListo }) {

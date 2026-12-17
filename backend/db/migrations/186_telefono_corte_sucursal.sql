@@ -3,7 +3,7 @@
 --
 -- Ajustes → Corte de caja: cada sucursal puede tener un teléfono al que se
 -- manda el corte al cerrar la caja. Al cerrar, la app abre WhatsApp en ese
--- chat con el resumen escrito del corte (wa.me). Vacío = no se ofrece nada.
+-- chat con el resumen escrito del corte. Vacío = no se ofrece nada.
 -- Los cortes que cierra el sistema solo no se mandan.
 
 ALTER TABLE sucursales
