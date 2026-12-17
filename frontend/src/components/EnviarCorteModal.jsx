@@ -42,8 +42,10 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onListo })
           <div>
             <p className="text-lg font-bold text-gray-900">Caja cerrada</p>
             <p className="text-sm text-gray-500 mt-0.5">
-              Manda el corte a {sucursal ? `WhatsApp de ${sucursal}` : 'WhatsApp'}: {telefonoLegible(telefono)}
+              Manda el corte a WhatsApp:
             </p>
+            {/* El teléfono en su renglón: nunca se parte. */}
+            <p className="text-base font-semibold text-gray-800 whitespace-nowrap">{telefonoLegible(telefono)}</p>
           </div>
         </div>
 
