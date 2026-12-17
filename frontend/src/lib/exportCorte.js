@@ -163,31 +163,27 @@ const claseDif = (c) => {
   return c.diferencia < 0 ? 'neg' : 'pos';
 };
 
-// Casilla de la diferencia en el resumen: { valor, nota, clase }.
-const casillaDif = (c) => {
-  if (c.contado == null || c.diferencia == null) return { valor: '—', nota: '', clase: '' };
-  if (Math.abs(c.diferencia) < 0.005) return { valor: 'Cuadra', nota: '', clase: 'cuadra' };
+// Debajo del efectivo contado: si cuadra, o cuánto falta o sobra.
+const notaCuadre = (c) => {
+  if (c.contado == null || c.diferencia == null) return '';
+  if (Math.abs(c.diferencia) < 0.005) return '<p class="s dif-cuadra">Cuadra</p>';
   return c.diferencia < 0
-    ? { valor: `−${fmtMoneda(-c.diferencia)}`, nota: 'Faltante', clase: 'falta' }
-    : { valor: `+${fmtMoneda(c.diferencia)}`, nota: 'Sobrante', clase: 'sobra' };
+    ? `<p class="s dif-falta">Faltante −${fmtMoneda(-c.diferencia)}</p>`
+    : `<p class="s dif-sobra">Sobrante +${fmtMoneda(c.diferencia)}</p>`;
 };
 
-// Franja de arriba: esperado, contado, diferencia y el sobre con la caja final.
-const resumenCorte = (c) => {
-  const dif = casillaDif(c);
-  return `
+// Franja de arriba: esperado, contado (con si cuadra), caja final y sobre.
+const resumenCorte = (c) => `
     <div class="cifras">
       <div><p class="k">${c.en_curso ? 'Esperado hasta ahora' : 'Esperado en caja'}</p>
         <p class="v">${fmtMoneda(c.esperado)}</p></div>
       <div><p class="k">Efectivo contado</p>
-        <p class="v">${c.contado != null ? fmtMoneda(c.contado) : '—'}</p></div>
-      <div class="${dif.clase}"><p class="k">Diferencia</p>
-        <p class="v">${dif.valor}</p>${dif.nota ? `<p class="s">${dif.nota}</p>` : ''}</div>
+        <p class="v">${c.contado != null ? fmtMoneda(c.contado) : '—'}</p>${notaCuadre(c)}</div>
+      <div><p class="k">Caja final</p>
+        <p class="v">${c.caja_final != null ? fmtMoneda(c.caja_final) : '—'}</p></div>
       <div><p class="k">Sobre</p>
-        <p class="v">${c.sobre != null ? fmtMoneda(c.sobre) : '—'}</p>
-        ${c.caja_final != null ? `<p class="s">Caja final ${fmtMoneda(c.caja_final)}</p>` : ''}</div>
+        <p class="v">${c.sobre != null ? fmtMoneda(c.sobre) : '—'}</p></div>
     </div>`;
-};
 
 // Tabla de entradas y gastos de un corte, o '' si no hubo ninguno. Quién lo
 // registró va bajo el concepto; el signo y el color dicen si entró o salió.

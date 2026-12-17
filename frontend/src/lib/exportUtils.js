@@ -88,9 +88,8 @@ const ESTILOS = `
   .cifras .k { font-size: 13px; color: #4a5565; }
   .cifras .v { font-size: 20px; font-weight: 700; margin-top: 2px; white-space: nowrap; }
   .cifras .s { font-size: 12.5px; color: #4a5565; margin-top: 1px; }
-  .cifras .falta { background: #fdecea; } .cifras .falta .k, .cifras .falta .v, .cifras .falta .s { color: #b42318; }
-  .cifras .sobra { background: #e6f4ec; } .cifras .sobra .k, .cifras .sobra .v, .cifras .sobra .s { color: #1f7a41; }
-  .cifras .cuadra .v { color: #1f7a41; }
+  .cifras .dif-cuadra, .cifras .dif-sobra { color: #1f7a41; font-weight: 600; }
+  .cifras .dif-falta { color: #b42318; font-weight: 600; }
   .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
   .dos table + .seccion { margin-top: 24px; }
   .desglose td { padding: 7px 0; border-bottom: 1px solid #eceff3; vertical-align: baseline; }
