@@ -213,11 +213,8 @@ export async function guardarDocumentoJpg({ titulo, subtitulo, cuerpo, nombre })
   }
 }
 
-/**
- * Arma el documento como JPG fuera de la pantalla, sin compartirlo.
- * @returns {Promise<File>}
- */
-export async function armarDocumentoJpg({ titulo, subtitulo, cuerpo, nombre }) {
+/** Arma la imagen fuera de la pantalla y la comparte o descarga. */
+async function armarYGuardarJpg({ titulo, subtitulo, cuerpo, nombre }) {
   const { toBlob } = await import('html-to-image');
   const caja = document.createElement('div');
   /* En el celular sale vertical (angosta, una columna); en la computadora, ancho de hoja. */
@@ -242,47 +239,21 @@ export async function armarDocumentoJpg({ titulo, subtitulo, cuerpo, nombre }) {
       backgroundColor: '#ffffff', cacheBust: true, skipFonts: true,
     });
     if (!blob) throw new Error('sin imagen');
-    return new File([blob], `${nombre}.jpg`, { type: 'image/jpeg' });
+    const archivo = new File([blob], `${nombre}.jpg`, { type: 'image/jpeg' });
+    const esCelular = window.matchMedia?.('(pointer: coarse)').matches;
+    if (esCelular && navigator.canShare?.({ files: [archivo] })) {
+      try {
+        await navigator.share({ files: [archivo], title: titulo });
+        return;
+      } catch (err) {
+        /* Cancelar la hoja de compartir no es error. */
+        if (err?.name === 'AbortError') return;
+        /* Sin permiso (tardó en armarse la imagen): se descarga. */
+        if (err?.name !== 'NotAllowedError') throw err;
+      }
+    }
+    descargarArchivo(archivo.name, blob, 'image/jpeg');
   } finally {
     caja.remove();
   }
-}
-
-/** Arma la imagen y la comparte o descarga. */
-async function armarYGuardarJpg({ titulo, subtitulo, cuerpo, nombre }) {
-  const archivo = await armarDocumentoJpg({ titulo, subtitulo, cuerpo, nombre });
-  const esCelular = window.matchMedia?.('(pointer: coarse)').matches;
-  if (esCelular && navigator.canShare?.({ files: [archivo] })) {
-    try {
-      await navigator.share({ files: [archivo], title: titulo });
-      return;
-    } catch (err) {
-      /* Cancelar la hoja de compartir no es error. */
-      if (err?.name === 'AbortError') return;
-      /* Sin permiso (tardó en armarse la imagen): se descarga. */
-      if (err?.name !== 'NotAllowedError') throw err;
-    }
-  }
-  descargarArchivo(archivo.name, archivo, 'image/jpeg');
-}
-
-/**
- * Comparte un JPG ya armado (hoja de compartir del celular) o lo descarga en la
- * computadora. Debe llamarse directo desde el toque: si se arma antes de
- * compartir, el celular puede negar el permiso.
- * @returns {Promise<'compartido'|'descargado'|'cancelado'>}
- */
-export async function compartirJpg(archivo, titulo) {
-  const esCelular = window.matchMedia?.('(pointer: coarse)').matches;
-  if (esCelular && navigator.canShare?.({ files: [archivo] })) {
-    try {
-      await navigator.share({ files: [archivo], title: titulo });
-      return 'compartido';
-    } catch (err) {
-      if (err?.name === 'AbortError') return 'cancelado';
-      throw err;
-    }
-  }
-  descargarArchivo(archivo.name, archivo, 'image/jpeg');
-  return 'descargado';
 }

@@ -1,9 +1,6 @@
-import { useEffect, useState } from 'react';
-import { armarCorteJpg } from '../lib/exportCorte';
-import { compartirJpg, slug } from '../lib/exportUtils';
+import { useState } from 'react';
 import { enlaceCorteWhatsapp } from '../lib/mensajeCorte';
 import { telefonoLegible } from '../lib/telefono';
-import { formatFechaCorta } from '../lib/fecha';
 
 /** Palomita que se dibuja (éxito). */
 function Palomita({ className = 'w-6 h-6' }) {
@@ -11,16 +8,6 @@ function Palomita({ className = 'w-6 h-6' }) {
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"
         style={{ strokeDasharray: 48, strokeDashoffset: 48 }} className="animate-draw-check" />
-    </svg>
-  );
-}
-
-/** Tache que se dibuja (error). */
-function Tache({ className = 'w-6 h-6' }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 6L18 18M18 6L6 18"
-        style={{ strokeDasharray: 40, strokeDashoffset: 40 }} className="animate-draw-x" />
     </svg>
   );
 }
@@ -35,47 +22,14 @@ function IconoWhatsapp({ className = 'w-5 h-5' }) {
 }
 
 /**
- * Después de cerrar la caja (mig. 186): manda el corte al WhatsApp de la
- * sucursal en dos pasos. 1) El resumen escrito, por wa.me, ya en el chat del
- * número. 2) El JPG, con la hoja de compartir (wa.me no lleva imágenes); se
- * arma al abrir la ventana para que el toque lo comparta al instante.
- * La app solo sabe si se abrió WhatsApp o se compartió, no si llegó.
+ * Después de cerrar la caja (mig. 186): manda el resumen escrito del corte al
+ * WhatsApp de la sucursal por wa.me, ya en el chat del número. La app solo sabe
+ * que se abrió WhatsApp, no si el mensaje llegó.
  */
 export default function EnviarCorteModal({ corte, telefono, sucursal, onListo }) {
-  const [archivo, setArchivo] = useState(null);
-  const [errorJpg, setErrorJpg] = useState(false);
   // Se tocó "Mandar resumen" (un link: el celular no lo bloquea).
-  const [resumen, setResumen] = useState(false);
-  // null | 'enviando' | 'compartido' | 'descargado' | 'error'
-  const [imagen, setImagen] = useState(null);
-
-  useEffect(() => {
-    let vivo = true;
-    const fecha = formatFechaCorta(corte.cerrada_at);
-    armarCorteJpg(corte, {
-      titulo: 'Corte del día',
-      subtitulo: corte.usuario_apertura ? `Turno de ${corte.usuario_apertura}` : undefined,
-      nombre: ['corte', slug(fecha), corte.usuario_apertura && slug(corte.usuario_apertura)].filter(Boolean).join('-'),
-    })
-      .then((f) => { if (vivo) setArchivo(f); })
-      .catch(() => { if (vivo) setErrorJpg(true); });
-    return () => { vivo = false; };
-  }, [corte]);
-
+  const [abierto, setAbierto] = useState(false);
   const enlace = enlaceCorteWhatsapp(telefono, corte, sucursal);
-
-  const mandarImagen = async () => {
-    if (!archivo) return;
-    setImagen('enviando');
-    try {
-      const r = await compartirJpg(archivo, 'Corte de caja');
-      setImagen(r === 'cancelado' ? null : r);
-    } catch {
-      setImagen('error');
-    }
-  };
-
-  const imagenOk = imagen === 'compartido' || imagen === 'descargado';
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
@@ -93,44 +47,24 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onListo })
           </div>
         </div>
 
-        {/* 1. Resumen escrito */}
-        <Paso
-          numero={1}
-          estado={resumen ? 'ok' : null}
-          titulo="Resumen escrito"
-          textoOk="Se abrió WhatsApp con el resumen. Toca Enviar allá."
-        >
+        {/* El resumen escrito */}
+        <div className="space-y-2">
           <a
-            href={enlace} target="_blank" rel="noopener noreferrer" onClick={() => setResumen(true)}
+            href={enlace} target="_blank" rel="noopener noreferrer" onClick={() => setAbierto(true)}
             className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold py-3.5 rounded-lg text-base transition-colors"
           >
             <IconoWhatsapp />
-            {resumen ? 'Abrir de nuevo' : 'Mandar resumen'}
+            {abierto ? 'Abrir de nuevo' : 'Mandar por WhatsApp'}
           </a>
-        </Paso>
-
-        {/* 2. La imagen del corte */}
-        <Paso
-          numero={2}
-          estado={imagenOk ? 'ok' : imagen === 'error' || errorJpg ? 'error' : null}
-          titulo="Imagen del corte"
-          textoOk={imagen === 'descargado'
-            ? 'La imagen se descargó: adjúntala en el chat.'
-            : 'Imagen compartida. Elige el chat en WhatsApp si no lo hiciste.'}
-          textoError={errorJpg ? 'No se pudo armar la imagen del corte.' : 'No se pudo compartir la imagen. Intenta de nuevo.'}
-        >
-          <button
-            type="button" onClick={mandarImagen}
-            disabled={!archivo || imagen === 'enviando'}
-            className="w-full flex items-center justify-center gap-2 border-2 border-[#25D366] text-[#128C4B] hover:bg-green-50 font-semibold py-3.5 rounded-lg text-base transition-colors disabled:opacity-60"
-          >
-            {!archivo && !errorJpg ? 'Preparando imagen…'
-              : errorJpg ? 'Imagen no disponible'
-              : imagen === 'enviando' ? 'Abriendo…'
-              : imagenOk ? 'Mandar de nuevo'
-              : 'Mandar también la imagen'}
-          </button>
-        </Paso>
+          {abierto && (
+            <p key="ok" className="flex items-center justify-center gap-1.5 text-sm text-green-700 animate-fade-in">
+              <span className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center animate-pop-in">
+                <Palomita className="w-3.5 h-3.5" />
+              </span>
+              Se abrió WhatsApp. Toca Enviar allá.
+            </p>
+          )}
+        </div>
 
         <button
           type="button" onClick={onListo}
@@ -139,29 +73,6 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onListo })
           Listo
         </button>
       </div>
-    </div>
-  );
-}
-
-/** Un paso del envío: su número (o la palomita / el tache al terminar), título, botón y el resultado. */
-function Paso({ numero, estado, titulo, textoOk, textoError, children }) {
-  return (
-    <div key={estado ?? 'pendiente'} className={`space-y-2 ${estado === 'error' ? 'animate-shake' : ''}`}>
-      <div className="flex items-center gap-2">
-        <span className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
-          estado === 'ok' ? 'bg-green-100 text-green-600 animate-pop-in'
-            : estado === 'error' ? 'bg-red-100 text-red-600 animate-pop-in'
-            : 'bg-gray-100 text-gray-600'
-        }`}>
-          {estado === 'ok' ? <Palomita className="w-4 h-4" />
-            : estado === 'error' ? <Tache className="w-4 h-4" />
-            : numero}
-        </span>
-        <p className="text-base font-semibold text-gray-800">{titulo}</p>
-      </div>
-      {children}
-      {estado === 'ok' && <p className="text-sm text-green-700">{textoOk}</p>}
-      {estado === 'error' && <p className="text-sm text-red-600">{textoError}</p>}
     </div>
   );
 }

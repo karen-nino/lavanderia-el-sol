@@ -1,9 +1,8 @@
 /**
  * Corte de caja por WhatsApp (mig. 186): el resumen escrito del corte que se
- * manda por wa.me al teléfono de la sucursal. Lleva lo mismo que el JPG y en
- * el mismo orden (cifras, Ingresos, Egresos, entradas y gastos, quién abrió y
- * cerró), con el desglose de lib/desgloseCaja.js. El JPG va aparte, con la hoja
- * de compartir (wa.me no lleva imágenes).
+ * manda por wa.me al teléfono de la sucursal. Lleva lo mismo que el JPG del
+ * corte y en el mismo orden (cifras, Ingresos, Egresos, entradas y gastos,
+ * quién abrió y cerró), con el desglose de lib/desgloseCaja.js.
  */
 
 import { fmtMoneda, fechaLarga } from './exportUtils';
