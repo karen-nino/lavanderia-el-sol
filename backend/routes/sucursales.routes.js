@@ -20,9 +20,10 @@ router.get('/', getSucursales);
 router.post('/', requireAdmin, bloquearPruebaGlobal, createSucursal);
 // Antes de /:slug para que "reordenar" no se interprete como un slug.
 router.patch('/reordenar', requireAdmin, bloquearPruebaGlobal, reordenarSucursales);
-// Ajustes → Corte de caja: WhatsApp al que se manda el corte (mig. 186).
+// Ajustes → Corte de caja: WhatsApp al que se manda el corte (mig. 186). El
+// usuario de prueba cambia el de su sucursal (lo revisa el controlador).
 router.get('/corte-whatsapp', requireAdmin, getTelefonosCorte);
-router.patch('/:slug/corte-whatsapp', requireAdmin, bloquearPruebaGlobal, setTelefonoCorte);
+router.patch('/:slug/corte-whatsapp', requireAdmin, setTelefonoCorte);
 router.patch('/:slug', requireAdmin, bloquearPruebaGlobal, updateSucursal);
 router.patch('/:slug/activa', requireAdminMain, bloquearPruebaGlobal, setActivaSucursal);
 

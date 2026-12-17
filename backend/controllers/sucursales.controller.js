@@ -241,14 +241,21 @@ export const setActivaSucursal = async (req, res) => {
 
 // ── Corte de caja por WhatsApp (mig. 186) ───────────────────
 // ── GET /sucursales/corte-whatsapp ──────────────────────────
-/** Ajustes → Corte de caja: el teléfono del corte de cada sucursal (admin). */
+/**
+ * Ajustes → Corte de caja: el teléfono del corte de cada sucursal (admin). La
+ * de pruebas, como en GET /sucursales: el usuario de prueba solo ve esa y el
+ * Admin Main la ve al final.
+ */
 export const getTelefonosCorte = async (req, res) => {
+  const esPrueba = req.user?.es_prueba === true;
+  const conPruebas = !esPrueba && esAdminMain(req.user?.rol);
   try {
     const { rows } = await pool.query(
       `SELECT slug, nombre, telefono_corte
          FROM sucursales
-        WHERE oculta = FALSE
-        ORDER BY activa DESC, orden ASC, nombre ASC`
+        WHERE ${esPrueba ? 'slug = $1' : conPruebas ? '(oculta = FALSE OR slug = $1)' : 'oculta = FALSE'}
+        ORDER BY oculta ASC, activa DESC, orden ASC, nombre ASC`,
+      esPrueba || conPruebas ? [SUCURSAL_PRUEBAS] : []
     );
     res.json(rows);
   } catch (err) {
@@ -258,10 +265,18 @@ export const getTelefonosCorte = async (req, res) => {
 };
 
 // ── PATCH /sucursales/:slug/corte-whatsapp ──────────────────
-/** Guarda (o quita, vacío) el teléfono del corte de una sucursal (admin). */
+/**
+ * Guarda (o quita, vacío) el teléfono del corte de una sucursal (admin). El
+ * usuario de prueba solo cambia el de la sucursal de pruebas; esa, además, solo
+ * la cambia él o el Admin Main.
+ */
 export const setTelefonoCorte = async (req, res) => {
   const { slug } = req.params;
-  if (slug === SUCURSAL_PRUEBAS) {
+  const esPrueba = req.user?.es_prueba === true;
+  if (esPrueba && slug !== SUCURSAL_PRUEBAS) {
+    return res.status(403).json({ message: 'Los usuarios de prueba solo pueden cambiar el teléfono de la sucursal de pruebas.' });
+  }
+  if (slug === SUCURSAL_PRUEBAS && !esPrueba && !esAdminMain(req.user?.rol)) {
     return res.status(404).json({ message: 'Sucursal no encontrada.' });
   }
   const tel = leerTelefonoCorte(req.body?.telefono_corte);
@@ -269,9 +284,9 @@ export const setTelefonoCorte = async (req, res) => {
   try {
     const { rows } = await pool.query(
       `UPDATE sucursales SET telefono_corte = $1
-         WHERE slug = $2 AND oculta = FALSE
+         WHERE slug = $2 AND (oculta = FALSE OR slug = $3)
          RETURNING slug, nombre, telefono_corte`,
-      [tel.valor, slug]
+      [tel.valor, slug, SUCURSAL_PRUEBAS]
     );
     if (rows.length === 0) {
       return res.status(404).json({ message: 'Sucursal no encontrada.' });

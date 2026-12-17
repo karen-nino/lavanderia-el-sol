@@ -3531,7 +3531,7 @@ function AjustesAdmin() {
     actualizar: <ActualizarApp variant="mobile" />,
     soporte: <TarjetaSoporte />,
     fichas: <FichasSucursales soloConsulta={soloConsultaPruebas} />,
-    corte: <TelefonosCorte inputCls={MOBILE_INPUT_CLS} soloConsulta={soloConsultaPruebas} />,
+    corte: <TelefonosCorte inputCls={MOBILE_INPUT_CLS} />,
   };
 
   // Éxitos: banner verde. Errores: modal.
@@ -3760,7 +3760,7 @@ function AjustesAdmin() {
               actualizar: <ActualizarApp />,
               soporte:    <TarjetaSoporte />,
               fichas:     <FichasSucursales soloConsulta={soloConsultaPruebas} />,
-              corte:      <TelefonosCorte inputCls={MOBILE_INPUT_CLS} soloConsulta={soloConsultaPruebas} />,
+              corte:      <TelefonosCorte inputCls={MOBILE_INPUT_CLS} />,
             }[seccionVista]}
             </div>
             )}
