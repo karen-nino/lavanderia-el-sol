@@ -27,7 +27,7 @@ function IconoWhatsapp({ className = 'w-5 h-5' }) {
  * que se abrió WhatsApp, no si el mensaje llegó.
  */
 export default function EnviarCorteModal({ corte, telefono, sucursal, onListo }) {
-  // Se tocó "Mandar resumen" (un link: el celular no lo bloquea).
+  // Se tocó "Enviar" (un link: el celular no lo bloquea).
   const [abierto, setAbierto] = useState(false);
   const enlace = enlaceCorteWhatsapp(telefono, corte, sucursal);
 
@@ -56,7 +56,7 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onListo })
             className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold py-3.5 rounded-lg text-base transition-colors"
           >
             <IconoWhatsapp />
-            {abierto ? 'Abrir de nuevo' : 'Mandar por WhatsApp'}
+            {abierto ? 'Abrir de nuevo' : 'Enviar'}
           </a>
           {abierto && (
             <p key="ok" className="flex items-center justify-center gap-1.5 text-sm text-green-700 animate-fade-in">
