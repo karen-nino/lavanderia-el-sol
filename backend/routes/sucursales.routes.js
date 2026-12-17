@@ -8,6 +8,8 @@ import {
   updateSucursal,
   setActivaSucursal,
   reordenarSucursales,
+  getTelefonosCorte,
+  setTelefonoCorte,
 } from '../controllers/sucursales.controller.js';
 
 const router = Router();
@@ -18,6 +20,9 @@ router.get('/', getSucursales);
 router.post('/', requireAdmin, bloquearPruebaGlobal, createSucursal);
 // Antes de /:slug para que "reordenar" no se interprete como un slug.
 router.patch('/reordenar', requireAdmin, bloquearPruebaGlobal, reordenarSucursales);
+// Ajustes → Corte de caja: WhatsApp al que se manda el corte (mig. 186).
+router.get('/corte-whatsapp', requireAdmin, getTelefonosCorte);
+router.patch('/:slug/corte-whatsapp', requireAdmin, bloquearPruebaGlobal, setTelefonoCorte);
 router.patch('/:slug', requireAdmin, bloquearPruebaGlobal, updateSucursal);
 router.patch('/:slug/activa', requireAdminMain, bloquearPruebaGlobal, setActivaSucursal);
 

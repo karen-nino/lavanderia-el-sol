@@ -1,6 +1,7 @@
 import pool from '../db/pool.js';
 import { refrescarSlugsSucursales, SUCURSAL_PRUEBAS } from '../middleware/sucursalActiva.js';
 import { esAdminMain } from '../middleware/roles.js';
+import { leerTelefonoCorte } from '../utils/telefonoCorte.js';
 
 /** "Sucursal Centro Histórico" → "centro_historico" (sin acentos, minúsculas, guion bajo). */
 function slugify(str) {
@@ -235,5 +236,49 @@ export const setActivaSucursal = async (req, res) => {
   } catch (err) {
     console.error('setActivaSucursal error:', err);
     res.status(500).json({ message: 'No se pudo cambiar el estado de la sucursal. Intenta de nuevo.' });
+  }
+};
+
+// ── Corte de caja por WhatsApp (mig. 186) ───────────────────
+// ── GET /sucursales/corte-whatsapp ──────────────────────────
+/** Ajustes → Corte de caja: el teléfono del corte de cada sucursal (admin). */
+export const getTelefonosCorte = async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT slug, nombre, telefono_corte
+         FROM sucursales
+        WHERE oculta = FALSE
+        ORDER BY activa DESC, orden ASC, nombre ASC`
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error('getTelefonosCorte error:', err);
+    res.status(500).json({ message: 'No se pudieron cargar las sucursales. Intenta de nuevo.' });
+  }
+};
+
+// ── PATCH /sucursales/:slug/corte-whatsapp ──────────────────
+/** Guarda (o quita, vacío) el teléfono del corte de una sucursal (admin). */
+export const setTelefonoCorte = async (req, res) => {
+  const { slug } = req.params;
+  if (slug === SUCURSAL_PRUEBAS) {
+    return res.status(404).json({ message: 'Sucursal no encontrada.' });
+  }
+  const tel = leerTelefonoCorte(req.body?.telefono_corte);
+  if (tel.error) return res.status(400).json({ message: tel.error });
+  try {
+    const { rows } = await pool.query(
+      `UPDATE sucursales SET telefono_corte = $1
+         WHERE slug = $2 AND oculta = FALSE
+         RETURNING slug, nombre, telefono_corte`,
+      [tel.valor, slug]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'Sucursal no encontrada.' });
+    }
+    res.json(rows[0]);
+  } catch (err) {
+    console.error('setTelefonoCorte error:', err);
+    res.status(500).json({ message: 'No se pudo guardar el teléfono. Intenta de nuevo.' });
   }
 };

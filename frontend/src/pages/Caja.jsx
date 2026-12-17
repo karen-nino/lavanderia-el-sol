@@ -19,6 +19,7 @@ import { slug } from '../lib/exportUtils';
 const nombreJpgCorte = (c, fecha) =>
   ['corte', slug(fecha), c.usuario_apertura && slug(c.usuario_apertura)].filter(Boolean).join('-');
 import SucursalBar from '../components/SucursalBar';
+import EnviarCorteModal from '../components/EnviarCorteModal';
 
 const fmt = (n) =>
   new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n ?? 0);
@@ -372,6 +373,8 @@ function Corte({ data, onCerrar, onAbrir }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [exito, setExito] = useState(false); // animación de "caja cerrada"
+  // Con teléfono de corte en la sucursal (mig. 186): la ventana para mandarlo por WhatsApp.
+  const [envioCorte, setEnvioCorte] = useState(null);
 
   // Con la caja cerrada, la pestaña sirve para abrirla.
   if (!data?.abierta) {
@@ -405,7 +408,7 @@ function Corte({ data, onCerrar, onAbrir }) {
     setSaving(true);
     setError(null);
     try {
-      await api.post('/caja/cerrar', {
+      const r = await api.post('/caja/cerrar', {
         monto_contado: contadoNum, notas_cierre: notas,
         monto_caja_final: Number(cajaFinal), monto_sobre: Number(sobre),
       });
@@ -413,6 +416,11 @@ function Corte({ data, onCerrar, onAbrir }) {
       setCajaFinal('');
       setSobre('');
       setNotas('');
+      if (r?.telefono_corte && r?.corte) {
+        /* Se queda abierta hasta que toquen Listo. */
+        setEnvioCorte({ corte: r.corte, telefono: r.telefono_corte, sucursal: r.sucursal_nombre });
+        return;
+      }
       // La animación de éxito, un momento antes de salir.
       setExito(true);
       setTimeout(() => onCerrar(), 1800);
@@ -586,6 +594,9 @@ function Corte({ data, onCerrar, onAbrir }) {
       )}
       </div>
       </div>
+
+      {/* Mandar el corte por WhatsApp */}
+      {envioCorte && <EnviarCorteModal {...envioCorte} onListo={onCerrar} />}
 
       {/* Animación de éxito al cerrar la caja */}
       {exito && (

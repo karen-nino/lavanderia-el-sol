@@ -13,7 +13,7 @@
 import { formatHora12 } from './fecha';
 import { desgloseCaja, CONCEPTOS } from './desgloseCaja';
 import {
-  fmtMoneda, fechaLarga, fechaISO, slug, esc, imprimirDocumento, guardarDocumentoJpg,
+  fmtMoneda, fechaLarga, fechaISO, slug, esc, imprimirDocumento, guardarDocumentoJpg, armarDocumentoJpg,
 } from './exportUtils';
 import { descargarExcel } from './exportExcel';
 
@@ -326,6 +326,13 @@ export function imprimirCortes(cortes, { titulo, subtitulo } = {}) {
 /** Guarda un corte como JPG (el mismo documento que se imprime). */
 export function guardarCorteJpg(corte, { titulo, subtitulo, nombre } = {}) {
   return guardarDocumentoJpg({
+    titulo: titulo || 'Corte de caja', subtitulo, cuerpo: bloqueDetalle(corte), nombre: nombre || 'corte',
+  });
+}
+
+/** El JPG de un corte, armado sin compartirlo (para mandarlo después con un toque). */
+export function armarCorteJpg(corte, { titulo, subtitulo, nombre } = {}) {
+  return armarDocumentoJpg({
     titulo: titulo || 'Corte de caja', subtitulo, cuerpo: bloqueDetalle(corte), nombre: nombre || 'corte',
   });
 }

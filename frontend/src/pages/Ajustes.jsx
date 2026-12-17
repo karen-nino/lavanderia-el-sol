@@ -14,6 +14,7 @@ import { almacenSesion } from '../lib/sesion';
 import { COMODINES_WHATSAPP, armarMensajeWhatsapp, telefonoWhatsapp } from '../lib/mensajeWhatsapp';
 import Selector from '../components/Selector';
 import TiposFicha from '../components/TiposFicha';
+import TelefonosCorte from '../components/TelefonosCorte';
 
 /**
  * En la demo, el nombre del negocio y el logo no se ofrecen (los comparten
@@ -110,6 +111,13 @@ const SectionIcon = {
     </svg>
   ),
   fichas: <IconoFicha className="w-7 h-7" />,
+  // Billete: el corte de caja.
+  corte: (
+    <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+    </svg>
+  ),
   // Audífonos con micrófono: alguien que contesta.
   soporte: (
     <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -287,6 +295,12 @@ const SECCION_FICHAS = {
   detalle: 'Qué sucursales usan fichas en sus máquinas', icon: SectionIcon.fichas,
 };
 
+/** A qué WhatsApp se manda el corte al cerrar la caja (mig. 186); se guarda por sucursal. */
+const SECCION_CORTE = {
+  id: 'corte', label: 'Corte de caja', subtitle: 'WhatsApp del corte por sucursal',
+  detalle: 'A qué WhatsApp se manda el corte al cerrar la caja', icon: SectionIcon.corte,
+};
+
 /** Escribir por WhatsApp a quien da soporte a la app; la tienen todos. */
 const SECCION_SOPORTE = {
   id: 'soporte', label: 'Soporte', subtitle: 'Ayuda con la app',
@@ -296,18 +310,18 @@ const SECCION_SOPORTE = {
 const TELEFONO_SOPORTE = '9615791159';
 
 /** Todas las secciones de Ajustes, en el orden del menú del celular. */
-const SECCIONES_AJUSTES = [...MOBILE_SECTIONS, SECCION_FICHAS, SECCION_MANUAL, SECCION_SONOFFS, SECCION_INSTALAR, SECCION_ACTUALIZAR, SECCION_SOPORTE];
+const SECCIONES_AJUSTES = [...MOBILE_SECTIONS, SECCION_CORTE, SECCION_FICHAS, SECCION_MANUAL, SECCION_SONOFFS, SECCION_INSTALAR, SECCION_ACTUALIZAR, SECCION_SOPORTE];
 const seccionPorId = (id) => SECCIONES_AJUSTES.find(s => s.id === id);
 
 /** Secciones del admin que la demo no enseña: sin Sonoff y sin app que instalar. */
-const OCULTAS_DEMO = ES_DEMO ? ['sonoffs', 'instalar', 'soporte', 'fichas'] : [];
+const OCULTAS_DEMO = ES_DEMO ? ['sonoffs', 'instalar', 'soporte', 'fichas', 'corte'] : [];
 /** Sección del admin por id, salvo las ocultas en la demo. */
 const seccionAdminPorId = (id) => (OCULTAS_DEMO.includes(id) ? undefined : seccionPorId(id));
 
 /** Secciones de Ajustes agrupadas por intención; igual en celular y escritorio. */
 const GRUPOS_AJUSTES = [
   { titulo: 'Cuenta',    ids: ['perfil'] },
-  { titulo: 'Negocio',   ids: ['negocio', 'ticket', 'whatsapp'] },
+  { titulo: 'Negocio',   ids: ['negocio', 'ticket', 'whatsapp', 'corte'] },
   { titulo: 'Operación', ids: ['maquinas', 'fichas', 'cargas', 'etiquetas', 'inventario'] },
   { titulo: 'Sistema',   ids: ['alertas', 'sonoffs', 'manual', 'actualizar', 'instalar'] },
   { titulo: 'Ayuda',     ids: ['soporte'] },
@@ -347,7 +361,7 @@ const ALERTAS_APAGABLES = [
 ];
 
 /** Secciones sin nada que guardar con el botón general. */
-const SECCIONES_SIN_GUARDAR = ['etiquetas', 'inventario', 'fichas', 'manual', 'sonoffs', 'instalar', 'actualizar', 'soporte'];
+const SECCIONES_SIN_GUARDAR = ['etiquetas', 'inventario', 'fichas', 'corte', 'manual', 'sonoffs', 'instalar', 'actualizar', 'soporte'];
 
 /** Encabezado de un grupo de campos (por encima de las etiquetas, que son bold). */
 function TituloGrupo({ children }) {
@@ -3517,6 +3531,7 @@ function AjustesAdmin() {
     actualizar: <ActualizarApp variant="mobile" />,
     soporte: <TarjetaSoporte />,
     fichas: <FichasSucursales soloConsulta={soloConsultaPruebas} />,
+    corte: <TelefonosCorte inputCls={MOBILE_INPUT_CLS} soloConsulta={soloConsultaPruebas} />,
   };
 
   // Éxitos: banner verde. Errores: modal.
@@ -3745,6 +3760,7 @@ function AjustesAdmin() {
               actualizar: <ActualizarApp />,
               soporte:    <TarjetaSoporte />,
               fichas:     <FichasSucursales soloConsulta={soloConsultaPruebas} />,
+              corte:      <TelefonosCorte inputCls={MOBILE_INPUT_CLS} soloConsulta={soloConsultaPruebas} />,
             }[seccionVista]}
             </div>
             )}

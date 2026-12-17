@@ -585,8 +585,27 @@ export async function cerrarCaja(req, res) {
 
     await client.query('COMMIT');
 
+    // Para mandarlo por WhatsApp (mig. 186): el corte como en el historial y el
+    // teléfono de la sucursal. Si falla, la caja ya quedó cerrada igual.
+    let corte = null;
+    let telefono_corte = null;
+    let sucursal_nombre = null;
+    try {
+      [corte = null] = await leerCortes(client, 'c.id = $1', [caja.id]);
+      const { rows: suc } = await client.query(
+        'SELECT nombre, telefono_corte FROM sucursales WHERE slug = $1', [req.sucursal]
+      );
+      telefono_corte = suc[0]?.telefono_corte ?? null;
+      sucursal_nombre = suc[0]?.nombre ?? null;
+    } catch (err) {
+      console.error('caja/cerrar: no se pudo leer el corte para WhatsApp:', err);
+    }
+
     res.json({
       id: caja.id,
+      corte,
+      telefono_corte,
+      sucursal_nombre,
       resumen: {
         monto_inicial,
         ventas: ventas.total,
