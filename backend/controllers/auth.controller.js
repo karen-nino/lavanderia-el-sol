@@ -13,14 +13,14 @@ import { esAdmin } from '../middleware/roles.js';
 // inicio del nombre o de una palabra, escapa los comodines de ILIKE y la ruta
 // tiene límites por IP (por minuto y por hora).
 
-/** true: los usuarios de prueba salen en la búsqueda normal, sin el prefijo ***. */
-const PRUEBA_VISIBLE_EN_LOGIN = false;
+/** true: los empleados de prueba (operador) salen en la búsqueda normal, sin el prefijo ***; el admin de prueba sigue oculto. */
+const PRUEBA_EMPLEADO_VISIBLE_EN_LOGIN = true;
 
 export const buscarUsuarios = async (req, res) => {
   const raw = (req.query.q ?? '').trim();
   if (!raw) return res.json([]);
 
-  // El prefijo *** muestra los ocultos (admin_main y, si no son visibles, los de prueba).
+  // El prefijo *** muestra los ocultos (admin_main y los de prueba).
   const mostrarOcultos = raw.startsWith('***');
   const q = mostrarOcultos ? raw.slice(3).trim() : raw;
 
@@ -42,7 +42,7 @@ export const buscarUsuarios = async (req, res) => {
         LIMIT 5`
     : `SELECT id, ${nombreCompleto} AS nombre FROM usuarios
         WHERE activo = TRUE AND rol <> 'admin_main'
-          AND (es_prueba = FALSE OR ${PRUEBA_VISIBLE_EN_LOGIN ? 'TRUE' : 'FALSE'})
+          AND (es_prueba = FALSE OR ${PRUEBA_EMPLEADO_VISIBLE_EN_LOGIN ? "rol = 'operador'" : 'FALSE'})
           AND ${coincide}
         ORDER BY nombre ASC
         LIMIT 5`;

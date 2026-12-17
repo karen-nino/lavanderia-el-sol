@@ -134,15 +134,18 @@ describe('GET /api/auth/buscar-usuarios', () => {
     expect(comodin.body).toEqual([]);
   });
 
-  // Los de prueba vuelven a estar ocultos (PRUEBA_VISIBLE_EN_LOGIN = false).
-  it('los usuarios de prueba solo aparecen con el prefijo ***', async () => {
+  // El empleado de prueba sale sin prefijo; el admin de prueba sigue oculto (PRUEBA_EMPLEADO_VISIBLE_EN_LOGIN = true).
+  it('el empleado de prueba sale sin prefijo y el admin de prueba solo con ***', async () => {
     await pool.query(
       `INSERT INTO usuarios (nombre, password, rol, sucursal, activo, es_prueba)
-       VALUES ('Prueba Admin', 'x', 'admin', 'centro', TRUE, TRUE)`
+       VALUES ('Prueba Admin', 'x', 'admin', 'centro', TRUE, TRUE),
+              ('Prueba Empleado', 'x', 'operador', 'centro', TRUE, TRUE)`
     );
 
     const normal = await request(app).get('/api/auth/buscar-usuarios?q=Prueba');
-    expect(normal.body.map((r) => r.nombre)).not.toContain('Prueba Admin');
+    const nombres = normal.body.map((r) => r.nombre);
+    expect(nombres).toContain('Prueba Empleado');
+    expect(nombres).not.toContain('Prueba Admin');
 
     const oculto = await request(app).get('/api/auth/buscar-usuarios?q=***Prueba');
     expect(oculto.body.map((r) => r.nombre)).toContain('Prueba Admin');
