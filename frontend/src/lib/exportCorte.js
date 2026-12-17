@@ -223,9 +223,13 @@ const tablaLineas = (titulo, lineas, totalLabel, total, aparte = null) => `
       <tbody>
         ${lineas.map(filaLinea).join('')}
         <tr class="tot"><td>${esc(totalLabel)}</td><td class="r">${fmtMoneda(total)}</td></tr>
-        ${aparte ? `<tr class="sub"><td colspan="2">${esc(aparte.titulo)}</td></tr>${aparte.lineas.map(filaLinea).join('')}` : ''}
       </tbody>
-    </table>`;
+    </table>
+    ${aparte ? `
+    <p class="seccion">${esc(aparte.titulo)}</p>
+    <table class="desglose">
+      <tbody>${aparte.lineas.map(filaLinea).join('')}</tbody>
+    </table>` : ''}`;
 
 // Firma con su línea; la nota del turno, debajo.
 const firma = (nombre, rol, nota) => `

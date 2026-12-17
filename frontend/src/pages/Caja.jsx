@@ -891,7 +891,8 @@ function Historial() {
                 onClick={() => {
                   setMenuCorte(null);
                   guardarCorteJpg(c, {
-                    titulo: `Corte del ${fmtFechaCorta(c.cerrada_at)}`,
+                    titulo: 'Corte del día',
+                    subtitulo: c.usuario_apertura ? `Turno de ${c.usuario_apertura}` : undefined,
                     nombre: nombreJpgCorte(c, fmtFechaCorta(c.cerrada_at)),
                   }).catch(() => alert('No se pudo guardar la imagen del corte. Intenta de nuevo.'));
                 }}
@@ -974,7 +975,9 @@ function Historial() {
       return guardarCorteJpg(c, c.en_curso
         ? { titulo: 'Corte de caja', subtitulo: `Turno en curso · ${c.usuario_apertura || ''}`,
             nombre: nombreJpgCorte(c, fecha) }
-        : { titulo: `Corte del ${fecha}`, nombre: nombreJpgCorte(c, fecha) })
+        : { titulo: 'Corte del día',
+            subtitulo: c.usuario_apertura ? `Turno de ${c.usuario_apertura}` : undefined,
+            nombre: nombreJpgCorte(c, fecha) })
         .catch(() => alert('No se pudo guardar la imagen del corte. Intenta de nuevo.'));
     };
     // Notas y avisos del turno para "Detalles".

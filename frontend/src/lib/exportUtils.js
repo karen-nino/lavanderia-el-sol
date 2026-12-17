@@ -176,7 +176,7 @@ const estilosAcotados = () =>
 
 /** Ajustes para la imagen vertical del celular: todo en una columna y cifras de dos en dos. */
 const ESTILOS_VERTICAL = `
-  .doc-jpg { padding: 20px; }
+  .doc-jpg { padding: 28px; }
   .doc-jpg header { flex-direction: column; align-items: flex-start; gap: 6px; }
   .doc-jpg header .sub { text-align: left; }
   .doc-jpg .corte-head { flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -184,9 +184,17 @@ const ESTILOS_VERTICAL = `
   .doc-jpg .cifras > div:nth-child(odd) { border-left: 0; }
   .doc-jpg .cifras > div:nth-child(n+3) { border-top: 1px solid #d9dee5; }
   .doc-jpg .dos { grid-template-columns: 1fr; gap: 0; }
-  .doc-jpg .dos > div + div { margin-top: 24px; }
+  .doc-jpg .dos > div + div { margin-top: 40px; }
+  .doc-jpg .dos table + .seccion { margin-top: 40px; }
+  .doc-jpg .desglose td { padding: 11px 0; }
+  .doc-jpg .desglose .sub td { padding-top: 28px; }
   .doc-jpg .firmas { gap: 20px; }
   .doc-jpg footer { flex-direction: column; gap: 2px; }`;
+
+/* La fecha y la hora del corte suben a la cabecera, debajo del título. */
+const ESTILOS_HEAD_EN_CABECERA = `
+  .doc-jpg header .corte-head { border-bottom: 0; padding-bottom: 0; margin: 10px 0 0; }
+  .doc-jpg header > div > .sub { text-align: left; margin-top: 2px; }`;
 
 /* Hay una imagen armándose (evita el doble toque). */
 let generandoJpg = false;
@@ -213,11 +221,19 @@ async function armarYGuardarJpg({ titulo, subtitulo, cuerpo, nombre }) {
   const caja = document.createElement('div');
   /* En el celular sale vertical (angosta, una columna); en la computadora, ancho de hoja. */
   const vertical = window.matchMedia?.('(max-width: 767px)').matches;
-  caja.style.cssText = `position:fixed;left:-10000px;top:0;width:${vertical ? 480 : 900}px;`;
+  caja.style.cssText = `position:fixed;left:-10000px;top:0;width:${vertical ? 300 : 900}px;`;
   /* Tailwind (preflight) quita lo negrita de h1/h2; en la hoja impresa sí la tienen. */
   caja.innerHTML = `<style>${estilosAcotados()} .doc-jpg h1, .doc-jpg h2 { font-weight: 700; }
-    ${vertical ? ESTILOS_VERTICAL : ''}</style>
+    ${vertical ? ESTILOS_VERTICAL : ''} ${ESTILOS_HEAD_EN_CABECERA}</style>
     <div class="doc-jpg" style="background:#fff">${contenidoDocumento({ titulo, subtitulo, cuerpo })}</div>`;
+  /* Un solo corte: el subtítulo (de quién fue el turno) y luego la fecha y hora van bajo el título. */
+  const head = caja.querySelector('.corte-head');
+  if (head && caja.querySelectorAll('.corte-head').length === 1) {
+    const izquierda = caja.querySelector('header > div');
+    const sub = caja.querySelector('header > .sub');
+    if (sub) izquierda.appendChild(sub);
+    izquierda.appendChild(head);
+  }
   document.body.appendChild(caja);
   try {
     const blob = await toBlob(caja.querySelector('.doc-jpg'), {
