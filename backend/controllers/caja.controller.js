@@ -2,6 +2,7 @@ import pool from '../db/pool.js';
 import { esAdmin } from '../middleware/roles.js';
 import { COBRO_APARTE_ENCARGO } from '../db/sqlProductos.js';
 import { ENTORNO_DEMO } from '../utils/entorno.js';
+import { conLimite } from '../utils/conLimite.js';
 
 /**
  * Lo cobrado en una caja, por forma de pago (solo el efectivo entra al cajón).
@@ -492,6 +493,35 @@ export async function registrarMovimiento(req, res) {
   }
 }
 
+/** Lo más que espera el cierre por el corte de WhatsApp antes de responder sin él. */
+const LIMITE_CORTE_WHATSAPP_MS = 3000;
+
+/**
+ * Teléfono del corte de la sucursal (mig. 186) y, si tiene, el corte cerrado
+ * como en el historial. Va por su propia conexión y con límite de tiempo: si
+ * falla o tarda, todo en null (el cierre responde como siempre).
+ */
+async function datosCorteWhatsapp(cajaId, sucursal) {
+  const nada = { corte: null, telefono_corte: null, sucursal_nombre: null };
+  const leer = async () => {
+    const { rows } = await pool.query(
+      'SELECT nombre, telefono_corte FROM sucursales WHERE slug = $1', [sucursal]
+    );
+    const telefono_corte = rows[0]?.telefono_corte ?? null;
+    if (!telefono_corte) return nada;
+    const [corte = null] = await leerCortes(pool, 'c.id = $1', [cajaId]);
+    return { corte, telefono_corte, sucursal_nombre: rows[0]?.nombre ?? null };
+  };
+  try {
+    const { valor, aTiempo } = await conLimite(leer(), LIMITE_CORTE_WHATSAPP_MS, nada);
+    if (!aTiempo) console.warn(`caja/cerrar: el corte para WhatsApp tardó más de ${LIMITE_CORTE_WHATSAPP_MS} ms; se responde sin él.`);
+    return valor;
+  } catch (err) {
+    console.error('caja/cerrar: no se pudo leer el corte para WhatsApp:', err);
+    return nada;
+  }
+}
+
 export async function cerrarCaja(req, res) {
   const { monto_contado, notas_cierre, monto_caja_final, monto_sobre } = req.body;
   const contado = Number(monto_contado);
@@ -585,21 +615,9 @@ export async function cerrarCaja(req, res) {
 
     await client.query('COMMIT');
 
-    // Para mandarlo por WhatsApp (mig. 186): el corte como en el historial y el
-    // teléfono de la sucursal. Si falla, la caja ya quedó cerrada igual.
-    let corte = null;
-    let telefono_corte = null;
-    let sucursal_nombre = null;
-    try {
-      [corte = null] = await leerCortes(client, 'c.id = $1', [caja.id]);
-      const { rows: suc } = await client.query(
-        'SELECT nombre, telefono_corte FROM sucursales WHERE slug = $1', [req.sucursal]
-      );
-      telefono_corte = suc[0]?.telefono_corte ?? null;
-      sucursal_nombre = suc[0]?.nombre ?? null;
-    } catch (err) {
-      console.error('caja/cerrar: no se pudo leer el corte para WhatsApp:', err);
-    }
+    // Para mandarlo por WhatsApp (mig. 186). Si falla o tarda, la caja ya
+    // quedó cerrada y se responde sin él.
+    const { corte, telefono_corte, sucursal_nombre } = await datosCorteWhatsapp(caja.id, req.sucursal);
 
     res.json({
       id: caja.id,
