@@ -11,13 +11,13 @@ import { formatHora12 } from './fecha';
 import { telefonoWhatsapp } from './mensajeWhatsapp';
 import { desgloseCaja } from './desgloseCaja';
 
-/** "Cuadra", "Faltante −$20.00" o "Sobrante +$20.00", como bajo el contado del JPG. */
+/** "Cuadra", "Faltante −$20.00" o "Sobrante +$20.00", como bajo el contado del JPG; con ícono y en negritas para que resalte. */
 function textoCuadre(c) {
   if (c.contado == null || c.diferencia == null) return null;
-  if (Math.abs(c.diferencia) < 0.005) return 'Cuadra';
+  if (Math.abs(c.diferencia) < 0.005) return '✅ *Cuadra*';
   return c.diferencia < 0
-    ? `Faltante −${fmtMoneda(-c.diferencia)}`
-    : `Sobrante +${fmtMoneda(c.diferencia)}`;
+    ? `🔴 *Faltante −${fmtMoneda(-c.diferencia)}*`
+    : `🟢 *Sobrante +${fmtMoneda(c.diferencia)}*`;
 }
 
 /** Un renglón del desglose: subtítulo, subtotal o "Concepto: $monto". */
@@ -27,13 +27,16 @@ function renglon(l) {
   return `${l.label}: ${l.sign ?? ''}${fmtMoneda(l.value)}${l.nota ? ` (${l.nota})` : ''}`;
 }
 
-/** Sección con título en negritas, sus renglones y su total. */
+/** Raya que separa los renglones del total de la sección. */
+const SEPARADOR = '--------------------';
+
+/** Sección con título en negritas, sus renglones y, tras la raya, su total. */
 function seccion(titulo, lineas, totalLabel, total) {
   return [
     '',
     `*${titulo.toUpperCase()}*`,
     ...lineas.map(renglon),
-    ...(totalLabel ? [`*${totalLabel}: ${fmtMoneda(total)}*`] : []),
+    ...(totalLabel ? [SEPARADOR, `*${totalLabel}: ${fmtMoneda(total)}*`] : []),
   ];
 }
 
@@ -59,7 +62,7 @@ export function mensajeCorteWhatsapp(corte, sucursal) {
     '',
     `Esperado en caja: *${fmtMoneda(c.esperado)}*`,
     `Efectivo contado: *${c.contado != null ? fmtMoneda(c.contado) : '—'}*`,
-    cuadre ? `   ${cuadre}` : null,
+    cuadre,
     `Caja final: ${c.caja_final != null ? fmtMoneda(c.caja_final) : '—'}`,
     `Sobre: *${c.sobre != null ? fmtMoneda(c.sobre) : '—'}*`,
 

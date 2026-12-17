@@ -18,21 +18,22 @@ describe('mensajeCorteWhatsapp', () => {
     expect(m.split('\n')[0]).toBe('*Corte del día · Retiro*');
     expect(m).toContain('Turno de Ana');
     expect(m).toContain('Esperado en caja: *$1,200.00*');
-    expect(m).toContain('   Cuadra');
+    expect(m).toContain('\n✅ *Cuadra*\n');
     expect(m).toContain('Sobre: *$700.00*');
     expect(m).toContain('*INGRESOS*');
     expect(m).toContain('Lav. Medianas: $600.00');
     expect(m).toContain('*Total vendido: $1,000.00*');
     expect(m).toContain('Transferencia: $200.00');
     expect(m).toContain('*Total en efectivo: $1,300.00*');
-    expect(m).toContain('*Total egresos: $100.00*');
+    expect(m).toContain('Gastos: −$100.00\n--------------------\n*Total egresos: $100.00*');
+    expect(m).toContain('--------------------\n*Total en efectivo: $1,300.00*');
     expect(m).toContain('Garrafón (Gasto · Ana): −$100.00');
     expect(m).toContain('Cerró: Ana');
   });
 
   it('dice si falta o sobra y lleva las notas', () => {
-    expect(mensajeCorteWhatsapp(corte({ diferencia: -20 }))).toContain('Faltante −$20.00');
-    expect(mensajeCorteWhatsapp(corte({ diferencia: 15.5 }))).toContain('Sobrante +$15.50');
+    expect(mensajeCorteWhatsapp(corte({ diferencia: -20 }))).toContain('\n🔴 *Faltante −$20.00*');
+    expect(mensajeCorteWhatsapp(corte({ diferencia: 15.5 }))).toContain('\n🟢 *Sobrante +$15.50*');
     expect(mensajeCorteWhatsapp(corte({ notas_cierre: 'Se fue la luz' }))).toContain('“Se fue la luz”');
   });
 
