@@ -15,10 +15,10 @@ beforeEach(async () => {
 });
 
 describe('liberarMaquinasCierreDelDia', () => {
-  it('cierra las notas en proceso como LISTA y libera sus máquinas', async () => {
+  it('cierra las notas en proceso sin cobrar como LISTA y libera sus máquinas', async () => {
     const lavadoraId = await seedMaquina({ nombre: 'L1', tipo: 'lavadora_mediana' });
     const creada = await request(app).post('/api/notas').set(auth(admin.token)).send({
-      tipo_servicio: 'AUTOSERVICIO', tipo_prenda: 'ROPA', estado_pago: 'PAGADO',
+      tipo_servicio: 'AUTOSERVICIO', tipo_prenda: 'ROPA', estado_pago: 'PENDIENTE',
       cargas: [{ lavadora_tipo: 'mediana' }],
     });
     // Nuevo flujo: asignar la lavadora física (Salidas) y arrancarla → LAVANDO.
@@ -45,6 +45,29 @@ describe('liberarMaquinasCierreDelDia', () => {
     );
     expect(carga[0].lavadora_id).toBeNull();
     expect(carga[0].lavadora_usada_id).toBe(lavadoraId);
+  });
+
+  /* Caso #0618 Zapopan: cobrada mientras secaba quedaba LISTA ("Por Cobrar"). */
+  it('finaliza el Autoservicio cobrado que seguía en una máquina en marcha', async () => {
+    const lavadoraId = await seedMaquina({ nombre: 'L1', tipo: 'lavadora_mediana' });
+    const creada = await request(app).post('/api/notas').set(auth(admin.token)).send({
+      tipo_servicio: 'AUTOSERVICIO', tipo_prenda: 'ROPA', estado_pago: 'PAGADO',
+      cargas: [{ lavadora_tipo: 'mediana' }],
+    });
+    await request(app).patch(`/api/notas/${creada.body.id}/asignar-carga-maquina`).set(auth(admin.token))
+      .send({ carga_id: creada.body.cargas[0].id, slot: 'lavadora', maquina_id: lavadoraId });
+    const arranque = await request(app).patch(`/api/notas/${creada.body.id}/activar-pendientes`)
+      .set(auth(admin.token)).send({ maquina_id: lavadoraId });
+    expect(arranque.body.estado).toBe('LAVANDO');
+    await pool.query("UPDATE notas SET estado_pago = 'PAGADO' WHERE id = $1", [creada.body.id]);
+
+    const r = await liberarMaquinasCierreDelDia();
+    expect(r).toMatchObject({ maquinasLiberadas: 1, notasFinalizadas: 1 });
+
+    const { rows: nota } = await pool.query('SELECT estado FROM notas WHERE id = $1', [creada.body.id]);
+    expect(nota[0].estado).toBe('FINALIZADA');
+    const { rows: maq } = await pool.query('SELECT estado FROM maquinas WHERE id = $1', [lavadoraId]);
+    expect(maq[0].estado).toBe('disponible');
   });
 
   // Una máquina asignada que nadie arrancó dejaba la nota En Espera con su

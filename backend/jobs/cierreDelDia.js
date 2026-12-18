@@ -24,7 +24,7 @@ const fmtFecha = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric
  *    vuelve a EN ESPERA, porque "Procesado" lo marca una persona).
  * 2. Suelta las máquinas asignadas que nunca arrancaron (la nota sigue viva).
  * 3. Avisa en la campana de las máquinas de Autoservicio que nunca se iniciaron (antes de soltarlas).
- * 4. Finaliza el Autoservicio cobrado que se quedó En Espera sin nada pendiente.
+ * 4. Finaliza el Autoservicio cobrado sin nada pendiente (En Espera o sacado de una máquina en marcha).
  */
 export async function liberarMaquinasCierreDelDia() {
   const client = await pool.connect();
@@ -102,15 +102,17 @@ export async function liberarMaquinasCierreDelDia() {
     }
     const sueltas = sinArrancar.length;
 
-    // Autoservicio cobrado que ya usó máquina y se quedó En Espera sin nada
-    // pendiente: nadie más lo va a cerrar. Las que el barrido pasó a LISTA no entran.
+    // Autoservicio cobrado que ya usó máquina y se quedó En Espera, o que el
+    // barrido sacó de una máquina en marcha, sin nada pendiente: se finaliza.
     const { rows: atoradas } = await client.query(
       `SELECT n.id, n.sucursal FROM notas n
-        WHERE n.tipo_servicio = 'AUTOSERVICIO' AND n.estado = 'EN_ESPERA'
+        WHERE n.tipo_servicio = 'AUTOSERVICIO'
+          AND (n.estado = 'EN_ESPERA' OR n.id = ANY($1::int[]))
           AND n.estado_pago = 'PAGADO'
           AND EXISTS (SELECT 1 FROM nota_cargas nc WHERE nc.nota_id = n.id
                        AND (nc.lavadora_usada_id IS NOT NULL OR nc.secadora_usada_id IS NOT NULL))
-        FOR UPDATE OF n`
+        FOR UPDATE OF n`,
+      [notaIds]
     );
     let notasFinalizadas = 0;
     for (const n of atoradas) {
