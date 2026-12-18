@@ -1337,6 +1337,9 @@ describe('handlers de máquina — ciclo de vida', () => {
     const { notaId, lavadoraId, secadoraId } = await autoservicioLavando();
     await request(app).patch(`/api/notas/${notaId}/terminar-lavado`)
       .set(auth(admin.token)).send({ lavadora_id: lavadoraId, secadora_id: secadoraId }).expect(200);
+    /* El secado subió el total: se cobra la diferencia antes de cerrar. */
+    await request(app).patch(`/api/notas/${notaId}/estado-pago`).set(auth(admin.token))
+      .send({ estado_pago: 'PAGADO', forma_pago: 'EFECTIVO' }).expect(200);
 
     const res = await request(app).patch(`/api/notas/${notaId}/terminar-secado`)
       .set(auth(admin.token)).send({ secadora_id: secadoraId });

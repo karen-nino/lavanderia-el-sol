@@ -4174,10 +4174,10 @@ export const terminarLavado = async (req, res) => {
     const fase = await faseProcesoDeNota(client, id);
     await client.query('UPDATE notas SET estado = $1 WHERE id = $2', [fase, id]);
 
-    // Las fichas de más suben el total: si ya estaba pagada, vuelve a cobrarse.
-    await recalcularPrecioTotal(client, id, cobroFichas > 0
-      ? { desmarcarPagoSiCambia: true, usuarioId: req.user?.id, sucursal: req.sucursal }
-      : {});
+    // El secado y las fichas de más suben el total: si ya estaba pagada, se cobra la diferencia.
+    await recalcularPrecioTotal(client, id, {
+      desmarcarPagoSiCambia: true, usuarioId: req.user?.id, sucursal: req.sucursal,
+    });
     await client.query('COMMIT');
 
     const { rows } = await pool.query(
