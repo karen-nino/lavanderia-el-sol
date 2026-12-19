@@ -23,6 +23,16 @@ function Avion({ className = 'w-6 h-6' }) {
   );
 }
 
+/** Salir (el mismo del menú de la app). */
+function IconoSalir({ className = 'w-5 h-5' }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+    </svg>
+  );
+}
+
 /** Logo de WhatsApp. */
 function IconoWhatsapp({ className = 'w-5 h-5' }) {
   return (
@@ -131,8 +141,9 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
         {regreso && (
           <button
             type="button" onClick={cerrarSesion}
-            className="w-full bg-dark-blue hover:opacity-90 text-white font-medium py-3.5 rounded-lg text-base transition-opacity animate-fade-in"
+            className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-medium py-3.5 rounded-lg text-base transition-colors animate-fade-in"
           >
+            <IconoSalir />
             Cerrar sesión
           </button>
         )}
