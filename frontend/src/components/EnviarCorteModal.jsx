@@ -104,7 +104,9 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
             <p className="text-lg font-bold text-gray-900">{regreso ? 'Corte listo' : 'Caja cerrada'}</p>
             {regreso ? (
               <p className="text-sm text-gray-600 mt-0.5 animate-fade-in">
-                Si ya enviaste el corte, ya puedes cerrar sesión.
+                Si ya enviaste el corte,
+                {/* Siempre en su propio renglón. */}
+                <span className="block">ya puedes cerrar sesión.</span>
               </p>
             ) : (
               <>
