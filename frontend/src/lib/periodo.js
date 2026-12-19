@@ -1,9 +1,10 @@
-// Período de un filtro por fechas (Hoy, Esta semana, Mes, Año, Personalizado),
+// Período de un filtro por fechas (Hoy, Ayer, Esta semana, Mes, Año, Personalizado),
 // como el historial de Caja. Lo usa components/SelectorPeriodo.
 
 /** Opciones del selector. */
 export const PERIODOS = [
   { id: 'hoy',    label: 'Hoy' },
+  { id: 'ayer',   label: 'Ayer' },
   { id: 'semana', label: 'Esta semana' },
   { id: 'mes',    label: 'Mes' },
   { id: 'anio',   label: 'Este año' },
@@ -37,6 +38,8 @@ export function rangoDePeriodo({ periodo, anio, mes, desde, hasta }) {
   switch (periodo) {
     case 'hoy':
       return { desde: hoy0, hasta: new Date(hoy0.getFullYear(), hoy0.getMonth(), hoy0.getDate() + 1) };
+    case 'ayer':
+      return { desde: new Date(hoy0.getFullYear(), hoy0.getMonth(), hoy0.getDate() - 1), hasta: hoy0 };
     case 'semana': {
       const l = inicioSemana(ahora);
       return { desde: l, hasta: new Date(l.getFullYear(), l.getMonth(), l.getDate() + 7) };
@@ -56,10 +59,11 @@ export function rangoDePeriodo({ periodo, anio, mes, desde, hasta }) {
   }
 }
 
-/** Texto del período elegido: "Hoy", "Esta semana", "Noviembre 2026", "2026", "1 - 10 de Noviembre". */
+/** Texto del período elegido: "Hoy", "Ayer", "Esta semana", "Noviembre 2026", "2026", "1 - 10 de Noviembre". */
 export function etiquetaPeriodo({ periodo, anio, mes, desde, hasta }) {
   switch (periodo) {
     case 'hoy': return 'Hoy';
+    case 'ayer': return 'Ayer';
     case 'semana': return 'Esta semana';
     case 'mes': return `${MESES[mes]} ${anio}`;
     case 'anio': return `${anio}`;

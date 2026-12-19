@@ -15,6 +15,14 @@ describe('rangoDePeriodo', () => {
     expect(rangoDePeriodo({ periodo: 'custom', desde: '2026-11-01', hasta: '' })).toBeNull();
   });
 
+  it('ayer termina donde empieza hoy y dura un día', () => {
+    const ayer = rangoDePeriodo({ periodo: 'ayer' });
+    const hoy = rangoDePeriodo({ periodo: 'hoy' });
+    expect(ayer.hasta).toEqual(hoy.desde);
+    expect(ayer.hasta - ayer.desde).toBeGreaterThanOrEqual(23 * 3600000);
+    expect(etiquetaPeriodo({ periodo: 'ayer' })).toBe('Ayer');
+  });
+
   it('hoy dura un día', () => {
     const r = rangoDePeriodo({ periodo: 'hoy' });
     expect(r.hasta - r.desde).toBeGreaterThanOrEqual(23 * 3600000);
