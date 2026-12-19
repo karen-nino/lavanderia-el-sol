@@ -31,7 +31,7 @@ const ESPERA_SIN_SALIR_MS = 5000;
  * WhatsApp de la sucursal (api.whatsapp.com), ya en el chat del número. La app solo sabe
  * que se abrió WhatsApp, no si el mensaje llegó: al volver ofrece cerrar sesión.
  */
-export default function EnviarCorteModal({ corte, telefono, sucursal }) {
+export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
   // Se tocó "Enviar" (un link: el celular no lo bloquea).
@@ -66,7 +66,16 @@ export default function EnviarCorteModal({ corte, telefono, sucursal }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-modal overflow-y-auto px-6 py-8 space-y-6 animate-pop-in">
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-modal overflow-y-auto px-6 py-8 space-y-6 animate-pop-in">
+        {/* Cerrar sin salir de la sesión */}
+        <button
+          type="button" onClick={onCerrar} aria-label="Cerrar"
+          className="absolute top-3 right-3 p-1.5 text-gray-400 hover:text-gray-600"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
         {/* Caja cerrada */}
         <div className="flex flex-col items-center gap-3 text-center">
           <span className="w-16 h-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center">
