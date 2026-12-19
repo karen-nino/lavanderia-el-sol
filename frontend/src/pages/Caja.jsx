@@ -464,7 +464,6 @@ function Corte({ data, onCerrar, onAbrir }) {
     // /actual las trae de la más nueva a la más vieja; el archivo, en orden.
     movimientos:      [...(data.movimientos ?? [])].reverse(),
   };
-  const sufijoExport = `turno-${fmtFechaCorta(caja.abierta_at)}`;
 
   // El corte lo hace quien abrió el turno o un admin; el que abrió un admin lo
   // cierra cualquiera (también lo exige el servidor).
@@ -490,8 +489,11 @@ function Corte({ data, onCerrar, onAbrir }) {
       </div>
         <div className="flex justify-end flex-shrink-0">
           <MenuExportar
-            onPdf={() => imprimirCortes(turnoExportable, { titulo: 'Corte de caja', subtitulo: `Turno en curso · ${caja.usuario_apertura || ''}` })}
-            onExcel={() => descargarCortesExcel(turnoExportable, sufijoExport)}
+            onJpg={() => guardarCorteJpg(turnoExportable, {
+              titulo: 'Corte de caja', subtitulo: `Turno en curso · ${caja.usuario_apertura || ''}`,
+              nombre: nombreJpgCorte(turnoExportable, fmtFechaCorta(caja.abierta_at)),
+            }).catch(() => alert('No se pudo guardar la imagen del corte. Intenta de nuevo.'))}
+            onImprimir={() => imprimirCortes(turnoExportable, { titulo: 'Corte de caja', subtitulo: `Turno en curso · ${caja.usuario_apertura || ''}` })}
           />
         </div>
       </div>
