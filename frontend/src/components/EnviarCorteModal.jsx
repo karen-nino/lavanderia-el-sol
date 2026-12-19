@@ -91,7 +91,7 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
             {regreso ? <Palomita key="ok" className="w-9 h-9" /> : <Avion className="w-8 h-8" />}
           </span>
           <div>
-            <p className="text-lg font-bold text-gray-900">{regreso ? 'Mensaje enviado' : 'Caja cerrada'}</p>
+            <p className="text-lg font-bold text-gray-900">{regreso ? 'Corte listo' : 'Caja cerrada'}</p>
             {regreso ? (
               <p className="text-sm text-gray-600 mt-0.5 animate-fade-in">
                 Si ya enviaste el corte, ya puedes cerrar sesión.
