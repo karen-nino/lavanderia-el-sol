@@ -37,6 +37,12 @@ body {
   overscroll-behavior: none;
 }
 
+/* Fondo de un modal (fixed inset-0) dentro de un contenedor space-y-*: heredaba
+   su margin-top y dejaba una franja arriba sin cubrir. */
+.fixed.inset-0 {
+  margin: 0 !important;
+}
+
 body {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: #f9fafb;
