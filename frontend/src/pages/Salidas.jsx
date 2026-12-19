@@ -2327,11 +2327,13 @@ export default function Salidas() {
                     </span> que le falta a la {Renglon} {numeroDeCarga(cargaDestino)}. Queda asignada; la inicias después con su botón.</>
                   : cargaDestino
                     ? <>La máquina se suma a la <span className="font-medium text-gray-700">{Renglon} {numeroDeCarga(cargaDestino)}</span> <span className="font-medium text-gray-700">sin cobro</span>: no cambia el total de la nota. Queda asignada; la inicias después con su botón.</>
-                    : <>Entra como una <span className="font-medium text-gray-700">máquina más de la nota</span> y{' '}
-                      {/* En Autoservicio la máquina se cobra; en Por Encargo no mueve el precio. */}
-                      <span className="font-medium text-gray-700">
-                        {esAutoservicio ? 'se cobra su tarifa' : 'no cambia el total de la nota'}
-                      </span>. Queda asignada; la inicias después con su botón.</>}
+                    : esAutoservicio
+                    ? <>Entra como una <span className="font-medium text-gray-700">máquina más de la nota</span> y{' '}
+                      <span className="font-medium text-gray-700">se cobra su tarifa</span>. Queda asignada; la inicias después con su botón.</>
+                    /* Por Encargo: no mueve el total, pero su costo entra en lo usado del tope. */
+                    : <>Entra como una <span className="font-medium text-gray-700">máquina más de la nota</span>: no cambia
+                      el total, pero <span className="font-medium text-gray-700">su costo cuenta en lo usado del tope</span>.
+                      Queda asignada; la inicias después con su botón.</>}
               </p>
             </div>
 
