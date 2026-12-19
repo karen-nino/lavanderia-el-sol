@@ -120,34 +120,46 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
           </div>
         </div>
 
-        {/* El resumen escrito */}
-        <div className="space-y-2">
-          <a
-            href={enlace} target="_blank" rel="noopener noreferrer" onClick={() => setAbierto(true)}
-            className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold py-3.5 rounded-lg text-base transition-colors"
-          >
-            <IconoWhatsapp />
-            {abierto ? 'Abrir de nuevo' : 'Enviar'}
-          </a>
-          {abierto && !regreso && (
-            <p key="ok" className="flex items-center justify-center gap-1.5 text-sm text-green-700 animate-fade-in">
-              <span className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center animate-pop-in">
-                <Palomita className="w-3.5 h-3.5" />
-              </span>
-              Se abrió WhatsApp. Toca Enviar allá.
+        {regreso ? (
+          /* De vuelta de WhatsApp: salir es lo principal; reenviar, el respaldo. */
+          <div className="space-y-4 animate-fade-in">
+            <button
+              type="button" onClick={cerrarSesion}
+              className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-medium py-3.5 rounded-lg text-base transition-colors"
+            >
+              <IconoSalir />
+              Cerrar sesión
+            </button>
+            <p className="text-sm text-gray-500 text-center">
+              ¿No se envió?
+              {/* El enlace en su propio renglón. */}
+              <a
+                href={enlace} target="_blank" rel="noopener noreferrer"
+                className="block mt-0.5 font-semibold text-blue-600 hover:text-blue-700 underline underline-offset-2"
+              >
+                Abrir WhatsApp de nuevo
+              </a>
             </p>
-          )}
-        </div>
-
-        {/* De vuelta de WhatsApp: ya puede salir */}
-        {regreso && (
-          <button
-            type="button" onClick={cerrarSesion}
-            className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-medium py-3.5 rounded-lg text-base transition-colors animate-fade-in"
-          >
-            <IconoSalir />
-            Cerrar sesión
-          </button>
+          </div>
+        ) : (
+          /* El resumen escrito */
+          <div className="space-y-2">
+            <a
+              href={enlace} target="_blank" rel="noopener noreferrer" onClick={() => setAbierto(true)}
+              className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold py-3.5 rounded-lg text-base transition-colors"
+            >
+              <IconoWhatsapp />
+              {abierto ? 'Abrir de nuevo' : 'Enviar'}
+            </a>
+            {abierto && (
+              <p key="ok" className="flex items-center justify-center gap-1.5 text-sm text-green-700 animate-fade-in">
+                <span className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center animate-pop-in">
+                  <Palomita className="w-3.5 h-3.5" />
+                </span>
+                Se abrió WhatsApp. Toca Enviar allá.
+              </p>
+            )}
+          </div>
         )}
       </div>
     </div>
