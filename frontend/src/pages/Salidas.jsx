@@ -2335,9 +2335,8 @@ export default function Salidas() {
                     ? <>Entra como una <span className="font-medium text-gray-700">máquina más de la nota</span> y{' '}
                       <span className="font-medium text-gray-700">no cambia el total de la nota</span>. Queda asignada; la inicias después con su botón.</>
                     /* Por Encargo: no mueve el total, pero su costo entra en lo usado del tope. */
-                    : <>Puedes elegir varias. Cada una entra como una <span className="font-medium text-gray-700">máquina más de la nota</span>: no cambia
-                      el total, pero <span className="font-medium text-gray-700">su costo cuenta en lo usado del tope</span>.
-                      Quedan asignadas; las inicias después con su botón.</>}
+                    : <>Al agregar una máquina no cambia el total de la nota, pero{' '}
+                      <span className="font-medium text-gray-700">su costo cuenta en lo usado del tope</span>.</>}
               </p>
             </div>
 
