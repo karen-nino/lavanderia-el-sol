@@ -4,17 +4,19 @@ import app from '../../app.js';
 import { limpiarBase, seedSucursal, seedUsuario, auth, pool } from '../helpers.js';
 
 // Corte de caja por WhatsApp (mig. 186): el cierre trae el corte solo si la
-// sucursal tiene teléfono.
+// sucursal tiene teléfono y cierra un empleado.
 let admin;
+let emp;
 
 beforeEach(async () => {
   await limpiarBase();
   await seedSucursal('centro');
   admin = await seedUsuario({ rol: 'admin', sucursal: 'centro' });
+  emp = await seedUsuario({ rol: 'operador', sucursal: 'centro' });
   await request(app).post('/api/caja/abrir').set(auth(admin.token)).send({ monto_inicial: 500 }).expect(201);
 });
 
-const cerrar = () => request(app).post('/api/caja/cerrar').set(auth(admin.token))
+const cerrar = (u = emp) => request(app).post('/api/caja/cerrar').set(auth(u.token))
   .send({ monto_contado: 500, monto_caja_final: 300, monto_sobre: 200 });
 
 describe('POST /api/caja/cerrar con teléfono de corte', () => {
@@ -36,6 +38,14 @@ describe('POST /api/caja/cerrar con teléfono de corte', () => {
       en_curso: false, monto_inicial: 500, contado: 500, caja_final: 300, sobre: 200,
     });
   });
+
+  it('si cierra un admin no trae el corte aunque haya teléfono', async () => {
+    await pool.query("UPDATE sucursales SET telefono_corte = '3312345678' WHERE slug = 'centro'");
+    const res = await cerrar(admin);
+    expect(res.status).toBe(200);
+    expect(res.body.telefono_corte).toBeNull();
+    expect(res.body.corte).toBeNull();
+  });
 });
 
 describe('PATCH /api/sucursales/:slug/corte-whatsapp', () => {
@@ -56,7 +66,6 @@ describe('PATCH /api/sucursales/:slug/corte-whatsapp', () => {
   });
 
   it('un empleado no puede cambiarlo', async () => {
-    const emp = await seedUsuario({ rol: 'operador', sucursal: 'centro' });
     const res = await request(app).patch('/api/sucursales/centro/corte-whatsapp')
       .set(auth(emp.token)).send({ telefono_corte: '3312345678' });
     expect(res.status).toBe(403);

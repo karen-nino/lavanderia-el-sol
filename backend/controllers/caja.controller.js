@@ -615,9 +615,11 @@ export async function cerrarCaja(req, res) {
 
     await client.query('COMMIT');
 
-    // Para mandarlo por WhatsApp (mig. 186). Si falla o tarda, la caja ya
-    // quedó cerrada y se responde sin él.
-    const { corte, telefono_corte, sucursal_nombre } = await datosCorteWhatsapp(caja.id, req.sucursal);
+    // Para mandarlo por WhatsApp (mig. 186), solo si cierra un empleado. Si
+    // falla o tarda, la caja ya quedó cerrada y se responde sin él.
+    const { corte, telefono_corte, sucursal_nombre } = esAdmin(req.user.rol)
+      ? { corte: null, telefono_corte: null, sucursal_nombre: null }
+      : await datosCorteWhatsapp(caja.id, req.sucursal);
 
     res.json({
       id: caja.id,

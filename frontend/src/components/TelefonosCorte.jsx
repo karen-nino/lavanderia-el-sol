@@ -105,8 +105,8 @@ export default function TelefonosCorte({ inputCls, soloConsulta = false }) {
   return (
     <div ref={caja} className="space-y-4">
       <p className="text-sm text-gray-500">
-        Al cerrar la caja se abre WhatsApp en el chat de este número con el resumen del corte escrito. Vacío: no se
-        manda. Los cortes que cierra el sistema solo no se mandan.
+        Cuando un empleado cierra la caja se abre WhatsApp en el chat de este número con el resumen del corte escrito. Vacío: no se
+        manda. Los cortes que cierra un admin o el sistema solo no se mandan.
       </p>
       {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{error}</div>}
       {!sucursales ? (
