@@ -453,15 +453,16 @@ export default function Salidas() {
     }
   }
 
-  // Alterna una máquina en la selección. En una carga existente cabe una por
-  // hueco: la nueva reemplaza a la del mismo tipo.
+  // Alterna una máquina en la selección. Por máquinas se eligen varias (cada una
+  // abre su renglón); en una carga existente cabe una por hueco: la nueva
+  // reemplaza a la del mismo tipo.
   function toggleAsignarMaq(maqId) {
     const s = String(maqId);
     const esSec = (mid) => maquinasModal.some(m => String(m.id) === String(mid) && m.tipo === 'secadora');
     setAsignarMaqSel(prev => {
       if (prev.includes(s)) return prev.filter(x => x !== s);
-      // Por máquinas se elige una: si hacen falta dos, se repite "+ Agregar".
-      if (porMaquinas) return [s];
+      /* Relavar o Más secado desde un renglón: una sola. */
+      if (porMaquinas && asignarCarga) return [s];
       if (asignarCarga) return [...prev.filter(x => esSec(x) !== esSec(s)), s];
       return [...prev, s];
     });
@@ -492,8 +493,8 @@ export default function Salidas() {
       await api.patch(`/notas/${id}/asignar-maquina`, {
         maquina_ids: asignarMaqSel.map(Number),
         cobrar,
-        // Sin carga destino, el backend abre una nueva.
-        ...(asignarCarga ? { carga_id: asignarCarga.id } : {}),
+        // Sin carga destino, el backend abre una nueva (por máquinas, una por máquina).
+        ...(asignarCarga ? { carga_id: asignarCarga.id } : { una_por_renglon: porMaquinas }),
       });
       cerrarAsignar();
       await cargarDatos();
@@ -2328,12 +2329,12 @@ export default function Salidas() {
                   : cargaDestino
                     ? <>La máquina se suma a la <span className="font-medium text-gray-700">{Renglon} {numeroDeCarga(cargaDestino)}</span> <span className="font-medium text-gray-700">sin cobro</span>: no cambia el total de la nota. Queda asignada; la inicias después con su botón.</>
                     : esAutoservicio
-                    ? <>Entra como una <span className="font-medium text-gray-700">máquina más de la nota</span> y{' '}
-                      <span className="font-medium text-gray-700">se cobra su tarifa</span>. Queda asignada; la inicias después con su botón.</>
+                    ? <>Puedes elegir varias. Cada una entra como una <span className="font-medium text-gray-700">máquina más de la nota</span> y{' '}
+                      <span className="font-medium text-gray-700">se cobra su tarifa</span>. Quedan asignadas; las inicias después con su botón.</>
                     /* Por Encargo: no mueve el total, pero su costo entra en lo usado del tope. */
-                    : <>Entra como una <span className="font-medium text-gray-700">máquina más de la nota</span>: no cambia
+                    : <>Puedes elegir varias. Cada una entra como una <span className="font-medium text-gray-700">máquina más de la nota</span>: no cambia
                       el total, pero <span className="font-medium text-gray-700">su costo cuenta en lo usado del tope</span>.
-                      Queda asignada; la inicias después con su botón.</>}
+                      Quedan asignadas; las inicias después con su botón.</>}
               </p>
             </div>
 

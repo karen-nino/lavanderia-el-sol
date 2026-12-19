@@ -1085,12 +1085,12 @@ async function validarTopesCargas(client, notaId, antes) {
  *
  * @returns {Promise<string|null>} el mensaje de error, o null si cabe.
  */
-async function maquinaSePasaDelTope(client, notaId, antes) {
+async function maquinaSePasaDelTope(client, notaId, antes, cuantas = 1) {
   const { nota } = await topesDeNota(client, notaId);
   if (!nota || nota.usado <= nota.presupuesto + 1e-9) return null;
   if (antes?.nota && nota.usado <= antes.nota.usado + 1e-9) return null;
   const fmt = (n) => `$${Number(n).toFixed(2)}`;
-  return `Con esta máquina la nota se pasa del tope: usaría ${fmt(nota.usado)} de ${fmt(nota.presupuesto)} `
+  return `${cuantas > 1 ? 'Con estas máquinas' : 'Con esta máquina'} la nota se pasa del tope: usaría ${fmt(nota.usado)} de ${fmt(nota.presupuesto)} `
     + `(se pasa ${fmt(nota.usado - nota.presupuesto)}). Quita algo de la nota o sube el precio del servicio en Ajustes.`;
 }
 
@@ -3594,11 +3594,13 @@ export const asignarCargaMaquina = async (req, res) => {
  * Agrega una o varias máquinas a la nota. Con `carga_id` la primera pareja
  * llena los huecos de esa carga (otra vuelta de la misma ropa); lo demás crea
  * cargas nuevas. Quedan asignadas sin arrancar. `cobrar` decide si suman su
- * tarifa o van sin costo.
+ * tarifa o van sin costo. Con `una_por_renglon` (Autoservicio y Por Encargo, sin
+ * carga_id) cada máquina abre su propia carga en vez de emparejarse.
  */
 export const asignarMaquina = async (req, res) => {
   const { id } = req.params;
   const { maquina_id, maquina_ids, cobrar, carga_id } = req.body;
+  const unaPorRenglon = req.body.una_por_renglon === true && carga_id == null;
 
   // Una máquina (maquina_id) o varias (maquina_ids), sin repetir.
   const idsRaw = Array.isArray(maquina_ids) ? maquina_ids
@@ -3649,6 +3651,8 @@ export const asignarMaquina = async (req, res) => {
     // Las cargas nuevas heredan la prenda de la nota.
     const tipoPrenda = notaRows[0].tipo_prenda ?? null;
     const esEdredon  = String(tipoPrenda).toUpperCase() === 'EDREDON';
+    /* En el orden en que se eligieron. */
+    maqRows.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
     const lavadoras  = maqRows.filter(m => m.tipo !== 'secadora');
     const secadoras  = maqRows.filter(m => m.tipo === 'secadora');
 
@@ -3715,11 +3719,17 @@ export const asignarMaquina = async (req, res) => {
       cargaObjetivo = c;
     }
 
-    // Empareja lavadora + secadora por carga; las que sobran van solas.
+    // Empareja lavadora + secadora por carga; las que sobran van solas. Con
+    // una_por_renglon cada máquina va sola (primero las lavadoras).
     const nuevas = [];
-    const n = Math.max(lavadoras.length, secadoras.length);
-    for (let i = 0; i < n; i++) {
-      nuevas.push({ lavadora: lavadoras[i] ?? null, secadora: secadoras[i] ?? null });
+    if (unaPorRenglon) {
+      for (const l of lavadoras) nuevas.push({ lavadora: l, secadora: null });
+      for (const sc of secadoras) nuevas.push({ lavadora: null, secadora: sc });
+    } else {
+      const n = Math.max(lavadoras.length, secadoras.length);
+      for (let i = 0; i < n; i++) {
+        nuevas.push({ lavadora: lavadoras[i] ?? null, secadora: secadoras[i] ?? null });
+      }
     }
 
     let nuevoOrden = max_orden;
@@ -3794,7 +3804,7 @@ export const asignarMaquina = async (req, res) => {
       desmarcarPagoSiCambia: true, usuarioId: req.user?.id, sucursal: req.sucursal,
     });
 
-    const errTope = await maquinaSePasaDelTope(client, id, antesTope);
+    const errTope = await maquinaSePasaDelTope(client, id, antesTope, ids.length);
     if (errTope) {
       await client.query('ROLLBACK');
       return res.status(400).json({ message: errTope });
