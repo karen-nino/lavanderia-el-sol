@@ -595,11 +595,11 @@ function Corte({ data, onCerrar, onAbrir }) {
       </div>
       </div>
 
-      {/* Mandar el corte por WhatsApp */}
-      {envioCorte && <EnviarCorteModal {...envioCorte} onCerrar={onCerrar} />}
+      {/* Mandar el corte por WhatsApp; en el body, para que la capa oscura cubra toda la pantalla. */}
+      {envioCorte && createPortal(<EnviarCorteModal {...envioCorte} onCerrar={onCerrar} />, document.body)}
 
       {/* Animación de éxito al cerrar la caja */}
-      {exito && (
+      {exito && createPortal(
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-2xl px-8 py-10 flex flex-col items-center gap-4 text-center animate-pop-in">
             <span className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center">
@@ -612,7 +612,8 @@ function Corte({ data, onCerrar, onAbrir }) {
               <p className="text-sm text-gray-500 mt-0.5">El corte se guardó correctamente.</p>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
