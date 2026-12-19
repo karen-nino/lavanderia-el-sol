@@ -417,7 +417,7 @@ function Corte({ data, onCerrar, onAbrir }) {
       setSobre('');
       setNotas('');
       if (r?.telefono_corte && r?.corte) {
-        /* Se queda abierta hasta que toquen Listo. */
+        /* Se queda abierta hasta que cierren sesión. */
         setEnvioCorte({ corte: r.corte, telefono: r.telefono_corte, sucursal: r.sucursal_nombre });
         return;
       }
@@ -596,7 +596,7 @@ function Corte({ data, onCerrar, onAbrir }) {
       </div>
 
       {/* Mandar el corte por WhatsApp */}
-      {envioCorte && <EnviarCorteModal {...envioCorte} onListo={onCerrar} />}
+      {envioCorte && <EnviarCorteModal {...envioCorte} />}
 
       {/* Animación de éxito al cerrar la caja */}
       {exito && (

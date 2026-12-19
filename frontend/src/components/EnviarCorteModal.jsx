@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { enlaceCorteWhatsapp } from '../lib/mensajeCorte';
 import { telefonoLegible } from '../lib/telefono';
 
@@ -21,15 +23,46 @@ function IconoWhatsapp({ className = 'w-5 h-5' }) {
   );
 }
 
+/** Lo que espera sin ver que se fue a WhatsApp antes de dar por hecho que ya volvió. */
+const ESPERA_SIN_SALIR_MS = 5000;
+
 /**
  * Después de cerrar la caja (mig. 186): manda el resumen escrito del corte al
  * WhatsApp de la sucursal (api.whatsapp.com), ya en el chat del número. La app solo sabe
- * que se abrió WhatsApp, no si el mensaje llegó.
+ * que se abrió WhatsApp, no si el mensaje llegó: al volver ofrece cerrar sesión.
  */
-export default function EnviarCorteModal({ corte, telefono, sucursal, onListo }) {
+export default function EnviarCorteModal({ corte, telefono, sucursal }) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   // Se tocó "Enviar" (un link: el celular no lo bloquea).
   const [abierto, setAbierto] = useState(false);
+  // Volvió a la app después de abrir WhatsApp.
+  const [regreso, setRegreso] = useState(false);
   const enlace = enlaceCorteWhatsapp(telefono, corte, sucursal);
+
+  useEffect(() => {
+    if (!abierto || regreso) return undefined;
+    let salio = false;
+    const alSalir = () => { salio = true; };
+    const alVolver = () => { if (salio && document.visibilityState === 'visible') setRegreso(true); };
+    const alCambiar = () => (document.visibilityState === 'hidden' ? alSalir() : alVolver());
+    document.addEventListener('visibilitychange', alCambiar);
+    window.addEventListener('blur', alSalir);
+    window.addEventListener('focus', alVolver);
+    /* Si WhatsApp no sacó a la app (se abrió aparte), no se queda atorado. */
+    const respaldo = setTimeout(() => { if (!salio) setRegreso(true); }, ESPERA_SIN_SALIR_MS);
+    return () => {
+      document.removeEventListener('visibilitychange', alCambiar);
+      window.removeEventListener('blur', alSalir);
+      window.removeEventListener('focus', alVolver);
+      clearTimeout(respaldo);
+    };
+  }, [abierto, regreso]);
+
+  const cerrarSesion = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
@@ -58,7 +91,7 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onListo })
             <IconoWhatsapp />
             {abierto ? 'Abrir de nuevo' : 'Enviar'}
           </a>
-          {abierto && (
+          {abierto && !regreso && (
             <p key="ok" className="flex items-center justify-center gap-1.5 text-sm text-green-700 animate-fade-in">
               <span className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center animate-pop-in">
                 <Palomita className="w-3.5 h-3.5" />
@@ -68,12 +101,20 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onListo })
           )}
         </div>
 
-        <button
-          type="button" onClick={onListo}
-          className="w-full bg-dark-blue hover:opacity-90 text-white font-medium py-3.5 rounded-lg text-base transition-opacity"
-        >
-          Listo
-        </button>
+        {/* De vuelta de WhatsApp: ya puede salir */}
+        {regreso && (
+          <div className="space-y-3 animate-fade-in">
+            <p className="text-sm text-gray-600 text-center">
+              Si ya enviaste el corte, ya puedes cerrar sesión.
+            </p>
+            <button
+              type="button" onClick={cerrarSesion}
+              className="w-full bg-dark-blue hover:opacity-90 text-white font-medium py-3.5 rounded-lg text-base transition-opacity"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
