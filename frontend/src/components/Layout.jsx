@@ -836,6 +836,13 @@ export default function Layout() {
                   { label: 'Revertido por', value: n.usuario_nombre ?? '—' },
                   { label: 'Fecha y hora',  value: fechaHora },
                 ] }
+        : n.tipo === 'por_devolver' || n.tipo === 'devuelto'
+            ? { title: n.tipo === 'por_devolver' ? 'Devolver al cliente' : 'Dinero devuelto',
+                severity: 'cobro', to: '/notas', accionLabel: 'Ver notas',
+                detalles: [
+                  { label: n.tipo === 'por_devolver' ? 'Cambio por' : 'Devuelto por', value: n.usuario_nombre ?? '—' },
+                  { label: 'Fecha y hora', value: fechaHora },
+                ] }
         : n.tipo === 'pago_desmarcado'
             ? { title: 'Cobro pendiente', severity: 'cobro', to: '/notas', accionLabel: 'Ver notas',
                 detalles: [

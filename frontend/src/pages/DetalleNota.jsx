@@ -410,6 +410,7 @@ export default function DetalleNota() {
   const [confirmFinalizar,  setConfirmFinalizar]  = useState(false);
   // Deshacer la entrega (solo admin): la nota vuelve a Por Entregar.
   const [confirmReabrir,    setConfirmReabrir]    = useState(false);
+  const [devolviendo,       setDevolviendo]       = useState(false);
   // Aviso de "ya está procesada" por WhatsApp; la plantilla se escribe en Ajustes.
   const [procesadoOpen,    setProcesadoOpen]    = useState(false);
   // Demo: a quién se "mandó" el WhatsApp, que no se abre (los teléfonos de los
@@ -478,6 +479,20 @@ export default function DetalleNota() {
       setErrorAccion(err.message);
     } finally {
       setLoadingAccion(false);
+    }
+  }
+
+  /** "Ya lo devolví": borra lo que había que devolverle al cliente. */
+  async function marcarDevuelto() {
+    setDevolviendo(true);
+    setErrorAccion('');
+    try {
+      await api.patch(`/notas/${id}/devuelto`, {});
+      setNota(await api.get(`/notas/${id}`));
+    } catch (err) {
+      setErrorAccion(err.message);
+    } finally {
+      setDevolviendo(false);
     }
   }
 
@@ -788,6 +803,9 @@ export default function DetalleNota() {
   // Pendiente pero cubierta por sus abonos y sin nada que devolver: se lee como pagada.
   const cubiertaSinCobro = nota.estado_pago === 'PENDIENTE' && abonadoNota > 0 && saldoNota <= 1e-9
     && cobroPrevio == null && cobroPrevioCerrado == null;
+  // Lo que hay que devolverle al cliente porque el total bajó después de cobrar.
+  const porDevolver = nota.estado !== 'CANCELADA' && nota.estado_pago === 'PAGADO'
+    ? Number(nota.por_devolver ?? 0) : 0;
   // Autoservicio: secadora que cobra por programa, sin precio hasta iniciarla.
   const secadoraPorDefinir = nota.estado !== 'CANCELADA'
     && (nota.cargas ?? []).some(c => c.secadora_por_definir);
@@ -1132,6 +1150,23 @@ export default function DetalleNota() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
               </svg>
             </div>
+            {/* El total bajó después de cobrar: sigue pagada y falta devolver la diferencia. */}
+            {porDevolver > 0 && (
+              <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-base font-bold text-amber-900">Devuelve {fmtMonto(porDevolver)} al cliente</p>
+                  <p className="text-sm text-amber-800 mt-0.5">El total bajó después de cobrar.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={marcarDevuelto}
+                  disabled={devolviendo}
+                  className="px-4 py-2.5 rounded-lg bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700 disabled:opacity-60"
+                >
+                  {devolviendo ? 'Guardando…' : 'Ya lo devolví'}
+                </button>
+              </div>
+            )}
             {/* Corregir la forma de pago, solo con su caja abierta (lo calcula el servidor). */}
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               {esAdmin && nota.forma_pago_editable && (

@@ -349,17 +349,17 @@ describe('cambia el total de una nota ya cobrada', () => {
     expect(await ventasCaja()).toBe(100);
   });
 
-  it('si baja, vuelve a PENDIENTE sin abono, para devolver y liquidar de nuevo', async () => {
+  it('si baja, sigue PAGADA por el total nuevo y la diferencia queda por devolver', async () => {
     const id = await notaDe100();
     await cobrarCompleta(id);
 
     const res = await ajustar(id, -10);
     expect(res.status).toBe(200);
-    expect(res.body.estado_pago).toBe('PENDIENTE');
+    expect(res.body.estado_pago).toBe('PAGADO');
     expect((await detalle(id)).body.abonos).toHaveLength(0);
-    expect(await ventasCaja()).toBe(0);
-    // En cualquier aparato se ve lo que ya pagó, para devolver la diferencia.
-    expect((await detalle(id)).body.cobro_previo_vigente).toBe(100);
+    expect(await ventasCaja()).toBe(90);
+    /* En cualquier aparato se ve cuánto devolver. */
+    expect(Number((await detalle(id)).body.por_devolver)).toBe(10);
   });
 
   it('si baja y vuelve al total de antes, queda PAGADA como estaba (sin cobrar dos veces)', async () => {
@@ -405,20 +405,19 @@ describe('cambia el total de una nota ya cobrada', () => {
     expect(await ventasCaja()).toBe(90);
   });
 
-  it('con la caja del cobro ya cerrada, el cobro de antes no se usa', async () => {
+  it('con la caja del cobro ya cerrada, lo que no se devolvió cubre la subida', async () => {
     const id = await notaDe100();
     await cobrarCompleta(id);
     await ajustar(id, -10).expect(200);
     await pool.query("UPDATE cajas SET estado = 'cerrada', cerrada_at = NOW() WHERE estado = 'abierta'");
 
-    const cerrado = (await detalle(id)).body;
-    expect(cerrado.cobro_previo_vigente).toBeNull();
-    // Solo se avisa, para no cobrarle dos veces.
-    expect(cerrado.cobro_previo_turno_cerrado).toBe(100);
+    /* El aviso sigue aunque el turno cerró: el cliente aún espera su dinero. */
+    expect(Number((await detalle(id)).body.por_devolver)).toBe(10);
     await request(app).post('/api/caja/abrir').set(auth(admin.token))
       .send({ monto_inicial: 0 }).expect(201);
     const res = await ajustar(id, 0);
     expect(res.status).toBe(200);
-    expect(res.body.estado_pago).toBe('PENDIENTE');
+    expect(res.body.estado_pago).toBe('PAGADO');
+    expect(res.body.por_devolver).toBeNull();
   });
 });

@@ -461,8 +461,9 @@ describe('un cobro congelado en su corte no se deshace por un cambio', () => {
     const res = await request(app).delete(`/api/notas/${notaId}/productos/${productoId}`)
       .set(auth(admin.token));
     expect(res.status).toBe(204);
-    const { rows } = await pool.query('SELECT estado_pago FROM notas WHERE id = $1', [notaId]);
-    expect(rows[0].estado_pago).toBe('PENDIENTE');
+    const { rows } = await pool.query('SELECT estado_pago, por_devolver FROM notas WHERE id = $1', [notaId]);
+    expect(rows[0].estado_pago).toBe('PAGADO');
+    expect(Number(rows[0].por_devolver)).toBeGreaterThan(0);
   });
 });
 
@@ -757,7 +758,7 @@ describe('un cambio de costo desmarca el pago', () => {
     expect(baja.body.pagado_en).not.toBeNull();
   });
 
-  it('si baja a lo abonado una nota liquidada aparte, sigue PENDIENTE para devolver lo liquidado', async () => {
+  it('si baja a lo abonado una nota liquidada aparte, sigue PAGADA y lo liquidado queda por devolver', async () => {
     const creada = await crearNotaEncargo('PENDIENTE');
     const id = creada.body.id;
     const total = Number(creada.body.precio_total);
@@ -770,7 +771,8 @@ describe('un cambio de costo desmarca el pago', () => {
       .set(auth(admin.token)).send({ ajuste: 30 - total });
     expect(res.status).toBe(200);
     expect(Number(res.body.precio_total)).toBe(30);
-    expect(res.body.estado_pago).toBe('PENDIENTE');
+    expect(res.body.estado_pago).toBe('PAGADO');
+    expect(Number(res.body.por_devolver)).toBe(total - 30);
   });
 });
 
@@ -2759,7 +2761,7 @@ describe('PATCH /api/notas/:id/ajuste', () => {
       .set(auth(admin.token)).send({ ajuste: 'mucho' }).expect(400);
   });
 
-  it('si la nota estaba cobrada, el ajuste la deja pendiente por el importe nuevo', async () => {
+  it('si la nota estaba cobrada, el descuento la deja pagada con la diferencia por devolver', async () => {
     const id = await encargoDe150();
     await request(app).patch(`/api/notas/${id}/estado-pago`)
       .set(auth(admin.token)).send({ estado_pago: 'PAGADO', forma_pago: 'EFECTIVO' }).expect(200);
@@ -2767,8 +2769,9 @@ describe('PATCH /api/notas/:id/ajuste', () => {
     const res = await request(app).patch(`/api/notas/${id}/ajuste`)
       .set(auth(admin.token)).send({ ajuste: -20 });
     expect(res.status).toBe(200);
-    expect(res.body.estado_pago).toBe('PENDIENTE');
+    expect(res.body.estado_pago).toBe('PAGADO');
     expect(Number(res.body.precio_total)).toBe(130);
+    expect(Number(res.body.por_devolver)).toBe(20);
   });
 });
 

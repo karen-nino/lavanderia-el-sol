@@ -363,10 +363,11 @@ export function respondioCorteCerrado(res, err) {
  * Más el ajuste de cada carga, los productos sueltos de la nota y el ajuste de
  * la nota.
  *
- * Con `desmarcarPagoSiCambia`, una nota PAGADA cuyo total cambia vuelve a
- * PENDIENTE para cobrarla por el importe nuevo (y deja aviso en la campana).
- * Si su cobro está en un corte cerrado, solo puede subir: lo ya cobrado pasa a
- * abono de aquel corte y la nota queda debiendo la diferencia.
+ * Con `desmarcarPagoSiCambia`, una nota PAGADA cuyo total cambia (aviso en la campana):
+ * - sube: lo cobrado pasa a abono de su caja y queda PENDIENTE por la diferencia
+ *   (antes se descuenta lo que estaba por devolver);
+ * - baja: sigue PAGADA por el total nuevo y la diferencia queda por devolver;
+ *   con su cobro en un corte cerrado no puede bajar.
  *
  * @throws {TotalNegativoError} si el total queda negativo.
  * @throws {TotalBajoAbonosError} si queda por debajo de lo abonado.
@@ -376,7 +377,7 @@ export async function recalcularPrecioTotal(client, notaId, opciones = {}) {
   const { desmarcarPagoSiCambia = false, usuarioId = null, sucursal = null } = opciones;
   const { rows: previas } = desmarcarPagoSiCambia
     ? await client.query(
-        `SELECT id, folio, precio_total, estado_pago, caja_id, forma_pago, pagado_en, pagado_por,
+        `SELECT id, folio, precio_total, estado_pago, caja_id, forma_pago, pagado_en, pagado_por, por_devolver,
                 cobro_previo, cobro_previo_forma, cobro_previo_por, cobro_previo_en, cobro_previo_caja_id
            FROM notas WHERE id = $1`,
         [notaId]
@@ -461,16 +462,24 @@ export async function recalcularPrecioTotal(client, notaId, opciones = {}) {
 
   const antes = previas[0];
   if (antes && antes.estado_pago === 'PAGADO' && Number(nuevo) !== Number(antes.precio_total)) {
-    const sube = Number(nuevo) > Number(antes.precio_total);
-    // Un cobro sin caja no está en ningún corte y sí se puede deshacer.
-    if (!sube && antes.caja_id && antes.caja_estado !== 'abierta') {
-      throw new CorteCerradoError(antes.folio ?? `#${antes.id}`);
+    const anterior = Number(antes.precio_total);
+    const porDevolver = Number(antes.por_devolver ?? 0);
+    if (Number(nuevo) < anterior) {
+      // Un cobro sin caja no está en ningún corte y sí se puede deshacer.
+      if (antes.caja_id && antes.caja_estado !== 'abierta') {
+        throw new CorteCerradoError(antes.folio ?? `#${antes.id}`);
+      }
+      await sumarPorDevolver(client, antes, anterior, Number(nuevo), usuarioId, sucursal);
+    } else if (Number(nuevo) <= anterior + porDevolver + 1e-9) {
+      /* Lo que no se ha devuelto cubre la subida: sigue pagada. */
+      await guardarPorDevolver(client, antes.id, anterior + porDevolver - Number(nuevo));
+    } else {
+      /* Lo pagado (con lo no devuelto) queda como abono: solo se debe la diferencia. */
+      const pagado = anterior + porDevolver;
+      await congelarCobroComoAbono(client, { ...antes, precio_total: pagado }, abonado);
+      await guardarPorDevolver(client, antes.id, 0);
+      await desmarcarPagoPorCambio(client, antes, pagado, Number(nuevo), usuarioId, sucursal);
     }
-    /* Si sube, lo ya cobrado queda como abono: solo se debe la diferencia. */
-    if (sube) await congelarCobroComoAbono(client, antes, abonado);
-    await desmarcarPagoPorCambio(client, antes, Number(antes.precio_total), Number(nuevo), usuarioId, sucursal);
-    /* Si baja, se recuerda lo cobrado: si el total vuelve, no se pide otra vez. */
-    if (!sube) await guardarCobroPrevio(client, antes, abonado);
   } else if (antes && antes.estado_pago === 'PENDIENTE' && cobroPrevioVigente(antes)) {
     await aplicarCobroPrevio(client, antes, Number(nuevo), abonado, usuarioId);
   } else if (abonado > 0 && Math.abs(Number(nuevo) - abonado) < 1e-9) {
@@ -480,19 +489,27 @@ export async function recalcularPrecioTotal(client, notaId, opciones = {}) {
   return nuevo;
 }
 
+/** Guarda lo que queda por devolver al cliente (0 lo borra). */
+async function guardarPorDevolver(client, notaId, monto) {
+  const redondo = Math.round(monto * 100) / 100;
+  await client.query('UPDATE notas SET por_devolver = $2 WHERE id = $1', [notaId, redondo > 0 ? redondo : null]);
+}
+
 /**
- * Lo liquidado de una nota PAGADA que baja de total (total − abonos), con su
- * forma, quién, cuándo y caja: el trigger los borra al volver a PENDIENTE.
+ * Nota PAGADA que baja de total: sigue pagada por el importe nuevo, la
+ * diferencia se suma a lo que hay que devolver y queda aviso en la campana.
  */
-async function guardarCobroPrevio(client, nota, abonado) {
-  const monto = Math.round((Number(nota.precio_total) - abonado) * 100) / 100;
-  if (monto <= 0) return;
+async function sumarPorDevolver(client, nota, antes, ahora, usuarioId, sucursal) {
+  const total = Number(nota.por_devolver ?? 0) + (antes - ahora);
+  await guardarPorDevolver(client, nota.id, total);
+  if (!sucursal) return;
+  const fmt = (n) => `$${Number(n).toFixed(2)}`;
   await client.query(
-    `UPDATE notas
-        SET cobro_previo = $2, cobro_previo_forma = $3, cobro_previo_por = $4,
-            cobro_previo_en = $5, cobro_previo_caja_id = $6
-      WHERE id = $1`,
-    [nota.id, monto, nota.forma_pago ?? 'EFECTIVO', nota.pagado_por, nota.pagado_en, nota.caja_id]
+    `INSERT INTO notificaciones (tipo, mensaje, usuario_id, sucursal)
+     VALUES ('por_devolver', $1, $2, $3)`,
+    [`La nota ${nota.folio ?? `#${nota.id}`} bajó de ${fmt(antes)} a ${fmt(ahora)} tras un cambio: `
+       + `sigue pagada; devuélvele ${fmt(total)} al cliente.`,
+     usuarioId, sucursal]
   );
 }
 
@@ -4679,6 +4696,36 @@ export const guardarTelefono = async (req, res) => {
   } catch (err) {
     console.error('guardarTelefono error:', err);
     res.status(500).json({ message: 'No se pudo guardar el teléfono. Intenta de nuevo.' });
+  }
+};
+
+// ── PATCH /notas/:id/devuelto ───────────────────────────────
+/** "Ya lo devolví": borra lo que había que devolverle al cliente y queda en la campana. */
+export const marcarDevuelto = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const { rows } = await pool.query(
+      `UPDATE notas n SET por_devolver = NULL
+         FROM (SELECT id, por_devolver FROM notas WHERE id = $1 AND sucursal = $2 FOR UPDATE) antes
+        WHERE n.id = antes.id
+        RETURNING n.id, n.folio, antes.por_devolver AS devuelto`,
+      [id, req.sucursal]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'Nota no encontrada.' });
+    }
+    if (rows[0].devuelto != null) {
+      await pool.query(
+        `INSERT INTO notificaciones (tipo, mensaje, usuario_id, sucursal)
+         VALUES ('devuelto', $1, $2, $3)`,
+        [`Se devolvieron $${Number(rows[0].devuelto).toFixed(2)} al cliente de la nota ${rows[0].folio ?? `#${id}`}.`,
+         req.user?.id ?? null, req.sucursal]
+      );
+    }
+    res.json({ id: rows[0].id, por_devolver: null });
+  } catch (err) {
+    console.error('marcarDevuelto error:', err);
+    res.status(500).json({ message: 'No se pudo guardar. Intenta de nuevo.' });
   }
 };
 
