@@ -216,9 +216,17 @@ export const marcasProducto = crearControladorEtiqueta('marcas_producto', {
 export const envasesProducto = crearControladorEtiqueta('envases_producto', {
   singular: 'el envase', plural: 'los envases', uno: 'un envase',
 });
-/** Marcas de máquina. */
+/**
+ * Marcas de máquina. La máquina guarda el nombre de su marca: renombrar aquí la
+ * renombra (si no, perdería los tiempos y casillas de su modelo).
+ */
 export const marcasMaquina = crearControladorEtiqueta('marcas_maquina', {
   singular: 'la marca', plural: 'las marcas', uno: 'una marca',
+}, [], {
+  alRenombrar: (client, viejo, nuevo) => client.query(
+    'UPDATE maquinas SET marca = $1, updated_at = NOW() WHERE marca = $2',
+    [nuevo, viejo]
+  ),
 });
 /**
  * Nombres de los líquidos a granel ("Persil", "Suavizante"). El producto granel
@@ -308,7 +316,7 @@ export const crearModeloMaquina = async (req, res) => {
   if (!nombre) {
     return res.status(400).json({ message: 'El nombre es requerido.' });
   }
-  const { tipo, tamano, pregunta_tiempo, dos_ciclos, fichas_sonoff, arranca_con_corriente } = req.body;
+  const { tipo, tamano, pregunta_tiempo, dos_ciclos, fichas_sonoff, arranca_con_corriente, sonoff_reposo } = req.body;
   // Las dos casillas de fichas sin Sonoff se excluyen: gana la de con tiempos.
   const conTiempo = Boolean(req.body.fichas_con_tiempo);
   const soloFichas = Boolean(req.body.solo_fichas) && !conTiempo;
@@ -326,14 +334,15 @@ export const crearModeloMaquina = async (req, res) => {
     // El orden es dentro de la marca.
     const { rows } = await pool.query(
       `INSERT INTO modelos_maquina (marca_id, nombre, tipo, tamano, minutos, pregunta_tiempo, dos_ciclos, solo_fichas,
-                                    fichas_sonoff, arranca_con_corriente, fichas_con_tiempo, orden)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+                                    fichas_sonoff, arranca_con_corriente, fichas_con_tiempo, sonoff_reposo, orden)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
                (SELECT COALESCE(MAX(orden), 0) + 1 FROM modelos_maquina WHERE marca_id = $1))
        RETURNING *`,
       // El de fichas sin Sonoff no tiene programas ni fichas con Sonoff.
       [marcaId, nombre, tipo, tamano, minutos.valor,
        Boolean(pregunta_tiempo) && !sinSonoff, Boolean(dos_ciclos), soloFichas,
-       Boolean(fichas_sonoff) && !sinSonoff, Boolean(arranca_con_corriente) && !sinSonoff, conTiempo]
+       Boolean(fichas_sonoff) && !sinSonoff, Boolean(arranca_con_corriente) && !sinSonoff, conTiempo,
+       Boolean(sonoff_reposo) && !sinSonoff]
     );
     res.status(201).json(rows[0]);
   } catch (err) {
@@ -357,7 +366,7 @@ export const actualizarModeloMaquina = async (req, res) => {
     return res.status(404).json({ message: 'No se encontró el modelo.' });
   }
   const { nombre, activo, tipo, tamano, minutos, pregunta_tiempo, dos_ciclos, fichas_sonoff,
-          arranca_con_corriente, fichas_con_tiempo } = req.body;
+          arranca_con_corriente, fichas_con_tiempo, sonoff_reposo } = req.body;
   // Las dos casillas de fichas sin Sonoff se excluyen: marcar una apaga la otra.
   const solo_fichas = req.body.solo_fichas === undefined ? undefined
     : Boolean(req.body.solo_fichas) && !fichas_con_tiempo;
@@ -417,6 +426,11 @@ export const actualizarModeloMaquina = async (req, res) => {
     updates.push(`arranca_con_corriente = $${i++}`);
     values.push(Boolean(arranca_con_corriente) && !sinSonoff);
   }
+  // Su Sonoff se desconecta cuando no se usa ("En reposo"). Sin Sonoff no aplica.
+  if (sonoff_reposo !== undefined || sinSonoff) {
+    updates.push(`sonoff_reposo = $${i++}`);
+    values.push(Boolean(sonoff_reposo) && !sinSonoff);
+  }
   // Si el modelo corre dos ciclos por carga.
   if (dos_ciclos !== undefined) {
     updates.push(`dos_ciclos = $${i++}`);
@@ -435,21 +449,44 @@ export const actualizarModeloMaquina = async (req, res) => {
   updates.push('updated_at = NOW()');
   values.push(id);
 
+  const client = await pool.connect();
   try {
-    const { rows } = await pool.query(
+    await client.query('BEGIN');
+    const antes = await client.query(
+      `SELECT mo.nombre, mm.nombre AS marca
+         FROM modelos_maquina mo
+         JOIN marcas_maquina mm ON mm.id = mo.marca_id
+        WHERE mo.id = $1
+        FOR UPDATE OF mo`,
+      [id]
+    );
+    const { rows } = await client.query(
       `UPDATE modelos_maquina SET ${updates.join(', ')} WHERE id = $${i} RETURNING *`,
       values
     );
     if (rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ message: 'No se encontró el modelo.' });
     }
+    /* La máquina guarda el nombre de su modelo: renombrarlo la renombra. */
+    const viejo = antes.rows[0];
+    if (viejo && viejo.nombre !== rows[0].nombre) {
+      await client.query(
+        'UPDATE maquinas SET modelo = $1, updated_at = NOW() WHERE marca = $2 AND modelo = $3',
+        [rows[0].nombre, viejo.marca, viejo.nombre]
+      );
+    }
+    await client.query('COMMIT');
     res.json(rows[0]);
   } catch (err) {
+    await client.query('ROLLBACK');
     if (err.code === '23505') {
       return res.status(409).json({ message: 'Esa marca ya tiene un modelo con ese nombre.' });
     }
     console.error('actualizarModeloMaquina error:', err);
     res.status(500).json({ message: 'No se pudieron guardar los cambios del modelo. Intenta de nuevo.' });
+  } finally {
+    client.release();
   }
 };
 

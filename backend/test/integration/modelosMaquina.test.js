@@ -612,3 +612,70 @@ describe('casilla "Arranca sola al recibir corriente"', () => {
     expect([otro.solo_fichas, otro.arranca_con_corriente]).toEqual([true, false]);
   });
 });
+
+describe('casilla "Su Sonoff se desconecta cuando no se usa"', () => {
+  const reposoDe = async (maquinaId) => {
+    const { body } = await request(app).get('/api/maquinas').set(auth(admin.token));
+    return body.find(m => m.id === maquinaId).sonoff_reposo;
+  };
+
+  it('la máquina la hereda de su modelo', async () => {
+    const sq = await seedMarca('Speed Queen');
+    const { body: modelo } = await crearModelo(admin.token, {
+      marca_id: sq, nombre: 'SC30MD', tipo: 'lavadora', tamano: 'jumbo',
+    }).expect(201);
+    expect(modelo.sonoff_reposo).toBe(false);
+    const l8 = await seedMaquina({ nombre: 'L8', tipo: 'lavadora_jumbo', tamano: 'jumbo', marca: 'Speed Queen', modelo: 'SC30MD' });
+    expect(await reposoDe(l8)).toBe(false);
+
+    await request(app).put(`/api/etiquetas/modelos-maquina/${modelo.id}`).set(auth(admin.token))
+      .send({ sonoff_reposo: true }).expect(200);
+    expect(await reposoDe(l8)).toBe(true);
+  });
+
+  it('no va con la de fichas sin Sonoff', async () => {
+    const sq = await seedMarca('Speed Queen');
+    const { body: modelo } = await crearModelo(admin.token, {
+      marca_id: sq, nombre: 'SC30MD', tipo: 'lavadora', tamano: 'jumbo', sonoff_reposo: true,
+    }).expect(201);
+    expect(modelo.sonoff_reposo).toBe(true);
+    const { body: otro } = await request(app).put(`/api/etiquetas/modelos-maquina/${modelo.id}`)
+      .set(auth(admin.token)).send({ fichas_con_tiempo: true }).expect(200);
+    expect([otro.fichas_con_tiempo, otro.sonoff_reposo]).toEqual([true, false]);
+  });
+});
+
+describe('renombrar marca o modelo', () => {
+  const marcaModeloDe = async (maquinaId) => {
+    const { rows } = await pool.query('SELECT marca, modelo FROM maquinas WHERE id = $1', [maquinaId]);
+    return rows[0];
+  };
+
+  it('renombrar el modelo renombra sus máquinas y conserva sus casillas', async () => {
+    const sq = await seedMarca('Speed Queen');
+    const { body: modelo } = await crearModelo(admin.token, {
+      marca_id: sq, nombre: 'SC30MD', tipo: 'lavadora', tamano: 'jumbo', sonoff_reposo: true,
+    }).expect(201);
+    const l8 = await seedMaquina({ nombre: 'L8', tipo: 'lavadora_jumbo', tamano: 'jumbo', marca: 'Speed Queen', modelo: 'SC30MD' });
+    /* Mismo nombre de modelo en otra marca: no se toca. */
+    const otra = await seedMaquina({ nombre: 'X1', tipo: 'lavadora_jumbo', tamano: 'jumbo', marca: 'Otra', modelo: 'SC30MD' });
+
+    await request(app).put(`/api/etiquetas/modelos-maquina/${modelo.id}`).set(auth(admin.token))
+      .send({ nombre: 'SC30MD Jumbo' }).expect(200);
+
+    expect(await marcaModeloDe(l8)).toEqual({ marca: 'Speed Queen', modelo: 'SC30MD Jumbo' });
+    expect(await marcaModeloDe(otra)).toEqual({ marca: 'Otra', modelo: 'SC30MD' });
+    const { body } = await request(app).get('/api/maquinas').set(auth(admin.token));
+    expect(body.find(m => m.id === l8).sonoff_reposo).toBe(true);
+  });
+
+  it('renombrar la marca renombra sus máquinas', async () => {
+    const gb = await seedMarca('Girbau');
+    const girbau = await seedMaquina({ nombre: 'GIRBAU', tipo: 'lavadora_jumbo', tamano: 'jumbo', marca: 'Girbau', modelo: 'Girbau' });
+
+    await request(app).put(`/api/etiquetas/marcas-maquina/${gb}`).set(auth(admin.token))
+      .send({ nombre: 'GIRBAU' }).expect(200);
+
+    expect(await marcaModeloDe(girbau)).toEqual({ marca: 'GIRBAU', modelo: 'Girbau' });
+  });
+});

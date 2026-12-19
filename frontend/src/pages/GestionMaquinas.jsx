@@ -56,13 +56,8 @@ const MOTIVO_A_PASTILLA = {
   fichas_incompletas: 'fichas',
 };
 
-/** Modelos cuyo Sonoff se desconecta mientras la máquina está libre (Speed Queen de Retiro: L8 y L9). */
-const MODELOS_REPOSO = ['speed queen · sc30md'];
-
-/** ¿Libre y sin conexión siendo de un modelo que se desconecta en reposo? */
-const enReposo = (m) =>
-  m.estado === 'disponible'
-  && MODELOS_REPOSO.includes(`${m.marca ?? ''} · ${m.modelo ?? ''}`.toLowerCase());
+/** ¿Libre y de un modelo con "Su Sonoff se desconecta cuando no se usa"? */
+const enReposo = (m) => m.estado === 'disponible' && Boolean(m.sonoff_reposo);
 
 /** Qué pastilla lleva la máquina según su enlace, el motivo de la falla y el horario. */
 const pastillaSonoff = (m) => {

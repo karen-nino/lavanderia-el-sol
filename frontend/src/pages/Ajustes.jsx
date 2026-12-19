@@ -1061,13 +1061,16 @@ const CAMPOS_MODELO = [
   // Arranca en cuanto le llega la luz (la Girbau): un solo botón, "Iniciar", como las Speed Queen.
   { name: 'arranca_con_corriente', defecto: false, tipo: 'check', excluye: ['solo_fichas', 'fichas_con_tiempo'],
     label: 'Arranca sola al recibir corriente: un solo botón, Iniciar', chip: 'arranca con corriente' },
+  // Su Sonoff pierde la conexión mientras está libre (L8 y L9): en Gestión sale "En reposo".
+  { name: 'sonoff_reposo', defecto: false, tipo: 'check', excluye: ['solo_fichas', 'fichas_con_tiempo'],
+    label: 'Su Sonoff se desconecta cuando no se usa', chip: 'Sonoff en reposo' },
   // Solo fichas: sin Sonoff ni tiempos; no va con varios programas.
   { name: 'solo_fichas', defecto: false, tipo: 'check',
-    excluye: ['pregunta_tiempo', 'fichas_sonoff', 'arranca_con_corriente', 'fichas_con_tiempo'],
+    excluye: ['pregunta_tiempo', 'fichas_sonoff', 'arranca_con_corriente', 'sonoff_reposo', 'fichas_con_tiempo'],
     label: 'Trabaja con fichas: sin Sonoff y sin tiempos', chip: 'fichas' },
   // Fichas sin Sonoff con tope = fichas × "Cada ficha"; al llegar se finaliza sola (el Maytag1).
   { name: 'fichas_con_tiempo', defecto: false, tipo: 'check',
-    excluye: ['pregunta_tiempo', 'fichas_sonoff', 'arranca_con_corriente', 'solo_fichas'],
+    excluye: ['pregunta_tiempo', 'fichas_sonoff', 'arranca_con_corriente', 'sonoff_reposo', 'solo_fichas'],
     label: 'Trabaja con fichas: sin Sonoff y con tiempos', chip: 'fichas con tiempos' },
   // "Una carga corre 2 ciclos" no se muestra con cronómetro. Para el temporizador:
   //   { name: 'dos_ciclos', defecto: false, tipo: 'check',

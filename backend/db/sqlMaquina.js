@@ -89,6 +89,15 @@ export const soloFichasSql = (alias) => `COALESCE((
      AND mof.nombre = ${alias}.modelo
 ), FALSE)`;
 
+/** SQL: ¿el Sonoff de la máquina `alias` se desconecta cuando no se usa? (casilla del modelo). */
+export const sonoffReposoSql = (alias) => `COALESCE((
+  SELECT mor.sonoff_reposo
+    FROM marcas_maquina mmr
+    JOIN modelos_maquina mor ON mor.marca_id = mmr.id
+   WHERE mmr.nombre = ${alias}.marca
+     AND mor.nombre = ${alias}.modelo
+), FALSE)`;
+
 /**
  * SQL: ¿al iniciar la máquina `alias` se pregunta cuántas fichas? Modelo de
  * solo fichas en una sucursal que lleva inventario de fichas.

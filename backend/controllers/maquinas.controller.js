@@ -6,7 +6,7 @@ import { TZ_NEGOCIO, esFechaISO } from '../utils/tz.js';
 import { abiertaConMargen } from '../utils/horario.js';
 import * as dispositivos from '../services/dispositivos/index.js';
 import { explicarFalla, resumirMotivo } from '../services/dispositivos/mensajes.js';
-import { MINUTOS_CONFIGURADOS, TIEMPOS_DEL_MODELO, OPCIONES_DE_MARCA, MINUTOS_POR_FICHA, PRECIO_POR_FICHA, TOPE_RELOJ, esCronometroSql, conIniciarSql, soloFichasSql, PRECIO_DEL_MODELO, pideFichasSql, maxFichasSql, TOPE_DE_FICHAS } from '../db/sqlMaquina.js';
+import { MINUTOS_CONFIGURADOS, TIEMPOS_DEL_MODELO, OPCIONES_DE_MARCA, MINUTOS_POR_FICHA, PRECIO_POR_FICHA, TOPE_RELOJ, esCronometroSql, conIniciarSql, soloFichasSql, PRECIO_DEL_MODELO, pideFichasSql, maxFichasSql, TOPE_DE_FICHAS, sonoffReposoSql } from '../db/sqlMaquina.js';
 import {
   HORAS_ENCENDIDO_MANUAL,
   PAUSA_OTRO_CICLO_SEGUNDOS,
@@ -167,6 +167,8 @@ export const getMaquinas = async (req, res) => {
               ${esCronometroSql('m')} AS cronometro,
               -- Cronómetro que arranca con "Iniciar" y no al encender.
               ${conIniciarSql('m')} AS con_iniciar,
+              -- Su Sonoff se desconecta cuando no se usa: libre sale "En reposo".
+              ${sonoffReposoSql('m')} AS sonoff_reposo,
               -- Secadora de fichas: su "Otro ciclo" suma programas.
               ${MINUTOS_POR_FICHA} AS minutos_por_ficha,
               -- Costo de cada "Otra ficha" (se cobra en Autoservicio).
