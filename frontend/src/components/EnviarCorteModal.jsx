@@ -14,6 +14,15 @@ function Palomita({ className = 'w-6 h-6' }) {
   );
 }
 
+/** Avión de papel (corte por enviar). */
+function Avion({ className = 'w-6 h-6' }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 12 3.27 3.13A59.8 59.8 0 0 1 21.49 12 59.8 59.8 0 0 1 3.27 20.88L6 12Zm0 0h7.5" />
+    </svg>
+  );
+}
+
 /** Logo de WhatsApp. */
 function IconoWhatsapp({ className = 'w-5 h-5' }) {
   return (
@@ -79,15 +88,23 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
         {/* Caja cerrada */}
         <div className="flex flex-col items-center gap-3 text-center">
           <span className="w-16 h-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center">
-            <Palomita className="w-9 h-9" />
+            {regreso ? <Palomita key="ok" className="w-9 h-9" /> : <Avion className="w-8 h-8" />}
           </span>
           <div>
             <p className="text-lg font-bold text-gray-900">Caja cerrada</p>
-            <p className="text-sm text-gray-500 mt-0.5">
-              Manda el corte a WhatsApp:
-            </p>
-            {/* El teléfono en su renglón: nunca se parte. */}
-            <p className="text-base font-semibold text-gray-800 whitespace-nowrap">{telefonoLegible(telefono)}</p>
+            {regreso ? (
+              <p className="text-sm text-gray-600 mt-0.5 animate-fade-in">
+                Si ya enviaste el corte, ya puedes cerrar sesión.
+              </p>
+            ) : (
+              <>
+                <p className="text-sm text-gray-500 mt-0.5">
+                  Manda el corte a WhatsApp:
+                </p>
+                {/* El teléfono en su renglón: nunca se parte. */}
+                <p className="text-base font-semibold text-gray-800 whitespace-nowrap">{telefonoLegible(telefono)}</p>
+              </>
+            )}
           </div>
         </div>
 
@@ -112,17 +129,12 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
 
         {/* De vuelta de WhatsApp: ya puede salir */}
         {regreso && (
-          <div className="space-y-3 animate-fade-in">
-            <p className="text-sm text-gray-600 text-center">
-              Si ya enviaste el corte, ya puedes cerrar sesión.
-            </p>
-            <button
-              type="button" onClick={cerrarSesion}
-              className="w-full bg-dark-blue hover:opacity-90 text-white font-medium py-3.5 rounded-lg text-base transition-opacity"
-            >
-              Cerrar sesión
-            </button>
-          </div>
+          <button
+            type="button" onClick={cerrarSesion}
+            className="w-full bg-dark-blue hover:opacity-90 text-white font-medium py-3.5 rounded-lg text-base transition-opacity animate-fade-in"
+          >
+            Cerrar sesión
+          </button>
         )}
       </div>
     </div>
