@@ -8,10 +8,10 @@ const DETALLE_MOTIVO = {
     'Captura su Device ID al editar la máquina.',
   sin_cuenta_conectada:
     'la cuenta de eWeLink no está conectada, así que ningún Sonoff recibe órdenes. ' +
-    'Conéctala desde el aviso que aparece arriba, en esta misma pantalla.',
+    'Conéctala desde el aviso de arriba en Gestión de Máquinas (solo lo ve el Admin Main).',
   sesion_expirada:
     'el permiso de eWeLink venció y hay que darlo otra vez. ' +
-    'Conecta la cuenta desde el aviso que aparece arriba, en esta misma pantalla.',
+    'Conecta la cuenta desde el aviso de arriba en Gestión de Máquinas (solo lo ve el Admin Main).',
   ewelink_no_configurado:
     'faltan las credenciales de eWeLink en el servidor. ' +
     'Eso lo configura quien administra el sistema; no se arregla desde la app.',
@@ -53,7 +53,7 @@ export function explicarMotivo(motivo) {
     }
     if (esCodigoDeAuth(codigo)) {
       return 'eWeLink no aceptó el permiso de la app. Conecta la cuenta otra vez desde el aviso ' +
-             'que aparece arriba, en esta misma pantalla.';
+             'de arriba en Gestión de Máquinas (solo lo ve el Admin Main).';
     }
     return `eWeLink rechazó la orden (código ${codigo}). Casi siempre es que el Sonoff está ` +
            'desconectado de la corriente o fuera de línea: revísalo en la app de eWeLink y vuelve a probar.';
