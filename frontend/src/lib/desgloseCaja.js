@@ -108,7 +108,7 @@ export function desgloseCaja(t, { cajaAparte = ES_DEMO } = {}) {
   const egresos = [
     // Sin dato en cortes viejos: no se inventa.
     ...(t.spe_debe != null
-      ? [{ label: 'SPE Debe', value: num(t.spe_debe), sign: '', nota: 'No sale del cajón' }]
+      ? [{ label: 'SPE Debe', value: num(t.spe_debe), sign: '', nota: 'No afecta a la caja' }]
       : []),
     { label: 'Gastos', value: num(t.salidas), sign: '−' },
   ];
