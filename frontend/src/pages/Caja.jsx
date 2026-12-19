@@ -89,6 +89,7 @@ const fmtSemanaHeader = (fecha) => {
 /** Filtros del historial (como en Ventas). Abre en "Hoy"; el mes se elige de un desplegable. */
 const PERIODOS = [
   { id: 'hoy',    label: 'Hoy' },
+  { id: 'ayer',   label: 'Ayer' },
   { id: 'semana', label: 'Esta semana' },
   { id: 'semana_pasada', label: 'Semana pasada' },
   { id: 'mes',    label: 'Mes' },
@@ -109,6 +110,8 @@ const rangoDePeriodo = (periodo, anio, mes, desde, hasta) => {
   switch (periodo) {
     case 'hoy':
       return { desde: hoy0, hasta: new Date(hoy0.getTime() + 86400000) };
+    case 'ayer':
+      return { desde: new Date(hoy0.getFullYear(), hoy0.getMonth(), hoy0.getDate() - 1), hasta: hoy0 };
     case 'semana':
     case 'semana_pasada': {
       // La pasada: el lunes de 7 días antes.
@@ -768,6 +771,10 @@ function Historial() {
     switch (periodo) {
       case 'hoy':
         return `Hoy, ${nombreDia(hoyD)} ${hoyD.getDate()} de ${MESES[hoyD.getMonth()]}`;
+      case 'ayer': {
+        const ay = new Date(hoyD.getFullYear(), hoyD.getMonth(), hoyD.getDate() - 1);
+        return `Ayer, ${nombreDia(ay)} ${ay.getDate()} de ${MESES[ay.getMonth()]}`;
+      }
       case 'semana':
       case 'semana_pasada': {
         const lunes = inicioSemana(hoyD);
@@ -824,6 +831,7 @@ function Historial() {
     return d;
   });
   const hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
+  const ayer0 = new Date(hoy0.getFullYear(), hoy0.getMonth(), hoy0.getDate() - 1);
 
 
   /** Resultado del turno: En curso, Sin conteo, Cuadra o la diferencia. */
@@ -1332,7 +1340,7 @@ function Historial() {
 
   /** Resumen del período (vista ancha, menos en "Hoy"): ¿cuadró la caja? */
   const resumenPeriodo = () => {
-    if (periodo === 'hoy' || (periodo === 'custom' && (!desde || !hasta))) return null;
+    if (periodo === 'hoy' || periodo === 'ayer' || (periodo === 'custom' && (!desde || !hasta))) return null;
     const contados = visibles.filter((c) => !c.cierre_automatico && c.diferencia != null);
     const cuadran = contados.filter((c) => Math.abs(c.diferencia) < 0.005);
     const faltan = contados.filter((c) => c.diferencia <= -0.005);
@@ -1458,7 +1466,7 @@ function Historial() {
             >
               <span className="truncate">
                 <span className="hidden sm:inline text-gray-500">Período: </span>
-                <span className="font-medium">{periodo === 'hoy' ? 'Hoy' : periodo === 'semana' ? 'Esta semana' : periodo === 'semana_pasada' ? 'Semana pasada' : filtroLabel}</span>
+                <span className="font-medium">{periodo === 'hoy' ? 'Hoy' : periodo === 'ayer' ? 'Ayer' : periodo === 'semana' ? 'Esta semana' : periodo === 'semana_pasada' ? 'Semana pasada' : filtroLabel}</span>
               </span>
               <svg className={`w-4 h-4 flex-shrink-0 text-gray-500 transition-transform ${mostrarPeriodo ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -1536,10 +1544,10 @@ function Historial() {
 
       {ancho && resumenPeriodo()}
 
-      {periodo === 'hoy' ? (
-        // Solo la tarjeta de hoy, con sus turnos (y el que siga en curso).
+      {periodo === 'hoy' || periodo === 'ayer' ? (
+        // Solo la tarjeta del día, con sus turnos (hoy, también el que siga en curso).
         <div className="-mt-4">
-          {renderDia(hoy0)}
+          {renderDia(periodo === 'ayer' ? ayer0 : hoy0)}
         </div>
       ) : periodo === 'semana' || periodo === 'semana_pasada' ? (
         // Un contenedor por día (lunes → domingo): vacíos sin corte, hoy resaltado y

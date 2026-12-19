@@ -1,7 +1,7 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "1.207.2",
+  "version": "1.208.0",
   "versionMinima": "1.121.0",
   "type": "module",
   "scripts": {
