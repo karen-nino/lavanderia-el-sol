@@ -387,7 +387,7 @@ const sevBadge = (sev) =>
   : sev === 'eliminada' ? 'Nota eliminada'
   : sev === 'pago'      ? 'Pago revertido'
   : sev === 'cobro'     ? 'Cobro pendiente'
-  : sev === 'noencendio' ? 'No encendió'
+  : sev === 'noencendio' ? 'Sin orden'
   : sev === 'tope'      ? 'Tope alcanzado'
   : sev === 'manual'    ? 'Encendida a mano'
   : sev === 'siniciar'  ? 'Sin iniciar'
@@ -850,7 +850,7 @@ export default function Layout() {
                   { label: 'Fecha y hora', value: fechaHora },
                 ] }
         : n.tipo === 'sonoff_no_encendio' || n.tipo === 'tope_cronometro' || n.tipo === 'encendido_manual'
-            ? { ...(n.tipo === 'sonoff_no_encendio' ? { title: 'Máquina no encendió', severity: 'noencendio' }
+            ? { ...(n.tipo === 'sonoff_no_encendio' ? { title: 'No le llegó la orden de encender', severity: 'noencendio' }
                   : n.tipo === 'tope_cronometro'    ? { title: 'Tope alcanzado',      severity: 'tope' }
                   :                                   { title: 'Encendida a mano',    severity: 'manual' }),
                 to: '/maquinas', accionLabel: 'Ver máquinas',

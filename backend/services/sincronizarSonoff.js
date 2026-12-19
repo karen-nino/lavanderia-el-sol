@@ -387,9 +387,9 @@ const debiaEncenderParaNota = (maq, deseado) =>
   deseado === 'on' && maq.estado === 'en_uso' && !manualVigente(maq);
 
 /**
- * Aviso en la campana de que una máquina que debía prender para una nota no
- * encendió ni al reintentar (p. ej. se acabó el límite de eWeLink): el cronómetro
- * corre aunque la máquina no tenga luz. Una vez por arranque.
+ * Aviso en la campana de que la orden de encender no le llegó al Sonoff ni al
+ * reintentar (fuera de línea, límite de eWeLink…): no se sabe si la máquina
+ * arrancó. Una vez por arranque.
  */
 async function avisarNoEncendio(maq, motivo) {
   try {
@@ -402,12 +402,12 @@ async function avisarNoEncendio(maq, motivo) {
              AND created_at >= COALESCE($4::timestamptz, NOW() - INTERVAL '1 hour')
         )`,
       [
-        `${maq.nombre} no encendió: ${resumirMotivo(motivo)}`,
+        `A ${maq.nombre} no le llegó la orden de encender: no se sabe si arrancó. ${resumirMotivo(motivo)}`,
         maq.id, maq.sucursal, maq.en_uso_desde ?? maq.encendida_sin_iniciar_at ?? null,
       ]
     );
   } catch (err) {
-    console.error('[sonoff] no se pudo avisar que la máquina no encendió:', err.message);
+    console.error('[sonoff] no se pudo avisar que no llegó la orden de encender:', err.message);
   }
 }
 
@@ -691,7 +691,7 @@ export async function sincronizarSonoff(maquinaId, { reconciliando = false } = {
       await avisarNoEncendio(maq, res.motivo);
     } else if (!reconciliando) {
       if (reintentarPronto(maq.id)) {
-        console.warn(`[sonoff] ${maq.nombre ?? maq.id}: no encendió (${res.motivo}); se reintenta en ${REINTENTO_RAPIDO_MS / 1000} s.`);
+        console.warn(`[sonoff] ${maq.nombre ?? maq.id}: no le llegó la orden de encender (${res.motivo}); se reintenta en ${REINTENTO_RAPIDO_MS / 1000} s.`);
       } else {
         await avisarNoEncendio(maq, res.motivo);
       }
