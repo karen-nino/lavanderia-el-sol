@@ -33,7 +33,8 @@ const SONOFF_CFG = {
   sin_probar:     { label: 'Sin probar',     cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
   sin_enlazar:    { label: 'Sin Sonoff',     cls: 'bg-gray-50 text-gray-500 border-gray-200',    dot: 'bg-gray-400'  },
   cerrado:        { label: 'Local cerrado',  cls: 'bg-gray-50 text-gray-600 border-gray-200',    dot: 'bg-gray-400'  },
-  fuera_de_linea: { label: 'Fuera de línea', cls: 'bg-red-50 text-red-700 border-red-200',       dot: 'bg-red-500'   },
+  reposo:         { label: 'En reposo',      cls: 'bg-gray-50 text-gray-600 border-gray-200',    dot: 'bg-gray-400'  },
+  fuera_de_linea: { label: 'Sin conexión',   cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
   no_contesto:    { label: 'Señal débil',    cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
   cuenta:         { label: 'Cuenta eWeLink', cls: 'bg-red-50 text-red-700 border-red-200',       dot: 'bg-red-500'   },
   limite:         { label: 'Sin llamadas',   cls: 'bg-red-50 text-red-700 border-red-200',       dot: 'bg-red-500'   },
@@ -55,6 +56,14 @@ const MOTIVO_A_PASTILLA = {
   fichas_incompletas: 'fichas',
 };
 
+/** Modelos cuyo Sonoff se desconecta mientras la máquina está libre (Speed Queen de Retiro: L8 y L9). */
+const MODELOS_REPOSO = ['speed queen · sc30md'];
+
+/** ¿Libre y sin conexión siendo de un modelo que se desconecta en reposo? */
+const enReposo = (m) =>
+  m.estado === 'disponible'
+  && MODELOS_REPOSO.includes(`${m.marca ?? ''} · ${m.modelo ?? ''}`.toLowerCase());
+
 /** Qué pastilla lleva la máquina según su enlace, el motivo de la falla y el horario. */
 const pastillaSonoff = (m) => {
   if (!m.device_id) return 'sin_enlazar';
@@ -64,7 +73,7 @@ const pastillaSonoff = (m) => {
   if (motivo.startsWith('ewelink_401')) return 'cuenta';
   /* Con el local cerrado lo normal es que le corten la luz. */
   if (m.sucursal_cerrada) return 'cerrado';
-  if (motivo === 'fuera_de_linea') return 'fuera_de_linea';
+  if (motivo === 'fuera_de_linea') return enReposo(m) ? 'reposo' : 'fuera_de_linea';
   if (motivo === 'ewelink_4002') return 'no_contesto';
   return 'error';
 };
@@ -78,6 +87,9 @@ const sonoffExplicacion = (m) => {
   if (!m.device_id) return 'Esta máquina no tiene un Sonoff asignado: no enciende ni apaga sola.';
   if (pastillaSonoff(m) === 'cerrado') {
     return 'Fuera de horario: sin corriente es lo normal. Al abrir se vuelve a conectar sola.';
+  }
+  if (pastillaSonoff(m) === 'reposo') {
+    return 'Sin usarse, su Sonoff se desconecta. Al darle Iniciar necesita estar conectado.';
   }
   if (m.sonoff_estado === 'error') {
     return m.sonoff_detalle || 'La última orden al Sonoff no llegó. Prueba el enlace para ver por qué.';

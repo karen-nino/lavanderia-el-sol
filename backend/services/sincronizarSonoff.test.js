@@ -732,7 +732,7 @@ describe('límite de eWeLink y avisos', () => {
     await sincronizarSonoff(1, { reconciliando: true });
     expect(driver.encender).not.toHaveBeenCalled();
     expect(notificaciones).toHaveLength(1);
-    expect(notificaciones[0][0]).toMatch(/A L8 no le llegó la orden de encender: no se sabe si arrancó\. .*fuera de línea/);
+    expect(notificaciones[0][0]).toMatch(/A L8 no le llegó la orden de encender: no se sabe si arrancó\. .*no tiene conexión/);
   });
 
   it('si el Sonoff no contesta a tiempo (4002), reintenta en el acto', async () => {

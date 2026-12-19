@@ -25,7 +25,8 @@ const DETALLE_MOTIVO = {
     'se acabó el límite de llamadas de la app a eWeLink, así que por un rato no puede prender ' +
     'ni apagar máquinas. Mientras tanto préndela a mano (botón del Sonoff o app de eWeLink).',
   fuera_de_linea:
-    'el Sonoff está fuera de línea: revisa que tenga corriente e internet.',
+    'el Sonoff no tiene conexión ahora, así que no le llegan las órdenes de la app. ' +
+    'Para que arranque al darle Iniciar necesita corriente e internet.',
   estado_desconocido:
     'el Sonoff contestó algo que no se entendió. Suele pasar cuando está fuera de línea ' +
     'o cuando el canal configurado no es el suyo; revísalo en la app de eWeLink.',
