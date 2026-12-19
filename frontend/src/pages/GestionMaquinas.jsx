@@ -505,8 +505,8 @@ export default function GestionMaquinas() {
       {/* Contenido */}
       <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 py-4 space-y-4">
 
-      {/* Cuenta de eWeLink: sin ella ningún Sonoff responde. Oculta en simulación. */}
-      {esAdmin && CON_SONOFF && cuentaSonoff && !cuentaSonoff.simulado && (
+      {/* Cuenta de eWeLink: sin ella ningún Sonoff responde. Solo Admin Main; oculta en simulación. */}
+      {esAdminMain && CON_SONOFF && cuentaSonoff && !cuentaSonoff.simulado && (
         cuentaSonoff.conectada ? (
           <div className="flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-lg px-4 py-2.5">
             <p className="text-sm text-gray-600">

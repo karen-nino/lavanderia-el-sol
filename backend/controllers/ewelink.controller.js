@@ -1,9 +1,9 @@
 // Conexión de la cuenta de eWeLink por OAuth: la dueña autoriza la app una vez
 // desde su navegador.
 //   GET  /api/ewelink/estado       ¿hay cuenta conectada? (admin)
-//   POST /api/ewelink/conectar     URL de autorización (admin)
+//   POST /api/ewelink/conectar     URL de autorización (admin main)
 //   GET  /api/ewelink/callback     vuelta de eWeLink (público)
-//   POST /api/ewelink/desconectar  olvida los tokens (admin)
+//   POST /api/ewelink/desconectar  olvida los tokens (admin main)
 //   GET  /api/ewelink/llamadas     llamadas del mes contra el límite (admin)
 //   GET  /api/ewelink/llamadas/historial?mes=AAAA-MM  por día y sucursal (admin)
 
