@@ -113,7 +113,7 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
 
         {regreso ? (
           /* De vuelta de WhatsApp: salir es lo principal; reenviar, el respaldo. */
-          <div className="space-y-6 animate-fade-in">
+          <div className="space-y-8 animate-fade-in">
             <button
               type="button" onClick={cerrarSesion}
               className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-medium py-3.5 rounded-lg text-base transition-colors"
