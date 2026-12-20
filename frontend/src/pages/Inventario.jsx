@@ -1085,11 +1085,6 @@ function ModalRellenar({ producto, onClose, onDone }) {
           <p className="text-sm text-gray-500 mt-0.5">{producto.nombre}</p>
         </div>
 
-        <div className="bg-gray-50 rounded-lg px-4 py-3 text-sm text-gray-600">
-          A granel disponible: <span className="font-semibold text-gray-800"><Partes partes={partesGranel(producto)} /></span>
-          <br />Alcanza para <span className="font-semibold text-gray-800">{maxBotellas} botella(s)</span>.
-        </div>
-
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">
             ¿Cuántas botellas rellenaste?
