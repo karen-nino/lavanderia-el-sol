@@ -106,6 +106,64 @@ describe('movimientos de stock (rellenar / entrada / salida / historial)', () =>
     expect(Number(res.body.stock_granel_medidas)).toBe(40);  // quedan en el bidón (10 botellas)
   });
 
+  describe('rellenar con el bidón vacío (rindió más o menos que la referencia)', () => {
+    const rellenar = (id, body) => request(app).post(`/api/productos/${id}/rellenar`).set(auth(admin.token)).send(body);
+    const historial = async (id) => (await request(app).get(`/api/productos/${id}/movimientos`).set(auth(admin.token))).body;
+
+    it('rindió 24 de 25: el bidón queda en 0 y la botella que faltó sale a granel', async () => {
+      const p = await crearGranel(); // 1 bidón = 100 medidas = 25 botellas
+      const res = await rellenar(p.id, { botellas: 24, bidon_vacio: true });
+      expect(res.status).toBe(200);
+      expect(Number(res.body.stock_granel_medidas)).toBe(0);
+      expect(Number(res.body.stock_actual)).toBe(96);
+      const [ajuste, relleno] = await historial(p.id);
+      expect(ajuste).toMatchObject({ tipo: 'salida', destino: 'granel', cantidad_medidas: 4, descripcion: 'El bidón rindió 1 botella(s) menos' });
+      expect(relleno).toMatchObject({ tipo: 'rellenar', cantidad_medidas: 96 });
+    });
+
+    it('rindió 26 de 25: se puede pasar de la referencia y la de más entra a granel', async () => {
+      const p = await crearGranel();
+      const res = await rellenar(p.id, { botellas: 26, bidon_vacio: true });
+      expect(res.status).toBe(200);
+      expect(Number(res.body.stock_granel_medidas)).toBe(0);
+      expect(Number(res.body.stock_actual)).toBe(104);
+      const [ajuste] = await historial(p.id);
+      expect(ajuste).toMatchObject({ tipo: 'entrada', destino: 'granel', cantidad_medidas: 4, descripcion: 'El bidón rindió 1 botella(s) más' });
+    });
+
+    it('con bidones cerrados, solo se vacía el abierto: los demás quedan completos', async () => {
+      const p = await crearGranel({ stock_bidones: 3 });
+      const res = await rellenar(p.id, { botellas: 24, bidon_vacio: true });
+      expect(res.status).toBe(200);
+      expect(Number(res.body.stock_granel_medidas)).toBe(200);
+    });
+
+    it('quedaban 5 botellas y salieron 7: sin vaciar no se puede; vaciado, rinde 2 más', async () => {
+      const p = await crearGranel();
+      await pool.query('UPDATE productos SET stock_granel_medidas = 20 WHERE id = $1', [p.id]);
+      expect((await rellenar(p.id, { botellas: 7 })).status).toBe(400);
+
+      const res = await rellenar(p.id, { botellas: 7, bidon_vacio: true });
+      expect(res.status).toBe(200);
+      expect(Number(res.body.stock_granel_medidas)).toBe(0);
+      const [ajuste] = await historial(p.id);
+      expect(ajuste).toMatchObject({ tipo: 'entrada', cantidad_medidas: 8, descripcion: 'El bidón rindió 2 botella(s) más' });
+    });
+
+    it('más de un bidón entero de diferencia es un error de captura → 400', async () => {
+      const p = await crearGranel();
+      const res = await rellenar(p.id, { botellas: 60, bidon_vacio: true });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toMatch(/demasiado/);
+    });
+
+    it('sin líquido a granel no hay bidón que vaciar → 400', async () => {
+      const p = await crearGranel({ stock_bidones: 0 });
+      const res = await rellenar(p.id, { botellas: 3, bidon_vacio: true });
+      expect(res.status).toBe(400);
+    });
+  });
+
   it('rellenar por encima de lo disponible a granel → 400 (topado)', async () => {
     const p = await crearGranel(); // alcanza para 25 botellas
     const res = await request(app).post(`/api/productos/${p.id}/rellenar`).set(auth(admin.token))

@@ -1010,26 +1010,72 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
 // ── Modal Rellenar ──────────────────────────────────────────────
 function ModalRellenar({ producto, onClose, onDone }) {
   const tpb = medidasPorBotella(producto);
-  const maxBotellas = tpb > 0 ? Math.floor(Number(producto.stock_granel_medidas) / tpb) : 0;
+  const granel = Math.round(Number(producto.stock_granel_medidas) || 0);
+  const maxBotellas = tpb > 0 ? Math.floor(granel / tpb) : 0;
+  /* Medidas por bidón como las cuenta el servidor al vaciarlo (las de una entrada de bidón). */
+  const porBidon = Number(producto.medida_ml) > 0
+    ? Math.floor(Number(producto.volumen_envase_ml) / Number(producto.medida_ml)) : 0;
+  const puedeVaciar = porBidon > 0 && granel > 0 && tpb > 0;
+  /* Lo que le queda al bidón abierto; si no hay uno abierto, es uno lleno. */
+  const abierto = puedeVaciar ? (granel % porBidon || porBidon) : 0;
   // Vacío: se rellena lo que de verdad se rellenó.
   const [botellas, setBotellas] = useState('');
+  const [vacio, setVacio] = useState(false);
+  const [confirmar, setConfirmar] = useState(false);
   const [error, setError]   = useState('');
   const [loading, setLoading] = useState(false);
 
   const n = Number(botellas);
-  const invalido = !Number.isInteger(n) || n <= 0 || n > maxBotellas;
+  const entero = Number.isInteger(n) && n > 0;
+  const medidas = entero ? n * tpb : 0;
+  /* Más de lo que hay a granel: el bidón por fuerza se vació y rindió de más. */
+  const soloVacio = puedeVaciar && entero && n > maxBotellas;
+  const vaciado = puedeVaciar && (vacio || soloVacio);
+  const diferencia = vaciado ? medidas - abierto : 0; // + rindió más, − rindió menos (medidas)
+  const invalido = !entero
+    || (!vaciado && n > maxBotellas)
+    || (vaciado && medidas > abierto + porBidon);
+  /* Más de 2 botellas arriba o abajo de lo esperado pide confirmar (¿error al teclear?). */
+  const pideConfirmar = vaciado && Math.abs(diferencia) > 2 * tpb;
+
+  /** Medidas → "2 botellas" o "3 botellas y 1 medida". */
+  const enBotellas = (m) => {
+    const { botellas: b, medidas: sueltas } = desglosarBotellas(m, producto);
+    const partes = [];
+    if (b > 0 || sueltas === 0) partes.push(plural(b, 'botella', 'botellas'));
+    if (sueltas > 0) partes.push(plural(sueltas, 'medida', 'medidas'));
+    return partes.join(' y ');
+  };
+
+  const cambiarBotellas = (valor) => { setBotellas(valor); setConfirmar(false); };
+  const cambiarVacio = (valor) => { setVacio(valor); setConfirmar(false); };
 
   const enviar = async () => {
+    if (pideConfirmar && !confirmar) { setConfirmar(true); return; }
     setError('');
     setLoading(true);
     try {
-      const resp = await api.post(`/productos/${producto.id}/rellenar`, { botellas: n });
+      const resp = await api.post(`/productos/${producto.id}/rellenar`, { botellas: n, bidon_vacio: vaciado });
       onDone(resp);
     } catch (err) {
       setError(err.message);
       setLoading(false);
     }
   };
+
+  /* Qué va a pasar con el bidón, en palabras. */
+  let resumen = null;
+  if (entero && !invalido) {
+    if (!vaciado) {
+      resumen = `Quedarán ${maxBotellas - n} botella(s) de líquido a granel.`;
+    } else if (soloVacio) {
+      resumen = `Había líquido para ${maxBotellas} botella(s): se registra que el bidón se vació y rindió ${enBotellas(diferencia)} más.`;
+    } else if (diferencia === 0) {
+      resumen = 'El bidón rindió justo lo esperado.';
+    } else {
+      resumen = `Al bidón le quedaban ${enBotellas(abierto)}: rindió ${enBotellas(Math.abs(diferencia))} ${diferencia > 0 ? 'más' : 'menos'}.`;
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/40">
@@ -1049,15 +1095,46 @@ function ModalRellenar({ producto, onClose, onDone }) {
             ¿Cuántas botellas rellenaste?
           </label>
           <input
-            type="number" inputMode="numeric" min="1" max={maxBotellas} step="1" value={botellas} placeholder="0"
-            onChange={(e) => setBotellas(e.target.value)} className={NUM_CLS}
+            type="number" inputMode="numeric" min="1" step="1" value={botellas} placeholder="0"
+            onChange={(e) => cambiarBotellas(e.target.value)} className={NUM_CLS}
           />
-          {n > 0 && !invalido && (
-            <p className="text-sm text-gray-500 mt-1">
-              Quedarán {maxBotellas - n} botella(s) de líquido en el bidón.
-            </p>
-          )}
         </div>
+
+        {/* El bidón rinde más o menos que la referencia: al vaciarlo, se cuadra. */}
+        {puedeVaciar && (
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">¿Quedó vacío el bidón que estabas usando?</label>
+            <div className="flex gap-2">
+              {[[false, 'No, todavía queda'], [true, 'Sí, se vació']]
+                .filter(([val]) => !soloVacio || val)
+                .map(([val, label]) => (
+                  <button
+                    key={label} type="button" onClick={() => cambiarVacio(val)}
+                    className={`flex-1 py-2.5 px-2 rounded-lg border text-sm font-medium transition-colors ${
+                      vaciado === val ? 'border-blue bg-light-blue text-blue' : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {resumen && <p className="text-sm text-gray-500">{resumen}</p>}
+        {entero && invalido && (
+          <p className="text-sm text-red-600">
+            {vaciado
+              ? 'Esa cantidad es demasiado para un solo bidón. Revisa cuántas botellas rellenaste.'
+              : `Solo alcanza para ${maxBotellas} botella(s).`}
+          </p>
+        )}
+
+        {confirmar && (
+          <div className="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-lg p-3">
+            ¿Seguro? El bidón rindió {enBotellas(Math.abs(diferencia))} {diferencia > 0 ? 'más' : 'menos'} de lo esperado. Revisa la cantidad antes de seguir.
+          </div>
+        )}
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{error}</div>
@@ -1074,7 +1151,7 @@ function ModalRellenar({ producto, onClose, onDone }) {
             type="button" onClick={enviar} disabled={loading || invalido}
             className="flex-1 bg-blue hover:opacity-90 disabled:opacity-60 text-white font-medium py-3.5 rounded-lg text-base transition-colors"
           >
-            {loading ? 'Rellenando...' : 'Rellenar'}
+            {loading ? 'Rellenando...' : confirmar ? 'Sí, rellenar' : 'Rellenar'}
           </button>
         </div>
       </div>

@@ -72,6 +72,22 @@ function medidasDeUnidad(unidad, p) {
   return 0;
 }
 
+/**
+ * Rellenado con el bidón abierto vacío: cuánto le quedaba (si no hay uno abierto,
+ * es uno lleno) y cuánto rindió de más (+) o de menos (−) contra eso, en medidas.
+ */
+export function calcularBidonVaciado({ granel, medidasPorBidon, medidas }) {
+  const abierto = granel % medidasPorBidon || medidasPorBidon;
+  return { abierto, ajuste: medidas - abierto };
+}
+
+/** Medidas en botellas si cuadran ("2 botella(s)"); si no, en medidas ("3 medida(s)"). */
+function textoMedidasEnBotellas(medidas, medidasPorBotella) {
+  return medidasPorBotella > 0 && medidas % medidasPorBotella === 0
+    ? `${medidas / medidasPorBotella} botella(s)`
+    : `${medidas} medida(s)`;
+}
+
 /** Inserta un movimiento en el historial de inventario. */
 async function registrarMovimiento(client, {
   productoId, sucursal, usuarioId, tipo, destino, cantidadMedidas,
@@ -490,10 +506,13 @@ export const updateProducto = async (req, res) => {
 /**
  * Rellena N botellas desde el bidón (solo granel): pasa N × medidas por botella
  * de "a granel" a "rellenadas", hasta lo que alcance.
+ * Con `bidon_vacio`, el bidón abierto rindió más o menos que la referencia: queda
+ * en cero (los cerrados, completos) y la diferencia va como entrada o salida a granel.
  */
 export const rellenarBotellas = async (req, res) => {
   const { id } = req.params;
   const botellas = Number(req.body?.botellas);
+  const bidonVacio = req.body?.bidon_vacio === true;
 
   if (!Number.isInteger(botellas) || botellas <= 0) {
     return res.status(400).json({ message: 'Indica cuántas botellas rellenaste (un número entero mayor a 0).' });
@@ -520,26 +539,60 @@ export const rellenarBotellas = async (req, res) => {
       await client.query('ROLLBACK');
       return res.status(400).json({ message: 'El producto no tiene bien definidos los tamaños de botella y medida.' });
     }
-    const maxBotellas = Math.floor(Number(p.stock_granel_medidas) / medidasPorBotella);
-    if (botellas > maxBotellas) {
-      await client.query('ROLLBACK');
-      return res.status(400).json({ message: `Solo alcanza para ${maxBotellas} botella(s) con el líquido a granel disponible.` });
-    }
     const medidas = botellas * medidasPorBotella;
+    const granel = Math.round(Number(p.stock_granel_medidas) || 0);
+    /* Lo que sale del bidón: lo rellenado, o con el bidón vacío, todo lo que le quedaba. */
+    let salenDelGranel = medidas;
+    let ajuste = 0;
+
+    if (!bidonVacio) {
+      const maxBotellas = Math.floor(granel / medidasPorBotella);
+      if (botellas > maxBotellas) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ message: `Solo alcanza para ${maxBotellas} botella(s) con el líquido a granel disponible.` });
+      }
+    } else {
+      const medidasPorBidon = medidasDeUnidad('bidon', p);
+      if (medidasPorBidon <= 0) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ message: 'El producto no tiene definido el tamaño del bidón. Revísalo en su edición.' });
+      }
+      if (granel <= 0) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ message: 'No hay líquido a granel: registra primero la entrada del bidón.' });
+      }
+      const resto = calcularBidonVaciado({ granel, medidasPorBidon, medidas });
+      /* Más de un bidón entero de diferencia no es rendimiento: es un error de captura. */
+      if (medidas > resto.abierto + medidasPorBidon) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ message: 'Esa cantidad es demasiado para un solo bidón. Revisa cuántas botellas rellenaste.' });
+      }
+      salenDelGranel = resto.abierto;
+      ajuste = resto.ajuste;
+    }
+
     const { rows: upd } = await client.query(
       `UPDATE productos
          SET stock_granel_medidas = stock_granel_medidas - $1,
-             stock_actual = stock_actual + $1,
+             stock_actual = stock_actual + $2,
              updated_at = NOW()
-       WHERE id = $2 AND sucursal = $3
+       WHERE id = $3 AND sucursal = $4
        RETURNING ${SELECT_PRODUCTO}`,
-      [medidas, id, req.sucursal]
+      [salenDelGranel, medidas, id, req.sucursal]
     );
     await registrarMovimiento(client, {
       productoId: p.id, sucursal: req.sucursal, usuarioId: req.user?.id,
       tipo: 'rellenar', destino: 'botellas', cantidadMedidas: medidas,
       descripcion: `${botellas} botella(s)`,
     });
+    /* El rendimiento distinto queda como entrada o salida a granel: el Reporte diario cuadra. */
+    if (ajuste !== 0) {
+      await registrarMovimiento(client, {
+        productoId: p.id, sucursal: req.sucursal, usuarioId: req.user?.id,
+        tipo: ajuste > 0 ? 'entrada' : 'salida', destino: 'granel', cantidadMedidas: Math.abs(ajuste),
+        descripcion: `El bidón rindió ${textoMedidasEnBotellas(Math.abs(ajuste), medidasPorBotella)} ${ajuste > 0 ? 'más' : 'menos'}`,
+      });
+    }
     await client.query('COMMIT');
     res.json(upd[0]);
   } catch (err) {
