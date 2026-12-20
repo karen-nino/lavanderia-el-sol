@@ -17,7 +17,7 @@ import pool from '../db/pool.js';
 import { abrirEncendidoManual, cerrarEncendidosManuales } from '../db/encendidosManuales.js';
 import * as dispositivos from './dispositivos/index.js';
 import { resumirMotivo } from './dispositivos/mensajes.js';
-import { cronometroActivo, esCronometroSql, MINUTOS_POR_FICHA, soloFichasSql } from '../db/sqlMaquina.js';
+import { ARRANCA_CON_CORRIENTE, cronometroActivo, esCronometroSql, MINUTOS_POR_FICHA, soloFichasSql } from '../db/sqlMaquina.js';
 
 /** Horas que dura un encendido manual antes de caducar. */
 export const HORAS_ENCENDIDO_MANUAL = (() => {
@@ -447,6 +447,12 @@ export const PAUSA_REINTENTO_MS = (() => {
 
 const AVISO_FICHAS = 'Solo entraron';
 
+/** Segundos con el relé apagado antes de prender una que arranca con corriente (3 por defecto). */
+export const PAUSA_CORTE_ARRANQUE_MS = (() => {
+  const ms = Number(process.env.SONOFF_PAUSA_CORTE_ARRANQUE_MS);
+  return Number.isFinite(ms) && ms >= 0 ? ms : 3000;
+})();
+
 const esperarMs = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -466,6 +472,39 @@ async function meterFichas(maq) {
   );
   if (rows.length === 0) return maq;
   return mandarFichas(maq, fichasParaArranque(maq));
+}
+
+/**
+ * ¿Toca cortar la corriente antes de prender? Solo modelos con "Arranca sola al
+ * recibir corriente" y una vez por arranque (UPDATE atómico sobre
+ * `arranque_cortado_para`): la app vuelve a mandar "on" durante la carga y un
+ * corte entonces la pararía.
+ */
+async function reclamarCorteDeArranque(maq) {
+  if (!maq.arranca_con_corriente || maq.estado !== 'en_uso' || !maq.en_uso_desde
+      || maq.encendida_manual_at) return false;
+  const { rowCount } = await pool.query(
+    `UPDATE maquinas SET arranque_cortado_para = en_uso_desde
+      WHERE id = $1 AND estado = 'en_uso' AND en_uso_desde IS NOT NULL
+        AND encendida_manual_at IS NULL
+        AND arranque_cortado_para IS DISTINCT FROM en_uso_desde`,
+    [maq.id]
+  );
+  return rowCount > 0;
+}
+
+/**
+ * Apaga el relé y espera antes del "on": la máquina arranca cuando la corriente
+ * llega, y si ya estaba prendido no notaría el encendido. No lanza.
+ */
+async function cortarAntesDeArrancar(maq) {
+  const res = await dispositivos.apagar(maq);
+  if (!res.ok) {
+    console.warn(`[sonoff] ${maq.nombre ?? maq.id}: no se pudo cortar antes de arrancar (${res.motivo}); se prende igual.`);
+    return;
+  }
+  console.log(`[sonoff] ${maq.nombre ?? maq.id}: arranca con corriente; se corta y se prende.`);
+  if (!dispositivos.esSimulacion(maq)) await esperarMs(PAUSA_CORTE_ARRANQUE_MS);
 }
 
 /** Manda `total` fichas seguidas; si una falla, se detiene y deja el aviso. */
@@ -552,7 +591,8 @@ export async function sincronizarSonoff(maquinaId, { reconciliando = false } = {
               m.ciclo_elegido_minutos, m.fichas_para_uso,
               ${MINUTOS_POR_FICHA} AS minutos_por_ficha,
               ${esCronometroSql('m')} AS cronometro,
-              ${soloFichasSql('m')} AS solo_fichas
+              ${soloFichasSql('m')} AS solo_fichas,
+              ${ARRANCA_CON_CORRIENTE} AS arranca_con_corriente
          FROM maquinas m WHERE m.id = $1`,
       [maquinaId]
     );
@@ -667,6 +707,11 @@ export async function sincronizarSonoff(maquinaId, { reconciliando = false } = {
         await avisarNoEncendio(maq, leido.motivo);
       }
       return marcar(maq.id, 'error', leido.motivo);
+    }
+
+    /* Arranca con corriente: el "on" del arranque va precedido de un corte. */
+    if (deseado === 'on' && !reconciliando && await reclamarCorteDeArranque(maq)) {
+      await cortarAntesDeArrancar(maq);
     }
 
     const mandar = () => (deseado === 'on' ? dispositivos.encender(maq) : dispositivos.apagar(maq));

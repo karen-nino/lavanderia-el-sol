@@ -29,6 +29,14 @@ vi.mock('../db/pool.js', () => ({
         filas.maquina = { ...m, fichas_para_uso: m.en_uso_desde };
         return { rows: [{ id: m.id }] };
       }
+      // Reclamo atómico del corte previo al arranque.
+      if (/SET arranque_cortado_para = en_uso_desde/.test(s)) {
+        const m = filas.maquina;
+        if (m.estado !== 'en_uso' || !m.en_uso_desde || m.encendida_manual_at
+            || m.arranque_cortado_para === m.en_uso_desde) return { rows: [], rowCount: 0 };
+        filas.maquina = { ...m, arranque_cortado_para: m.en_uso_desde };
+        return { rows: [], rowCount: 1 };
+      }
       if (/sonoff_estado = 'error', sonoff_detalle = \$1/.test(s)) {
         filas.maquina = { ...filas.maquina, sonoff_estado: 'error', sonoff_detalle: params[0] };
         return { rows: [filas.maquina] };
@@ -78,6 +86,7 @@ vi.mock('./dispositivos/index.js', () => ({
 // Sin pausa entre fichas: las pruebas no esperan los 2 s del relé.
 process.env.SONOFF_PAUSA_ENTRE_FICHAS_MS = '0';
 process.env.SONOFF_PAUSA_REINTENTO_MS = '0';
+process.env.SONOFF_PAUSA_CORTE_ARRANQUE_MS = '0';
 const {
   sincronizarSonoff, HORAS_ENCENDIDO_MANUAL, fichasParaArranque, cancelarCortesProgramados,
 } = await import('./sincronizarSonoff.js');
@@ -758,5 +767,64 @@ describe('límite de eWeLink y avisos', () => {
 
     await sincronizarSonoff(1);
     expect(notificaciones).toHaveLength(0);
+  });
+});
+
+describe('arranca con corriente: corte antes de prender', () => {
+  const girbau = (extra = {}) => ({
+    ...maquinaEnUso('enlazada'), nombre: 'GIRBAU', arranca_con_corriente: true,
+    en_uso_desde: new Date().toISOString(), ...extra,
+  });
+
+  it('al iniciar apaga y luego prende', async () => {
+    filas.maquina = girbau();
+    const orden = [];
+    driver.apagar.mockImplementationOnce(async () => { orden.push('off'); return { ok: true, estado: 'off' }; });
+    driver.encender.mockImplementationOnce(async () => { orden.push('on'); return { ok: true, estado: 'on' }; });
+
+    await sincronizarSonoff(1);
+    expect(orden).toEqual(['off', 'on']);
+  });
+
+  it('solo una vez por arranque: otro evento a media carga no la corta', async () => {
+    filas.maquina = girbau();
+    await sincronizarSonoff(1);
+    await sincronizarSonoff(1);
+    expect(driver.apagar).toHaveBeenCalledTimes(1);
+    expect(driver.encender).toHaveBeenCalledTimes(2);
+  });
+
+  it('un arranque nuevo (otro en_uso_desde) vuelve a cortar', async () => {
+    filas.maquina = girbau({ en_uso_desde: '2026-12-20T16:00:00.000Z' });
+    await sincronizarSonoff(1);
+    filas.maquina = { ...filas.maquina, en_uso_desde: '2026-12-20T17:00:00.000Z' };
+    await sincronizarSonoff(1);
+    expect(driver.apagar).toHaveBeenCalledTimes(2);
+  });
+
+  it('el barrido nunca corta', async () => {
+    filas.maquina = girbau({ sonoff_estado: 'error' });
+    await sincronizarSonoff(1, { reconciliando: true });
+    expect(driver.apagar).not.toHaveBeenCalled();
+  });
+
+  it('sin la casilla del modelo no corta', async () => {
+    filas.maquina = girbau({ arranca_con_corriente: false });
+    await sincronizarSonoff(1);
+    expect(driver.apagar).not.toHaveBeenCalled();
+    expect(driver.encender).toHaveBeenCalledTimes(1);
+  });
+
+  it('encendido a mano desde Gestión no corta', async () => {
+    filas.maquina = girbau({ encendida_manual_at: new Date().toISOString() });
+    await sincronizarSonoff(1);
+    expect(driver.apagar).not.toHaveBeenCalled();
+  });
+
+  it('si el corte falla, igual la prende', async () => {
+    filas.maquina = girbau();
+    driver.apagar.mockResolvedValueOnce({ ok: false, estado: null, motivo: 'ewelink_4002' });
+    await sincronizarSonoff(1);
+    expect(driver.encender).toHaveBeenCalledTimes(1);
   });
 });

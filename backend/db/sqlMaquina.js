@@ -172,6 +172,16 @@ export const MINUTOS_POR_FICHA = `(
      AND mo.fichas_sonoff
 )`;
 
+/** ¿Su modelo tiene "Arranca sola al recibir corriente"? (alias `m`) */
+export const ARRANCA_CON_CORRIENTE = `COALESCE((
+  SELECT mo.arranca_con_corriente
+    FROM marcas_maquina mm
+    JOIN modelos_maquina mo ON mo.marca_id = mm.id
+   WHERE mm.nombre = m.marca
+     AND mo.nombre = m.modelo
+   LIMIT 1
+), FALSE)`;
+
 /**
  * Tope de la máquina `a` si su modelo es "Trabaja con fichas: sin Sonoff y con
  * tiempos": fichas × "Cada ficha"; o NULL (sin minutos por ficha, sin tope).
