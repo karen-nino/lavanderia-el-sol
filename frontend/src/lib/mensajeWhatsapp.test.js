@@ -26,6 +26,14 @@ describe('armarMensajeWhatsapp', () => {
       .toBe('Ana');
   });
 
+  // Mostrador: se saluda con el nombre que se le puso a la nota.
+  it('*Nombre* sin cliente registrado usa el nombre de Mostrador', () => {
+    expect(armarMensajeWhatsapp('Hola *Nombre*', { cliente_nombre: null, referencia: 'Don Pepe' }))
+      .toBe('Hola Don Pepe');
+    expect(armarMensajeWhatsapp('Hola *Nombre*', { cliente_nombre: 'Ana', referencia: 'Otra' }))
+      .toBe('Hola Ana');
+  });
+
   // La clave con la que el cliente recoge: el folio sin la fecha.
   it('*Clave* es el número de la nota, sin lo que va tras el guion', () => {
     expect(armarMensajeWhatsapp('Tu clave es *Clave*.', nota)).toBe('Tu clave es *１７９６*.');

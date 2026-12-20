@@ -9,7 +9,7 @@ import { formatHora12 } from './fecha';
 
 /** Comodines disponibles, con la descripción que se muestra en Ajustes. */
 export const COMODINES_WHATSAPP = [
-  { clave: 'Nombre', descripcion: 'El nombre de pila del cliente, sin apellidos' },
+  { clave: 'Nombre', descripcion: 'El nombre de pila del cliente, sin apellidos (en Mostrador, el nombre que se le puso a la nota)' },
   { clave: 'Tiempo', descripcion: 'La hora a la que se levantó la nota' },
   { clave: 'Clave',  descripcion: 'El número de la nota, sin la fecha, con números anchos y en negritas (１７９６ de 1796-260926)' },
   { clave: 'ClaveEmoji', descripcion: 'La misma clave con emojis de números (1️⃣7️⃣9️⃣6️⃣)' },
@@ -54,7 +54,10 @@ const emojis = (texto) => String(texto).replace(/[0-9]/g, (d) => `${d}\uFE0F\u20
 
 // Cómo se resuelve cada comodín. Uno nuevo va aquí y en COMODINES_WHATSAPP.
 const VALORES = {
-  nombre:  (nota) => primerNombre(nota?.cliente_nombre),
+  // Sin cliente registrado (Mostrador), el nombre que se le puso a la nota, completo ("Don Pepe").
+  nombre:  (nota) => nota?.cliente_nombre
+    ? primerNombre(nota.cliente_nombre)
+    : String(nota?.referencia ?? '').trim().replace(/\s+/g, ' '),
   tiempo:  (nota) => formatHora12(nota?.created_at),
   clave:   (nota) => anchos(claveDeNota(nota)),
   claveemoji: (nota) => emojis(claveDeNota(nota)),

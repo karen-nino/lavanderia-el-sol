@@ -522,7 +522,7 @@ export default function DetalleNota() {
     const avisar = () => {
       if (!mensajeProcesado.trim() || !telefonoAviso) return;
       if (ES_DEMO) {
-        setWaSimulado(nota.cliente_nombre || nota.telefono || 'el cliente');
+        setWaSimulado(nota.cliente_nombre || nota.referencia || nota.telefono || 'el cliente');
         return;
       }
       window.open(
