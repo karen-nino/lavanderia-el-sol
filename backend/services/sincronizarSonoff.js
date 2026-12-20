@@ -493,18 +493,26 @@ async function reclamarCorteDeArranque(maq) {
   return rowCount > 0;
 }
 
+/** Máquinas (id) a media pausa del corte: otro "on" no debe colarse en ella. */
+const cortesEnCurso = new Set();
+
 /**
  * Apaga el relé y espera antes del "on": la máquina arranca cuando la corriente
  * llega, y si ya estaba prendido no notaría el encendido. No lanza.
  */
 async function cortarAntesDeArrancar(maq) {
-  const res = await dispositivos.apagar(maq);
-  if (!res.ok) {
-    console.warn(`[sonoff] ${maq.nombre ?? maq.id}: no se pudo cortar antes de arrancar (${res.motivo}); se prende igual.`);
-    return;
+  cortesEnCurso.add(maq.id);
+  try {
+    const res = await dispositivos.apagar(maq);
+    if (!res.ok) {
+      console.warn(`[sonoff] ${maq.nombre ?? maq.id}: no se pudo cortar antes de arrancar (${res.motivo}); se prende igual.`);
+      return;
+    }
+    console.log(`[sonoff] ${maq.nombre ?? maq.id}: arranca con corriente; se corta y se prende.`);
+    if (!dispositivos.esSimulacion(maq)) await esperarMs(PAUSA_CORTE_ARRANQUE_MS);
+  } finally {
+    cortesEnCurso.delete(maq.id);
   }
-  console.log(`[sonoff] ${maq.nombre ?? maq.id}: arranca con corriente; se corta y se prende.`);
-  if (!dispositivos.esSimulacion(maq)) await esperarMs(PAUSA_CORTE_ARRANQUE_MS);
 }
 
 /** Manda `total` fichas seguidas; si una falla, se detiene y deja el aviso. */
@@ -709,6 +717,8 @@ export async function sincronizarSonoff(maquinaId, { reconciliando = false } = {
       return marcar(maq.id, 'error', leido.motivo);
     }
 
+    /* A media pausa de su corte: el "on" lo manda quien cortó (otro aquí lo acortaría). */
+    if (deseado === 'on' && cortesEnCurso.has(maq.id)) return maq;
     /* Arranca con corriente: el "on" del arranque va precedido de un corte. */
     if (deseado === 'on' && !reconciliando && await reclamarCorteDeArranque(maq)) {
       await cortarAntesDeArrancar(maq);

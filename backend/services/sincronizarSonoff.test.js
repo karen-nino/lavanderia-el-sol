@@ -821,6 +821,21 @@ describe('arranca con corriente: corte antes de prender', () => {
     expect(driver.apagar).not.toHaveBeenCalled();
   });
 
+  it('otra sincronización a media pausa no manda su on (no acorta el corte)', async () => {
+    filas.maquina = girbau();
+    let soltarApagado;
+    driver.apagar.mockImplementationOnce(() => new Promise((r) => { soltarApagado = () => r({ ok: true, estado: 'off' }); }));
+
+    const primera = sincronizarSonoff(1);
+    await vi.waitFor(() => expect(driver.apagar).toHaveBeenCalledTimes(1));
+    await sincronizarSonoff(1);
+    expect(driver.encender).not.toHaveBeenCalled();
+
+    soltarApagado();
+    await primera;
+    expect(driver.encender).toHaveBeenCalledTimes(1);
+  });
+
   it('si el corte falla, igual la prende', async () => {
     filas.maquina = girbau();
     driver.apagar.mockResolvedValueOnce({ ok: false, estado: null, motivo: 'ewelink_4002' });
