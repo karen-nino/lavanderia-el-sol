@@ -612,7 +612,7 @@ export const getUsoMaquina = async (req, res) => {
         const clientes  = [
           // Con el nombre que se le puso, si lo tiene.
           ...b._autoservicios.map((a) => ({ nombre: a.referencia ? `Autoservicio · ${a.referencia}` : 'Autoservicio', folios: [a.folio] })),
-          ...b._mostrador.map((m) => ({ nombre: m.referencia || 'Mostrador', folios: [m.folio] })),
+          ...b._mostrador.map((m) => ({ nombre: m.referencia ? `Mostrador · ${m.referencia}` : 'Mostrador', folios: [m.folio] })),
           ...[...b._clientesReg.values()].map((cl) => ({ nombre: cl.nombre, folios: cl.folios })),
         ];
         return {

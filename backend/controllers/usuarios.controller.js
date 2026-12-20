@@ -55,7 +55,7 @@ export const getDesempeno = async (req, res) => {
     const { rows: notas } = await pool.query(
       `SELECT n.id, to_char(n.created_at AT TIME ZONE $2, 'YYYY-MM-DD') AS fecha, n.folio, n.tipo_servicio, n.estado,
               n.precio_total, n.cliente_id,
-              c.nombre AS cliente_nombre, c.apellido AS cliente_apellido
+              c.nombre AS cliente_nombre, c.apellido AS cliente_apellido, n.referencia
          FROM notas n
          LEFT JOIN clientes c  ON c.id  = n.cliente_id
         WHERE n.usuario_id = $1 AND n.estado <> 'CANCELADA'
@@ -120,7 +120,8 @@ export const getDesempeno = async (req, res) => {
           _cargas: [],
           _productos: new Map(),   // nombre -> cantidad
           _clientesReg: new Map(), // cliente_id -> nombre
-          _autoservicios: [],      // { folio }
+          _autoservicios: [],      // { folio, referencia }
+          _mostrador: [],          // notas sin cliente registrado: { folio, referencia }
           _cajas: [],              // turnos de caja que abrió ese día
         });
       }
@@ -143,14 +144,18 @@ export const getDesempeno = async (req, res) => {
         folio:     n.folio,
         tipo_servicio: n.tipo_servicio,
         estado:    n.estado,
-        cliente:   clienteNombre || null,
+        // Sin cliente registrado, el nombre que se le puso (Mostrador o Autoservicio).
+        cliente:   clienteNombre || String(n.referencia ?? '').trim() || null,
         precio:    Number(n.precio_total) || 0,
       });
-      // Clientes: cada Autoservicio cuenta como uno; el resto, por cliente.
+      // Clientes: cada Autoservicio y cada Mostrador cuenta como uno; el resto, por cliente.
+      const referencia = String(n.referencia ?? '').trim();
       if (n.tipo_servicio === 'AUTOSERVICIO') {
-        b._autoservicios.push({ folio: n.folio });
+        b._autoservicios.push({ folio: n.folio, referencia });
       } else if (n.cliente_id) {
         b._clientesReg.set(n.cliente_id, clienteNombre || 'Cliente');
+      } else {
+        b._mostrador.push({ folio: n.folio, referencia });
       }
     }
 
@@ -256,7 +261,9 @@ export const getDesempeno = async (req, res) => {
         const maquinas  = [...b._maquinas.values()].map((m) => ({ nombre: m.nombre, tipo: m.tipo, usos: m.usos }));
         const productos = [...b._productos.entries()].map(([nombre, v]) => ({ nombre, marca: v.marca, cantidad: v.cantidad, vendido: v.vendido }));
         const clientes  = [
-          ...b._autoservicios.map((a) => ({ nombre: 'Autoservicio', folio: a.folio })),
+          // Con el nombre que se le puso, si lo tiene.
+          ...b._autoservicios.map((a) => ({ nombre: a.referencia ? `Autoservicio · ${a.referencia}` : 'Autoservicio', folio: a.folio })),
+          ...b._mostrador.map((m) => ({ nombre: m.referencia ? `Mostrador · ${m.referencia}` : 'Mostrador', folio: m.folio })),
           ...[...b._clientesReg.values()].map((nombre) => ({ nombre, folio: null })),
         ];
         return {

@@ -181,6 +181,21 @@ describe('GET /api/usuarios/:id/desempeno', () => {
     expect(res.status).toBe(404);
   });
 
+  it('una nota de Mostrador con nombre sale con ese nombre en sus notas y clientes', async () => {
+    // La crea el admin (el empleado necesitaría caja abierta); se mide su desempeño.
+    const emp = admin;
+    await seedAjustes();
+    await request(app).post('/api/notas').set(auth(admin.token)).send({
+      tipo_servicio: 'POR_ENCARGO', cliente_id: null, referencia: 'Don Pepe', tipo_prenda: 'ROPA',
+      estado_pago: 'PENDIENTE', cargas: [{ tamano: 'chico', tipo_prenda: 'ROPA' }],
+    }).expect(201);
+
+    const res = await request(app).get(`/api/usuarios/${emp.id}/desempeno`).set(auth(admin.token));
+    const detalle = res.body.dias[0].detalle;
+    expect(detalle.notas[0].cliente).toBe('Don Pepe');
+    expect(detalle.clientes).toEqual([expect.objectContaining({ nombre: 'Mostrador · Don Pepe' })]);
+  });
+
   it('agrega por día las notas que creó el empleado', async () => {
     const emp = await seedUsuario({ rol: 'operador', sucursal: 'centro', nombre: 'Vendedor' });
     for (let i = 0; i < 2; i++) {
