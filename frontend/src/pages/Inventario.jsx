@@ -1034,9 +1034,9 @@ function ModalRellenar({ producto, onClose, onDone }) {
   const medidas = entero ? n * tpb : 0;
   /* Más de lo que hay a granel: el bidón por fuerza se vació y rindió de más. */
   const soloVacio = puedeVaciar && entero && n > maxBotellas;
-  /* El interruptor sale solo cerca de lo que le queda al bidón abierto (±5 botellas). */
   /* Justo lo que le quedaba: el bidón se vacía con un rellenado normal, no hay nada que preguntar. */
   const exacto = puedeVaciar && entero && medidas === abierto;
+  /* El interruptor sale solo cerca de lo que le queda al bidón abierto (±5 botellas). */
   const enMargen = puedeVaciar && entero && !exacto && Math.abs(medidas - abierto) <= MARGEN_VACIADO_BOTELLAS * tpb;
   const vaciado = soloVacio || (enMargen && vacio);
   const diferencia = vaciado ? medidas - abierto : 0; // + rindió más, − rindió menos (medidas)
@@ -1077,15 +1077,13 @@ function ModalRellenar({ producto, onClose, onDone }) {
     if (exacto) {
       resumen = 'Con estas botellas el bidón queda vacío.';
     } else if (!vaciado) {
-      /* Con poco líquido de sobra, recuerda el interruptor: si ya se acabó, quedaría líquido fantasma. */
       /* Lo que queda en el bidón abierto (los cerrados no cuentan); sin datos de bidón, todo el granel. */
       const sobran = puedeVaciar ? Math.floor(((granel - medidas) % porBidon) / tpb) : maxBotellas - n;
       const queda = `Quedarán aprox. ${plural(sobran, 'botella', 'botellas')} de líquido en el bidón.`;
+      /* Con poco líquido de sobra, recuerda el interruptor: si ya se acabó, quedaría líquido fantasma. */
       resumen = enMargen && sobran <= 2 ? `${queda} ¿Ya se vació? Enciende «El bidón se vació».` : queda;
     } else if (soloVacio) {
       resumen = `Se registra que el bidón se vació y rindió ${enBotellas(diferencia)} más.`;
-    } else if (diferencia === 0) {
-      resumen = 'El bidón rindió justo lo esperado.';
     } else {
       resumen = `Al bidón le quedaban ${enBotellas(abierto)}: rindió ${enBotellas(Math.abs(diferencia))} ${diferencia > 0 ? 'más' : 'menos'}.`;
     }
