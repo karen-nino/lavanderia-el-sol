@@ -723,7 +723,7 @@ export default function DetalleNota() {
     }
   }
 
-  // Corrige la forma de pago de una nota cobrada (admin, con su caja abierta).
+  // Corrige la forma de pago de una nota cobrada, con su caja abierta.
   async function corregirFormaPago() {
     if (!formaPagoNueva) return;
     setLoadingAccion(true);

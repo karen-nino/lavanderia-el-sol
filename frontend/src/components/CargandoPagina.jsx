@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef } from 'react';
 
 /**
  * Crece hasta el fondo del área de contenido (el <main> del Layout) sin causar
- * scroll, para que el loader quede centrado en el espacio libre.
+ * scroll, para que el loader quede centrado en el espacio libre. Se vuelve a
+ * medir si cambia el <main> o lo que hay arriba (la barra de sucursal llega después).
  */
 function useLlenarHastaAbajo(ref, activo) {
   useLayoutEffect(() => {
@@ -22,9 +23,17 @@ function useLlenarHastaAbajo(ref, activo) {
 
     medir();
     if (typeof ResizeObserver === 'undefined') return undefined;
-    const observador = new ResizeObserver(medir);
+    let cuadro = 0;
+    const observador = new ResizeObserver(() => {
+      cancelAnimationFrame(cuadro);
+      cuadro = requestAnimationFrame(medir);
+    });
     observador.observe(main);
-    return () => observador.disconnect();
+    for (const hijo of main.children) observador.observe(hijo);
+    return () => {
+      cancelAnimationFrame(cuadro);
+      observador.disconnect();
+    };
   }, [ref, activo]);
 }
 
