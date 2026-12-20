@@ -130,7 +130,7 @@ Si te equivocaste, la venta no se edita ni se cancela: el ADMIN MAIN (el dueño 
 
 LA FORMA DE PAGO ES OBLIGATORIA y no es un trámite: el corte del día separa el dinero del cajón de lo que entró por transferencia. Si la marcas mal, al hacer el corte va a aparecer un faltante que no existe.
 
-Si te equivocaste al registrarla, un administrador puede corregirla con "Corregir forma de pago" en la nota, PERO solo mientras la caja donde se cobró siga abierta. Una vez hecho el corte, las cifras quedan congeladas y ya no se puede.
+Si te equivocaste al registrarla, puedes corregirla con "Corregir forma de pago" en la nota, PERO solo mientras la caja donde se cobró siga abierta. Una vez hecho el corte, las cifras quedan congeladas y ya no se puede.
 
 Si cambias algo que mueve el total de una nota ya cobrada: si el total **sube** (agregas un producto), la nota vuelve a quedar pendiente, lo que ya pagó queda como abono y solo falta cobrar la diferencia. Si **baja** (quitas una carga o pones un descuento), la nota sigue pagada por el total nuevo y sale en ámbar **Devuelve $X al cliente**: dale ese dinero y toca **Ya lo devolví**. El corte ya cuenta el total nuevo, así que si no lo devuelves te sale sobrante. Si el total vuelve a subir antes de devolver, se descuenta de lo que había que devolver.`,
       },

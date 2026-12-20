@@ -69,8 +69,8 @@ router.patch('/:id/estado-pago', cambiarEstadoPago);
 // Abonos: los registra cualquiera; revertirlos es de admin.
 router.post('/:id/abonos', abonarNota);
 router.patch('/:id/abonos/:abonoId/revertir', requireAdmin, revertirAbono);
-// Corregir la forma de pago de una nota ya cobrada es cosa de admin.
-router.patch('/:id/forma-pago', requireAdmin, corregirFormaPago);
+// Corregir la forma de pago de una nota ya cobrada: cualquiera, con su caja abierta.
+router.patch('/:id/forma-pago', corregirFormaPago);
 router.patch('/:id/telefono', guardarTelefono);
 router.patch('/:id/devuelto', marcarDevuelto);
 router.patch('/:id/referencia', guardarReferencia);

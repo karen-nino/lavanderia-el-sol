@@ -1169,7 +1169,7 @@ export default function DetalleNota() {
             )}
             {/* Corregir la forma de pago, solo con su caja abierta (lo calcula el servidor). */}
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-              {esAdmin && nota.forma_pago_editable && (
+              {nota.forma_pago_editable && (
                 <button
                   type="button"
                   onClick={() => { setFormaPagoNueva(''); setCorrigiendoPago(true); }}
@@ -2094,7 +2094,7 @@ export default function DetalleNota() {
         </div>
       )}
 
-      {/* Modal corregir forma de pago (admin, caja abierta) */}
+      {/* Modal corregir forma de pago (caja abierta) */}
       {corrigiendoPago && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
