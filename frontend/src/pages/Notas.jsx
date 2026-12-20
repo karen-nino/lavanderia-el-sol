@@ -13,18 +13,19 @@ import CargandoPagina from '../components/CargandoPagina';
  * Por Entregar. Lavando y Secando no van: se ven en Máquinas y en la nota.
  */
 const ESTADOS = ['TODOS', 'EN_ESPERA', 'POR_ENTREGAR', 'PENDIENTE', 'FINALIZADA', 'CANCELADA',
-  'AUTOSERVICIO', 'POR_ENCARGO'];
+  'AUTOSERVICIO', 'POR_ENCARGO', 'PRODUCTOS'];
 
 /** Filtros internos: llegan por la URL desde un KPI y no salen en el menú de Estado. */
 const FILTROS_INTERNOS = ['AUTOSERVICIO_POR_COBRAR', 'PAGADAS'];
 
 /** Opciones del filtro por tipo de servicio (no son un estado). */
-const FILTROS_SERVICIO = ['AUTOSERVICIO', 'POR_ENCARGO'];
+const FILTROS_SERVICIO = ['AUTOSERVICIO', 'POR_ENCARGO', 'PRODUCTOS'];
 /** Franja con el color de cada servicio; el texto, gris como las demás opciones. */
 const FILTRO_SERVICIO_CLS = {
   AUTOSERVICIO: 'border-l-4 border-blue-500 rounded-l-sm font-semibold text-gray-700',
-  // mt-2: aire entre los dos servicios.
+  // mt-2: aire entre los servicios.
   POR_ENCARGO:  'mt-2 border-l-4 border-amber-500 rounded-l-sm font-semibold text-gray-700',
+  PRODUCTOS:    'mt-2 border-l-4 border-violet-500 rounded-l-sm font-semibold text-gray-700',
 };
 /** Franjas izquierda y derecha de la tarjeta, con el color del filtro de su servicio. */
 const FRANJA_SERVICIO_CLS = {
@@ -58,6 +59,7 @@ const FILTRO_LABEL = {
   CANCELADA:    'Canceladas',
   AUTOSERVICIO: 'Autoservicio',
   POR_ENCARGO:  'Por Encargo',
+  PRODUCTOS:    'Productos',
   AUTOSERVICIO_POR_COBRAR: 'Por Cobrar',
   PAGADAS:      'Pagadas',
 };
@@ -72,6 +74,7 @@ const FILTRO_VACIO = {
   CANCELADA:    'No hay notas canceladas',
   AUTOSERVICIO: 'No hay notas de autoservicio',
   POR_ENCARGO:  'No hay notas por encargo',
+  PRODUCTOS:    'No hay notas de productos',
   AUTOSERVICIO_POR_COBRAR: 'No hay autoservicios por cobrar',
   PAGADAS:      'No hay notas pagadas',
 };
