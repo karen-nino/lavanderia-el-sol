@@ -20,6 +20,7 @@ const nombreJpgCorte = (c, fecha) =>
   ['corte', slug(fecha), c.usuario_apertura && slug(c.usuario_apertura)].filter(Boolean).join('-');
 import SucursalBar from '../components/SucursalBar';
 import EnviarCorteModal from '../components/EnviarCorteModal';
+import CargandoPagina from '../components/CargandoPagina';
 
 const fmt = (n) =>
   new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n ?? 0);
@@ -152,7 +153,7 @@ const ICONO_TAB = {
 function Spinner() {
   return (
     <div className="flex justify-center py-12">
-      <div className="w-8 h-8 border-4 border-blue border-t-transparent rounded-full animate-spin" />
+      <CargandoPagina />
     </div>
   );
 }

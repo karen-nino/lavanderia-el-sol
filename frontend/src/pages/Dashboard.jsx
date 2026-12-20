@@ -8,6 +8,7 @@ import KpiCard from '../components/KpiCard';
 import SalesCard from '../components/SalesCard';
 import CashCutCard from '../components/CashCutCard';
 import MaquinasEnUso from '../components/MaquinasEnUso';
+import CargandoPagina from '../components/CargandoPagina';
 
 /** Icono de notas; hereda el color con currentColor. */
 const notesIcon = (
@@ -127,7 +128,7 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-pill h-8 w-8 border-b-2 border-blue" />
+        <CargandoPagina />
       </div>
     );
   }

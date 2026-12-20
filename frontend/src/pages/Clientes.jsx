@@ -8,6 +8,7 @@ import { esAdmin as esAdminFn } from '../lib/roles';
 import { capitalizarNombre } from '../lib/texto';
 import SucursalBar from '../components/SucursalBar';
 import { telefonoLegible } from '../lib/telefono';
+import CargandoPagina from '../components/CargandoPagina';
 
 const INPUT_CLS =
   'w-full px-4 py-3.5 border border-gray-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
@@ -438,7 +439,7 @@ export default function Clientes() {
 
       {loading && (
         <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue" />
+          <CargandoPagina />
         </div>
       )}
 

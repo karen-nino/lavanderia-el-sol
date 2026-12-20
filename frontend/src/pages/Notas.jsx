@@ -6,6 +6,7 @@ import { recordarListaNotas } from '../lib/filtrosNotas';
 import { useAuth } from '../context/AuthContext';
 import { esAdminMain as esAdminMainFn } from '../lib/roles';
 import SucursalBar from '../components/SucursalBar';
+import CargandoPagina from '../components/CargandoPagina';
 
 /**
  * Orden del filtro: el ciclo de la nota en el mostrador, con Por Cobrar junto a
@@ -668,7 +669,7 @@ export default function Notas() {
 
       {loading && (
         <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue" />
+          <CargandoPagina />
         </div>
       )}
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import LogoSol from '../components/LogoSol';
+import CargandoPagina from '../components/CargandoPagina';
 
 const PinIcon = (
   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -50,7 +51,7 @@ export default function SeleccionarSucursal() {
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-2xl p-6">
           {cargando ? (
-            <div className="py-8 text-center text-base text-gray-400">Cargando sucursales...</div>
+            <div className="py-8 flex justify-center"><CargandoPagina /></div>
           ) : sucursales.length === 0 ? (
             <div className="py-8 text-center text-base text-gray-400">
               No hay sucursales disponibles.

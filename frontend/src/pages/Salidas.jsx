@@ -18,6 +18,7 @@ import Selector from '../components/Selector';
 import { preguntaTiempo, tiemposDeMaquina, etiquetaPrograma } from '../lib/tiemposModelo';
 import { marcaYTamano } from '../lib/estadoMaquina';
 import { cobroAparteEncargo, bolsasIncluidas } from '../lib/cobroProductos';
+import CargandoPagina from '../components/CargandoPagina';
 
 function fmtMonto(n) {
   return n != null ? `$${Number(n).toFixed(2)}` : '—';
@@ -705,7 +706,7 @@ export default function Salidas() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-24">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue" />
+        <CargandoPagina />
       </div>
     );
   }

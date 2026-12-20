@@ -13,6 +13,7 @@ import SucursalBar from '../components/SucursalBar';
 import {
   BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
+import CargandoPagina from '../components/CargandoPagina';
 
 // Tonos de verde que se alternan barra a barra para distinguir una de otra.
 const VERDES_BARRA = ['#16a34a', '#4ade80'];
@@ -541,7 +542,7 @@ export default function Ventas() {
       {/* Loading */}
       {loading && (
         <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-blue border-t-transparent rounded-full animate-spin" />
+          <CargandoPagina />
         </div>
       )}
 

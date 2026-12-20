@@ -16,6 +16,7 @@ import { problemaContrasena } from '../lib/contrasena';
 import Selector from '../components/Selector';
 import TiposFicha from '../components/TiposFicha';
 import TelefonosCorte from '../components/TelefonosCorte';
+import CargandoPagina from '../components/CargandoPagina';
 
 /**
  * En la demo, el nombre del negocio y el logo no se ofrecen (los comparten
@@ -2242,7 +2243,7 @@ function AjustesAdmin() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-24">
-        <div className="w-8 h-8 border-4 border-blue border-t-transparent rounded-full animate-spin" />
+        <CargandoPagina />
       </div>
     );
   }

@@ -8,6 +8,7 @@ import SucursalBar from '../components/SucursalBar';
 import ConfirmacionModal from '../components/ConfirmacionModal';
 import Selector from '../components/Selector';
 import { ES_DEMO } from '../lib/entorno';
+import CargandoPagina from '../components/CargandoPagina';
 
 /** En la demo no hay Sonoff: se esconden la pastilla, el ID y el Encender. */
 const CON_SONOFF = !ES_DEMO;
@@ -466,7 +467,7 @@ export default function GestionMaquinas() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue" />
+        <CargandoPagina />
       </div>
     );
   }

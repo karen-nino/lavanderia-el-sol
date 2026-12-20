@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { esAdmin as esAdminFn } from '../lib/roles';
 import SucursalBar from '../components/SucursalBar';
 import FichasPanel from '../components/FichasPanel';
+import CargandoPagina from '../components/CargandoPagina';
 
 /**
  * Fichas de la sucursal (botón del menú, solo si la sucursal usa fichas): las
@@ -61,7 +62,7 @@ export default function Fichas() {
         {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{error}</div>}
         {!resumen && !error && (
           <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue" />
+            <CargandoPagina />
           </div>
         )}
         {resumen && !resumen.usa_fichas && (

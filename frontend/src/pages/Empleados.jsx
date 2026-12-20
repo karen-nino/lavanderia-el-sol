@@ -11,6 +11,7 @@ import { empleadoVisible, marcarComoPrueba } from '../lib/empleados';
 import { ES_DEMO } from '../lib/entorno';
 import Selector from '../components/Selector';
 import { problemaContrasena } from '../lib/contrasena';
+import CargandoPagina from '../components/CargandoPagina';
 
 const INPUT_CLS =
   'w-full px-4 py-3.5 border border-gray-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
@@ -246,7 +247,7 @@ export default function Empleados() {
       )}
 
       {cargando ? (
-        <div className="text-center text-gray-400 text-sm py-10">Cargando...</div>
+        <div className="py-10 flex justify-center"><CargandoPagina /></div>
       ) : filtrados.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           <p className="text-center text-gray-400 text-sm py-10">

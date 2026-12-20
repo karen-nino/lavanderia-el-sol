@@ -10,6 +10,7 @@ import ElegirMaquinasModal, { SELECCION_EDREDON } from '../components/ElegirMaqu
 import Selector from '../components/Selector';
 import { cobraPorPrograma } from '../lib/tiemposModelo';
 import { CON_EDREDON } from '../lib/entorno';
+import CargandoPagina from '../components/CargandoPagina';
 
 const INPUT_CLS =
   'w-full px-4 py-3.5 border border-gray-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
@@ -1568,7 +1569,7 @@ export default function NuevaNota() {
   if (loadingData) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue" />
+        <CargandoPagina />
       </div>
     );
   }

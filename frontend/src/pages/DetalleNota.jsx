@@ -18,6 +18,7 @@ import TopeServicios from '../components/TopeServicios';
 import { ES_DEMO } from '../lib/entorno';
 import { armarMensajeWhatsapp, hayMensajeWhatsapp, telefonoWhatsapp } from '../lib/mensajeWhatsapp';
 import { cobroAparteEncargo } from '../lib/cobroProductos';
+import CargandoPagina from '../components/CargandoPagina';
 
 const BADGE_TIPO_SERVICIO = {
   AUTOSERVICIO: { label: 'Autoservicio', cls: 'bg-light-blue text-blue-700' },
@@ -743,7 +744,7 @@ export default function DetalleNota() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-24">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue" />
+        <CargandoPagina />
       </div>
     );
   }

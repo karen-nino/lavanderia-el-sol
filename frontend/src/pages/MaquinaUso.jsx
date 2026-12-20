@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import SucursalBar from '../components/SucursalBar';
 import AccionesMaquina from '../components/AccionesMaquina';
 import { fmtEncendida, fmtEncendidaConTope, horarioCiclo } from '../lib/tiempoEncendida';
+import CargandoPagina from '../components/CargandoPagina';
 
 const fmtMoneda = (n) =>
   '$' + Number(n ?? 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -304,7 +305,7 @@ export default function MaquinaUso() {
       {/* Contenido */}
       <div className="px-6 md:px-8 py-6 max-w-movil md:max-w-7xl mx-auto">
         {loading ? (
-          <div className="text-center text-gray-400 text-sm py-16">Cargando...</div>
+          <div className="py-16 flex justify-center"><CargandoPagina /></div>
         ) : error ? (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{error}</div>
         ) : data && data.dias.length === 0 ? (

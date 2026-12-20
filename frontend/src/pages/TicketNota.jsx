@@ -8,6 +8,7 @@ import { maquinasDeCarga, cargaVisibleEnTicket } from '../lib/ticketCargas';
 import { notaAlPieDeTicket } from '../lib/ticketNotaPie';
 import { formaPagoLabel } from '../lib/formasPago';
 import { cobroAparteEncargo } from '../lib/cobroProductos';
+import CargandoPagina from '../components/CargandoPagina';
 
 const BADGE_TIPO_SERVICIO = {
   AUTOSERVICIO: 'Autoservicio',
@@ -405,7 +406,7 @@ export default function TicketNota() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-24">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue" />
+        <CargandoPagina />
       </div>
     );
   }

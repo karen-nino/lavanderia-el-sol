@@ -8,6 +8,7 @@ import ElegirFichasModal from './ElegirFichasModal';
 import { eligeFichas } from '../lib/fichas';
 import { preguntaTiempo, tiemposDeMaquina, etiquetaPrograma } from '../lib/tiemposModelo';
 import { marcaYTamano } from '../lib/estadoMaquina';
+import CargandoPagina from './CargandoPagina';
 
 /** Cada cuánto se vuelven a consultar notas y máquinas. */
 const REFRESCO_MS = 15000;
@@ -541,7 +542,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
       {layout === 'carousel' ? (
         loading ? (
           <div className="rounded-card bg-white py-20 shadow-card flex justify-center">
-            <div className="animate-spin rounded-pill h-8 w-8 border-b-2 border-blue" />
+            <CargandoPagina />
           </div>
         ) : (
           <div className="space-y-10">
@@ -584,7 +585,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
 
           {loading ? (
             <div className="rounded-card bg-white py-20 shadow-card flex justify-center">
-              <div className="animate-spin rounded-pill h-8 w-8 border-b-2 border-blue" />
+              <CargandoPagina />
             </div>
           ) : (
             // Lavadoras y Secadoras por separado, cada una con "en uso/total".
