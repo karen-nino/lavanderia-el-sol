@@ -25,13 +25,13 @@ const FILTRO_SERVICIO_CLS = {
   AUTOSERVICIO: 'border-l-4 border-blue-500 rounded-l-sm font-semibold text-gray-700',
   // mt-2: aire entre los servicios.
   POR_ENCARGO:  'mt-2 border-l-4 border-amber-500 rounded-l-sm font-semibold text-gray-700',
-  PRODUCTOS:    'mt-2 border-l-4 border-violet-500 rounded-l-sm font-semibold text-gray-700',
+  PRODUCTOS:    'mt-2 border-l-4 border-teal-500 rounded-l-sm font-semibold text-gray-700',
 };
 /** Franjas izquierda y derecha de la tarjeta, con el color del filtro de su servicio. */
 const FRANJA_SERVICIO_CLS = {
   AUTOSERVICIO: 'border-x-[3px] border-x-blue-500',
   POR_ENCARGO:  'border-x-[3px] border-x-amber-500',
-  PRODUCTOS:    'border-x-[3px] border-x-violet-500',
+  PRODUCTOS:    'border-x-[3px] border-x-teal-500',
 };
 
 // Renglones por página en la tabla de escritorio.
@@ -177,7 +177,7 @@ const BADGE_TIPO_SERVICIO = {
   AUTOSERVICIO: { label: 'Autoservicio', cls: 'bg-light-blue text-blue-700' },
   EDREDON:      { label: 'Edredón',      cls: 'bg-sky-100 text-sky-700'       },
   POR_ENCARGO:  { label: 'Por Encargo',  cls: 'bg-amber-100 text-amber-700'   },
-  PRODUCTOS:    { label: 'Productos',    cls: 'bg-violet-100 text-violet-700'  },
+  PRODUCTOS:    { label: 'Productos',    cls: 'bg-teal-100 text-teal-700'  },
 };
 
 const BADGE_PAGO = {
