@@ -858,7 +858,10 @@ function ModalProducto({ producto, onClose, onGuardado, marcas = [], graneles = 
 function ModalMovimiento({ producto, tipo, onClose, onDone }) {
   const esGranel = esGranelLiquido(producto);
   const esBolsa  = producto.clase === 'bolsa';
-  const [destino, setDestino] = useState(esGranel ? 'granel' : esBolsa ? 'piezas' : 'botellas');
+  // Granel: Bidones, Botellas o Medidas (sueltas, de las botellas del exhibidor).
+  const [existencia, setExistencia] = useState(esGranel ? 'granel' : esBolsa ? 'piezas' : 'botellas');
+  const destino = existencia === 'medidas' ? 'botellas' : existencia;
+  const enMedidas = existencia === 'medidas';
   // Bolsas: por rollo o por pieza (las que se compran sueltas, solo pieza).
   const porRollo = Number(producto.bolsas_por_rollo) > 0;
   const [unidadBolsa, setUnidadBolsa] = useState(porRollo ? 'rollo' : 'pieza');
@@ -869,14 +872,16 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
   const [loading, setLoading] = useState(false);
 
   const esEntrada = tipo === 'entrada';
-  // Unidad: bolsas = rollo/pieza; granel = bidones/botellas por destino; marca = botella.
-  const unidad = esBolsa ? unidadBolsa : (destino === 'granel' ? 'bidon' : 'botella');
+  // Unidad: bolsas = rollo/pieza; granel = bidones, botellas o medidas; marca = botella.
+  const unidad = esBolsa ? unidadBolsa : enMedidas ? 'medida' : (destino === 'granel' ? 'bidon' : 'botella');
   const unidadTxt = esBolsa
     ? (unidadBolsa === 'rollo' ? 'rollos' : 'bolsas')
-    : (destino === 'granel' ? 'bidones' : unidadVenta(producto));
+    : enMedidas ? 'medidas' : (destino === 'granel' ? 'bidones' : unidadVenta(producto));
+  /* Las medidas van completas: 1.5 medidas no existe. */
+  const medidasIncompletas = enMedidas && Number(cantidad) > 0 && !Number.isInteger(Number(cantidad));
   // Botellas de granel: la cantidad en medidas (null si no aplica o aún no hay cantidad).
   const tpb = medidasPorBotella(producto);
-  const medidasEq = esGranel && destino === 'botellas' && tpb > 0 && Number(cantidad) > 0
+  const medidasEq = esGranel && existencia === 'botellas' && tpb > 0 && Number(cantidad) > 0
     ? Math.round(Number(cantidad) * tpb * 1e6) / 1e6
     : null;
 
@@ -905,16 +910,16 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
           <p className="text-sm text-gray-500 mt-0.5">{producto.nombre}</p>
         </div>
 
-        {/* Destino (solo granel puede elegir entre bidones y botellas) */}
+        {/* Destino (solo el granel elige: bidones, botellas o medidas sueltas de las botellas) */}
         {esGranel && (
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">¿A qué existencia?</label>
             <div className="flex gap-2">
-              {[['granel', 'Bidones'], ['botellas', 'Botellas']].map(([val, label]) => (
+              {[['granel', 'Bidones'], ['botellas', 'Botellas'], ['medidas', 'Medidas']].map(([val, label]) => (
                 <button
-                  key={val} type="button" onClick={() => setDestino(val)}
+                  key={val} type="button" onClick={() => setExistencia(val)}
                   className={`flex-1 py-2.5 px-2 rounded-lg border text-sm font-medium transition-colors ${
-                    destino === val ? 'border-blue bg-light-blue text-blue' : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
+                    existencia === val ? 'border-blue bg-light-blue text-blue' : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
                   }`}
                 >
                   {label}
@@ -957,6 +962,13 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
                 : `No da medidas completas: cada botella son ${tpb} medidas.`}
             </p>
           )}
+          {enMedidas && (
+            <p className={`mt-1.5 text-sm ${medidasIncompletas ? 'text-red-600' : 'text-gray-500'}`}>
+              {medidasIncompletas
+                ? 'Escribe medidas completas, sin decimales.'
+                : `Se ${esEntrada ? 'suman a' : 'restan de'} las botellas${tpb > 0 ? ` (cada botella son ${tpb} medidas)` : ''}.`}
+            </p>
+          )}
         </div>
 
         {!esEntrada && (
@@ -982,7 +994,7 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
             Cancelar
           </button>
           <button
-            type="button" onClick={enviar} disabled={loading || !(Number(cantidad) > 0) || (medidasEq != null && !Number.isInteger(medidasEq))}
+            type="button" onClick={enviar} disabled={loading || !(Number(cantidad) > 0) || (medidasEq != null && !Number.isInteger(medidasEq)) || medidasIncompletas}
             className={`flex-1 text-white font-medium py-3.5 rounded-lg text-base transition-colors disabled:opacity-60 ${
               esEntrada ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'
             }`}

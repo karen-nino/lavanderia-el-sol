@@ -157,6 +157,27 @@ describe('movimientos de stock (rellenar / entrada / salida / historial)', () =>
     expect(parcial.body.message).toMatch(/medidas completas/);
   });
 
+  it('entrada y salida en medidas sueltas mueven las botellas', async () => {
+    const p = await crearGranel({ medida_ml: 400, stock_bidones: 0, stock_botellas: 1 }); // 2 rellenadas
+
+    const entrada = await request(app).post(`/api/productos/${p.id}/movimiento`).set(auth(admin.token))
+      .send({ tipo: 'entrada', destino: 'botellas', cantidad: 3, unidad: 'medida' });
+    expect(entrada.status).toBe(200);
+    expect(Number(entrada.body.stock_actual)).toBe(5);
+
+    const salida = await request(app).post(`/api/productos/${p.id}/movimiento`).set(auth(admin.token))
+      .send({ tipo: 'salida', destino: 'botellas', cantidad: 1, unidad: 'medida', nota: 'Botella a medias' });
+    expect(salida.status).toBe(200);
+    expect(Number(salida.body.stock_actual)).toBe(4);
+
+    const hist = await request(app).get(`/api/productos/${p.id}/movimientos`).set(auth(admin.token));
+    expect(hist.body[0]).toMatchObject({ destino: 'botellas', cantidad_medidas: 1, descripcion: '1 medida(s)' });
+
+    const media = await request(app).post(`/api/productos/${p.id}/movimiento`).set(auth(admin.token))
+      .send({ tipo: 'salida', destino: 'botellas', cantidad: 1.5, unidad: 'medida' });
+    expect(media.status).toBe(400);
+  });
+
   it('la salida manual guarda su nota, que es opcional', async () => {
     const p = await crearGranel({ stock_bidones: 0, stock_botellas: 5 });
 
