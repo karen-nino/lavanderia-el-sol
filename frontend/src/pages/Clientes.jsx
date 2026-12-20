@@ -438,9 +438,7 @@ export default function Clientes() {
       <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pb-4 pt-2 space-y-4">
 
       {loading && (
-        <div className="flex justify-center py-12">
-          <CargandoPagina />
-        </div>
+        <CargandoPagina />
       )}
 
       {error && (

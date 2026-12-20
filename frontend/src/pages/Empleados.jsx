@@ -247,7 +247,7 @@ export default function Empleados() {
       )}
 
       {cargando ? (
-        <div className="py-10 flex justify-center"><CargandoPagina /></div>
+        <CargandoPagina />
       ) : filtrados.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           <p className="text-center text-gray-400 text-sm py-10">

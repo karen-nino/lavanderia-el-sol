@@ -704,11 +704,7 @@ export default function Salidas() {
   }
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center py-24">
-        <CargandoPagina />
-      </div>
-    );
+    return <CargandoPagina />;
   }
 
   if (error) {

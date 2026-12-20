@@ -9,4 +9,11 @@ describe('CargandoPagina', () => {
     expect(container.querySelector('svg')).toHaveClass('text-blue');
     expect(container.querySelector('path[class*="spin"]')).not.toBeNull();
   });
+
+  it('dentro de una tarjeta (llenar={false}) no agrega relleno ni centra en la pantalla', () => {
+    const { container } = render(<main><CargandoPagina llenar={false} /></main>);
+    const raiz = container.querySelector('main > div');
+    expect(raiz.className).toBe('');
+    expect(raiz.style.minHeight).toBe('');
+  });
 });

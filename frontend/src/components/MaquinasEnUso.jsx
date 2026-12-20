@@ -542,7 +542,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
       {layout === 'carousel' ? (
         loading ? (
           <div className="rounded-card bg-white py-20 shadow-card flex justify-center">
-            <CargandoPagina />
+            <CargandoPagina llenar={false} />
           </div>
         ) : (
           <div className="space-y-10">
@@ -585,7 +585,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
 
           {loading ? (
             <div className="rounded-card bg-white py-20 shadow-card flex justify-center">
-              <CargandoPagina />
+              <CargandoPagina llenar={false} />
             </div>
           ) : (
             // Lavadoras y Secadoras por separado, cada una con "en uso/total".

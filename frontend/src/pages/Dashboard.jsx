@@ -126,11 +126,7 @@ export default function Dashboard() {
   const ventasHoy        = ventas?.tarjetas?.total_cobrado ?? 0;
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <CargandoPagina />
-      </div>
-    );
+    return <CargandoPagina />;
   }
 
   return (

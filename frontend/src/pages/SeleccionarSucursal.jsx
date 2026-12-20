@@ -51,7 +51,7 @@ export default function SeleccionarSucursal() {
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-2xl p-6">
           {cargando ? (
-            <div className="py-8 flex justify-center"><CargandoPagina /></div>
+            <div className="py-8 flex justify-center"><CargandoPagina llenar={false} /></div>
           ) : sucursales.length === 0 ? (
             <div className="py-8 text-center text-base text-gray-400">
               No hay sucursales disponibles.

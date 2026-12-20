@@ -2241,11 +2241,7 @@ function AjustesAdmin() {
   }, [hayCambios]);
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center py-24">
-        <CargandoPagina />
-      </div>
-    );
+    return <CargandoPagina />;
   }
 
   if (!config) return null;

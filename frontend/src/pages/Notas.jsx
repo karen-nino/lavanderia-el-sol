@@ -668,9 +668,7 @@ export default function Notas() {
       {chipsFiltros}
 
       {loading && (
-        <div className="flex justify-center py-12">
-          <CargandoPagina />
-        </div>
+        <CargandoPagina />
       )}
 
       {error && (

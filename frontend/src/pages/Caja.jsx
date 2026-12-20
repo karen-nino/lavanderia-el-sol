@@ -151,11 +151,7 @@ const ICONO_TAB = {
 };
 
 function Spinner() {
-  return (
-    <div className="flex justify-center py-12">
-      <CargandoPagina />
-    </div>
-  );
+  return <CargandoPagina />;
 }
 
 function ErrorBox({ message }) {

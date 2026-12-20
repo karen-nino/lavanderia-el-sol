@@ -1567,11 +1567,7 @@ export default function NuevaNota() {
   );
 
   if (loadingData) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <CargandoPagina />
-      </div>
-    );
+    return <CargandoPagina />;
   }
 
   return (

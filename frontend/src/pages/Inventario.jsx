@@ -2371,9 +2371,7 @@ export default function Inventario() {
       )}
 
       {loading && (
-        <div className="flex justify-center py-12">
-          <CargandoPagina />
-        </div>
+        <CargandoPagina />
       )}
 
       {error && (

@@ -465,11 +465,7 @@ export default function GestionMaquinas() {
   const filtradas = filtrarPorEstado(maquinas, filtro);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <CargandoPagina />
-      </div>
-    );
+    return <CargandoPagina />;
   }
 
   return (

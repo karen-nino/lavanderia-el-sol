@@ -61,9 +61,7 @@ export default function Fichas() {
       <div className="max-w-movil md:max-w-3xl mx-auto px-6 md:px-8 py-4">
         {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{error}</div>}
         {!resumen && !error && (
-          <div className="flex justify-center py-12">
-            <CargandoPagina />
-          </div>
+          <CargandoPagina />
         )}
         {resumen && !resumen.usa_fichas && (
           <div className="bg-white rounded-xl border border-gray-200 p-5 text-sm text-gray-600">

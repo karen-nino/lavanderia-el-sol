@@ -541,9 +541,7 @@ export default function Ventas() {
 
       {/* Loading */}
       {loading && (
-        <div className="flex justify-center py-12">
-          <CargandoPagina />
-        </div>
+        <CargandoPagina />
       )}
 
       {/* Error */}

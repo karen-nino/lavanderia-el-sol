@@ -305,7 +305,7 @@ export default function MaquinaUso() {
       {/* Contenido */}
       <div className="px-6 md:px-8 py-6 max-w-movil md:max-w-7xl mx-auto">
         {loading ? (
-          <div className="py-16 flex justify-center"><CargandoPagina /></div>
+          <CargandoPagina />
         ) : error ? (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{error}</div>
         ) : data && data.dias.length === 0 ? (
