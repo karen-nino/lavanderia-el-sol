@@ -76,6 +76,17 @@ describe('GET /api/auth/me', () => {
 });
 
 describe('PATCH /api/auth/me', () => {
+  it('rechaza una contraseña nueva fácil, pero la vieja fácil sigue entrando', async () => {
+    const u = await seedLogin({ rol: 'operador', password: '123456' });
+    const { body } = await login(u.id, '123456');
+    expect(body.token).toBeTruthy();
+
+    const res = await request(app).patch('/api/auth/me').set(auth(body.token))
+      .send({ password: '111111' });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/muy fácil/i);
+  });
+
   it('un usuario de prueba no puede cambiar su perfil (cuenta compartida)', async () => {
     const u = await seedLogin({ rol: 'admin', password: 'secret123' });
     await pool.query('UPDATE usuarios SET es_prueba = TRUE WHERE id = $1', [u.id]);

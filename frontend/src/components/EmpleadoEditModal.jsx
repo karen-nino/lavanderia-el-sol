@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { esAdmin as esAdminFn } from '../lib/roles';
 import { api } from '../lib/api';
 import Selector from './Selector';
+import { problemaContrasena } from '../lib/contrasena';
 
 const INPUT_CLS =
   'w-full px-4 py-3.5 border border-gray-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
@@ -38,6 +39,10 @@ export default function EmpleadoEditModal({ empleado, sucursales = [], onClose, 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (form.password) {
+      const problema = problemaContrasena(form.password, [form.nombre, form.apellido]);
+      if (problema) return setError(problema);
+    }
     setGuardando(true);
     try {
       const payload = {
@@ -137,7 +142,7 @@ export default function EmpleadoEditModal({ empleado, sucursales = [], onClose, 
                 )}
               </button>
             </div>
-            <p className="text-sm text-gray-500 mt-1">Mínimo 6 caracteres.</p>
+            <p className="text-sm text-gray-500 mt-1">Mínimo 6 caracteres y nada fácil como 123456.</p>
           </div>
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{error}</div>

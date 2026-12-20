@@ -6,6 +6,7 @@ import { capitalizarNombre } from '../utils/nombres.js';
 import { fechaLocal } from '../utils/tz.js';
 import { ENTORNO_DEMO } from '../utils/entorno.js';
 import { esAdmin } from '../middleware/roles.js';
+import { problemaContrasena } from '../utils/contrasena.js';
 
 // ── GET /auth/buscar-usuarios?q=... ─────────────────────────
 // Autocompletado público del login: id + nombre, máximo 5. Acotado para que no
@@ -237,9 +238,17 @@ export const updateMe = async (req, res) => {
     updates.push(`apellido = $${i++}`); values.push(capitalizarNombre(apellido) || null);
   }
   if (password) {
-    if (password.length < 6) {
-      return res.status(400).json({ message: 'La contraseña debe tener al menos 6 caracteres.' });
+    /* Su nombre (el nuevo si lo cambia) no se acepta como contraseña. */
+    let nombres = [nombre, apellido];
+    try {
+      const { rows } = await pool.query('SELECT nombre, apellido FROM usuarios WHERE id = $1', [req.user.id]);
+      if (rows[0]) nombres = [nombre ?? rows[0].nombre, apellido ?? rows[0].apellido];
+    } catch (err) {
+      console.error('updateMe error:', err);
+      return res.status(500).json({ message: 'No se pudieron guardar los cambios de tu perfil. Intenta de nuevo.' });
     }
+    const problema = problemaContrasena(password, nombres);
+    if (problema) return res.status(400).json({ message: problema });
     const hashed = await bcrypt.hash(password, 10);
     updates.push(`password = $${i++}`); values.push(hashed);
   }

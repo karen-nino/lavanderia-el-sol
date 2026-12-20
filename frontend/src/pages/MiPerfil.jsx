@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { ES_DEMO } from '../lib/entorno';
+import { problemaContrasena } from '../lib/contrasena';
 
 const INPUT_CLS =
   'w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
@@ -57,7 +58,8 @@ export default function MiPerfil() {
   const handleGuardar = async (e) => {
     e.preventDefault();
     if (!password) return;
-    if (password.length < 6) return setError('La contraseña debe tener al menos 6 caracteres.');
+    const problema = problemaContrasena(password, [usuario?.nombre, usuario?.apellido]);
+    if (problema) return setError(problema);
     setSaving(true);
     setError(null);
     try {

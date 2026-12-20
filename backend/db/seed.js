@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import readline from 'readline';
 import pool from './pool.js';
+import { problemaContrasena } from '../utils/contrasena.js';
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 
@@ -52,8 +53,9 @@ async function main() {
 
   const password = await preguntarPassword('Contraseña para admin: ');
 
-  if (password.length < 6) {
-    console.error('Error: la contraseña debe tener al menos 6 caracteres.');
+  const problema = problemaContrasena(password, ['admin']);
+  if (problema) {
+    console.error(`Error: ${problema}`);
     process.exit(1);
   }
 

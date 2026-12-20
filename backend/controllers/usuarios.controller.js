@@ -4,6 +4,7 @@ import { esAdmin } from '../middleware/roles.js';
 import { SUCURSAL_PRUEBAS } from '../middleware/sucursalActiva.js';
 import { ENTORNO_DEMO } from '../utils/entorno.js';
 import { capitalizarNombre } from '../utils/nombres.js';
+import { problemaContrasena } from '../utils/contrasena.js';
 import { TZ_NEGOCIO } from '../utils/tz.js';
 import { CICLOS_DE_PASADAS } from '../db/sqlMaquina.js';
 import { ventasDeSesion, totalesMovimientos } from './caja.controller.js';
@@ -318,9 +319,8 @@ export const createEmpleado = async (req, res) => {
   const { nombre, apellido, password, rol, sucursal } = req.body;
 
   if (!nombre?.trim()) return res.status(400).json({ message: 'El nombre es requerido.' });
-  if (!password || password.length < 6) {
-    return res.status(400).json({ message: 'La contraseña debe tener al menos 6 caracteres.' });
-  }
+  const problema = problemaContrasena(password, [nombre, apellido]);
+  if (problema) return res.status(400).json({ message: problema });
   // Lo que da de alta un usuario de prueba nace de prueba y en la sucursal de
   // pruebas: así no opera en una sucursal real (en la demo, además, no arrancaría).
   const naceEnPruebas = req.user?.es_prueba === true;
@@ -421,9 +421,8 @@ export const updateEmpleado = async (req, res) => {
       updates.push(`sucursal = $${i++}`); values.push(sucursal.trim());
     }
     if (password) {
-      if (password.length < 6) {
-        return res.status(400).json({ message: 'La contraseña debe tener al menos 6 caracteres.' });
-      }
+      const problema = problemaContrasena(password, [nombre ?? target.nombre, apellido ?? target.apellido]);
+      if (problema) return res.status(400).json({ message: problema });
       const hashed = await bcrypt.hash(password, 10);
       updates.push(`password = $${i++}`); values.push(hashed);
     }

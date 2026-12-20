@@ -12,6 +12,7 @@ import { esAdmin, esAdminMain as esAdminMainFn } from '../lib/roles';
 import { ES_DEMO, CON_EDREDON } from '../lib/entorno';
 import { almacenSesion } from '../lib/sesion';
 import { COMODINES_WHATSAPP, armarMensajeWhatsapp, telefonoWhatsapp } from '../lib/mensajeWhatsapp';
+import { problemaContrasena } from '../lib/contrasena';
 import Selector from '../components/Selector';
 import TiposFicha from '../components/TiposFicha';
 import TelefonosCorte from '../components/TelefonosCorte';
@@ -1933,9 +1934,9 @@ function AjustesAdmin() {
     if (!nombreCompleto) {
       return setMensaje({ tipo: 'error', texto: 'El nombre no puede estar vacío.' });
     }
-    if (perfilForm.password && perfilForm.password.length < 6) {
-      return setMensaje({ tipo: 'error', texto: 'La contraseña debe tener al menos 6 caracteres.' });
-    }
+    const problemaPassword = perfilForm.password
+      && problemaContrasena(perfilForm.password, [perfilForm.nombre, perfilForm.apellido]);
+    if (problemaPassword) return setMensaje({ tipo: 'error', texto: problemaPassword });
     setSaving(true);
     setMensaje(null);
     try {
@@ -2070,9 +2071,9 @@ function AjustesAdmin() {
     if (!nombreCompleto) {
       return setMensaje({ tipo: 'error', texto: 'El nombre no puede estar vacío.' });
     }
-    if (perfilForm.password && perfilForm.password.length < 6) {
-      return setMensaje({ tipo: 'error', texto: 'La contraseña debe tener al menos 6 caracteres.' });
-    }
+    const problemaPassword = perfilForm.password
+      && problemaContrasena(perfilForm.password, [perfilForm.nombre, perfilForm.apellido]);
+    if (problemaPassword) return setMensaje({ tipo: 'error', texto: problemaPassword });
     // Un usuario de prueba no guarda nada.
     if (soloConsultaPruebas) return;
 

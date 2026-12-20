@@ -29,7 +29,7 @@ describe('GET /api/usuarios', () => {
 describe('POST /api/usuarios — crear empleado', () => {
   it('el admin crea un operador', async () => {
     const res = await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: 'Juan', apellido: 'Pérez', password: 'clave1234', rol: 'operador', sucursal: 'centro' });
+      .send({ nombre: 'Juan', apellido: 'Pérez', password: 'tina4821', rol: 'operador', sucursal: 'centro' });
     expect(res.status).toBe(201);
     expect(res.body.rol).toBe('operador');
     expect(res.body.sucursal).toBe('centro');
@@ -42,22 +42,29 @@ describe('POST /api/usuarios — crear empleado', () => {
     expect(res.body.message).toMatch(/6 caracteres/i);
   });
 
+  it('contraseña fácil (123456) → 400', async () => {
+    const res = await request(app).post('/api/usuarios').set(auth(admin.token))
+      .send({ nombre: 'Juan', password: '123456', rol: 'operador', sucursal: 'centro' });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/muy fácil/i);
+  });
+
   it('nombre vacío → 400', async () => {
     const res = await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: '  ', password: 'clave1234' });
+      .send({ nombre: '  ', password: 'tina4821' });
     expect(res.status).toBe(400);
   });
 
   it('un admin normal no puede crear un admin_main → 403', async () => {
     const res = await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: 'Jefe', password: 'clave1234', rol: 'admin_main' });
+      .send({ nombre: 'Jefe', password: 'tina4821', rol: 'admin_main' });
     expect(res.status).toBe(403);
   });
 
   it('un empleado no puede crear usuarios (403)', async () => {
     const empleado = await seedUsuario({ rol: 'operador', sucursal: 'centro', nombre: 'Empleado' });
     const res = await request(app).post('/api/usuarios').set(auth(empleado.token))
-      .send({ nombre: 'Juan', password: 'clave1234', rol: 'operador' });
+      .send({ nombre: 'Juan', password: 'tina4821', rol: 'operador' });
     expect(res.status).toBe(403);
   });
 });
@@ -77,7 +84,7 @@ describe('POST /api/usuarios — admin de prueba', () => {
 
   it('crea un empleado de prueba en la sucursal de pruebas aunque pida otra', async () => {
     const res = await request(app).post('/api/usuarios').set(auth(adminPrueba.token))
-      .send({ nombre: 'Nuevo', apellido: 'Empleado', password: 'clave1234', rol: 'operador', sucursal: 'centro' });
+      .send({ nombre: 'Nuevo', apellido: 'Empleado', password: 'tina4821', rol: 'operador', sucursal: 'centro' });
     expect(res.status).toBe(201);
     expect(res.body.rol).toBe('operador');
     expect(res.body.sucursal).toBe('pruebas');
@@ -86,7 +93,7 @@ describe('POST /api/usuarios — admin de prueba', () => {
 
   it('no puede crear un admin → 403', async () => {
     const res = await request(app).post('/api/usuarios').set(auth(adminPrueba.token))
-      .send({ nombre: 'Otro', password: 'clave1234', rol: 'admin' });
+      .send({ nombre: 'Otro', password: 'tina4821', rol: 'admin' });
     expect(res.status).toBe(403);
   });
 
@@ -101,27 +108,27 @@ describe('POST /api/usuarios — admin de prueba', () => {
 describe('nombre repetido', () => {
   it('no se crea otro usuario con el mismo nombre completo, sin importar acentos ni mayúsculas', async () => {
     await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: 'Rebeca', password: 'clave1234', rol: 'admin' }).expect(201);
+      .send({ nombre: 'Rebeca', password: 'tina4821', rol: 'admin' }).expect(201);
 
     const res = await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: '  rebéca ', password: 'clave1234', rol: 'operador', sucursal: 'centro' });
+      .send({ nombre: '  rebéca ', password: 'tina4821', rol: 'operador', sucursal: 'centro' });
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/Ya hay un usuario llamado "Rebeca"/);
   });
 
   it('con apellido distinto sí se puede', async () => {
     await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: 'Rebeca', password: 'clave1234', rol: 'admin' }).expect(201);
+      .send({ nombre: 'Rebeca', password: 'tina4821', rol: 'admin' }).expect(201);
     await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: 'Rebeca', apellido: 'Ruiz', password: 'clave1234', rol: 'operador', sucursal: 'centro' })
+      .send({ nombre: 'Rebeca', apellido: 'Ruiz', password: 'tina4821', rol: 'operador', sucursal: 'centro' })
       .expect(201);
   });
 
   it('al editar tampoco puede quedar igual que otro', async () => {
     await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: 'Rebeca', password: 'clave1234', rol: 'operador', sucursal: 'centro' }).expect(201);
+      .send({ nombre: 'Rebeca', password: 'tina4821', rol: 'operador', sucursal: 'centro' }).expect(201);
     const otro = await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: 'Ana', password: 'clave1234', rol: 'operador', sucursal: 'centro' }).expect(201);
+      .send({ nombre: 'Ana', password: 'tina4821', rol: 'operador', sucursal: 'centro' }).expect(201);
 
     const res = await request(app).patch(`/api/usuarios/${otro.body.id}`).set(auth(admin.token))
       .send({ nombre: 'REBECA' });
@@ -134,10 +141,10 @@ describe('nombre repetido', () => {
 
   it('un usuario dado de baja no aparta su nombre', async () => {
     const r = await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: 'Rebeca', password: 'clave1234', rol: 'operador', sucursal: 'centro' }).expect(201);
+      .send({ nombre: 'Rebeca', password: 'tina4821', rol: 'operador', sucursal: 'centro' }).expect(201);
     await request(app).delete(`/api/usuarios/${r.body.id}`).set(auth(admin.token)).expect(200);
     await request(app).post('/api/usuarios').set(auth(admin.token))
-      .send({ nombre: 'Rebeca', password: 'clave1234', rol: 'operador', sucursal: 'centro' }).expect(201);
+      .send({ nombre: 'Rebeca', password: 'tina4821', rol: 'operador', sucursal: 'centro' }).expect(201);
   });
 });
 

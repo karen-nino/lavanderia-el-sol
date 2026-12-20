@@ -10,6 +10,7 @@ import NombreEmpleado from '../components/NombreEmpleado';
 import { empleadoVisible, marcarComoPrueba } from '../lib/empleados';
 import { ES_DEMO } from '../lib/entorno';
 import Selector from '../components/Selector';
+import { problemaContrasena } from '../lib/contrasena';
 
 const INPUT_CLS =
   'w-full px-4 py-3.5 border border-gray-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
@@ -116,6 +117,8 @@ export default function Empleados() {
   const handleSubmit = async e => {
     e.preventDefault();
     setFormError('');
+    const problema = problemaContrasena(form.password, [form.nombre, form.apellido]);
+    if (problema) return setFormError(problema);
     setGuardando(true);
     try {
       const nuevo = await api.post('/usuarios', {
@@ -414,7 +417,7 @@ export default function Empleados() {
                     )}
                   </button>
                 </div>
-                <p className="text-sm text-gray-500 mt-1">Mínimo 6 caracteres.</p>
+                <p className="text-sm text-gray-500 mt-1">Mínimo 6 caracteres y nada fácil como 123456.</p>
               </div>
               {formError && (
                 <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{formError}</div>
