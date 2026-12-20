@@ -128,6 +128,8 @@ const ENCARGO_INIT = {
   tiempo_entrega:  '',
   instrucciones:   '',
   ajuste:          '0',
+  // Nombre libre del cliente de Mostrador; vacío = "Mostrador".
+  referencia:      '',
 };
 
 /**
@@ -217,6 +219,8 @@ export default function NuevaNota() {
   const [loadingMaquinas,   setLoadingMaquinas]   = useState(false);
   const [encargoStep,       setEncargoStep]       = useState(1);
   const [encargoForm,       setEncargoForm]       = useState(ENCARGO_INIT);
+  // Modal del nombre de Mostrador (botón Cambiar): lo escrito; null = cerrado.
+  const [nombreMostradorBorrador, setNombreMostradorBorrador] = useState(null);
   // Arranca sin servicios; cada uno nace con su material.
   const [encargoCargas,     setEncargoCargas]     = useState([]);
   const [encargoLoading,    setEncargoLoading]    = useState(false);
@@ -908,6 +912,8 @@ export default function NuevaNota() {
     return tope != null ? usadoContraTope(c) - tope : 0;
   };
   const esClienteMostrador = encargoForm.cliente_id === CLIENTE_MOSTRADOR;
+  // Lo que se lee del cliente de Mostrador: su nombre libre o "Mostrador".
+  const nombreMostrador = encargoForm.referencia.trim() || 'Mostrador';
   const clienteSeleccionado = clientes.find(c => String(c.id) === String(encargoForm.cliente_id));
   const sinAcentos = (s) => (s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const clienteSearchQ    = sinAcentos(clienteSearch.trim());
@@ -1032,6 +1038,8 @@ export default function NuevaNota() {
         tipo_prenda:    encargoCargas[0]?.tipo_prenda || 'ROPA',
         // Mostrador va sin cliente; el teléfono se captura desde el ticket si hace falta.
         cliente_id:     esClienteMostrador ? null : Number(encargoForm.cliente_id),
+        // Nombre libre de Mostrador: la nota lo enseña en vez de "Mostrador".
+        referencia:     esClienteMostrador ? (encargoForm.referencia.trim().slice(0, 80) || null) : null,
         cargas:         cargasPayload,
         ajuste:         ajusteEncargo,
         // Lo que el cliente compra aparte: va a la nota y se cobra encima.
@@ -1184,17 +1192,64 @@ export default function NuevaNota() {
         <div className="flex items-center justify-between gap-3 bg-light-blue border border-blue-200 rounded-lg px-4 py-3">
           <div>
             <p className="text-sm font-medium text-blue uppercase tracking-wide">Cliente seleccionado</p>
-            <p className="font-medium text-gray-900">Mostrador</p>
+            <p className="font-medium text-gray-900 break-words">{nombreMostrador}</p>
             <p className="text-sm text-gray-500">Sin cliente registrado</p>
           </div>
           <button
             type="button"
-            onClick={() => setEncargoForm(f => ({ ...f, cliente_id: '' }))}
-            aria-label="Quitar cliente"
+            onClick={() => setNombreMostradorBorrador(encargoForm.referencia)}
+            aria-label="Cambiar el nombre del cliente de Mostrador"
             className="flex-shrink-0 px-3 py-1.5 text-sm text-blue-700 hover:bg-light-blue rounded-md transition-colors"
           >
             Cambiar
           </button>
+        </div>
+      )}
+
+      {/* Modal del nombre del cliente de Mostrador: vacío vuelve a decir Mostrador. */}
+      {nombreMostradorBorrador != null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
+            <div>
+              <h3 className="text-base font-semibold text-gray-900">Nombre del cliente</h3>
+              <p className="text-sm text-gray-500 mt-0.5">Déjalo vacío para que diga Mostrador.</p>
+            </div>
+            <input
+              type="text"
+              autoFocus
+              maxLength={80}
+              placeholder="Mostrador"
+              aria-label="Nombre del cliente"
+              value={nombreMostradorBorrador}
+              onChange={e => setNombreMostradorBorrador(e.target.value)}
+              onKeyDown={e => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                setEncargoForm(f => ({ ...f, referencia: nombreMostradorBorrador.trim() }));
+                setNombreMostradorBorrador(null);
+              }}
+              className="w-full px-4 py-3.5 border border-gray-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition"
+            />
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setNombreMostradorBorrador(null)}
+                className="flex-1 border border-gray-300 text-gray-700 font-medium py-3.5 rounded-lg text-base hover:bg-gray-50 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEncargoForm(f => ({ ...f, referencia: nombreMostradorBorrador.trim() }));
+                  setNombreMostradorBorrador(null);
+                }}
+                className="flex-1 bg-blue hover:opacity-90 text-white font-medium py-3.5 rounded-lg text-base transition-colors"
+              >
+                Guardar
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -2038,7 +2093,7 @@ export default function NuevaNota() {
                     <span className="font-medium">
                       {clienteSeleccionado
                         ? `${clienteSeleccionado.nombre}${clienteSeleccionado.apellido ? ' ' + clienteSeleccionado.apellido : ''}`
-                        : esClienteMostrador ? 'Mostrador' : '—'}
+                        : esClienteMostrador ? nombreMostrador : '—'}
                     </span>
                   </div>
                   <div className="flex justify-between">

@@ -4740,20 +4740,20 @@ export const marcarDevuelto = async (req, res) => {
 };
 
 // ── PATCH /notas/:id/referencia ─────────────────────────────
-/** Nombre libre del cliente en una nota de Autoservicio; vacío = "Mostrador". */
+/** Nombre libre del cliente en Autoservicio o en una nota sin cliente (Mostrador); vacío = "Mostrador". */
 export const guardarReferencia = async (req, res) => {
   const { id } = req.params;
   const valor = String(req.body?.referencia ?? '').trim().slice(0, 80) || null;
   try {
     const { rows } = await pool.query(
-      'SELECT tipo_servicio FROM notas WHERE id = $1 AND sucursal = $2',
+      'SELECT tipo_servicio, cliente_id FROM notas WHERE id = $1 AND sucursal = $2',
       [id, req.sucursal]
     );
     if (rows.length === 0) {
       return res.status(404).json({ message: 'Nota no encontrada.' });
     }
-    if (rows[0].tipo_servicio !== 'AUTOSERVICIO') {
-      return res.status(400).json({ message: 'Solo las notas de Autoservicio llevan referencia.' });
+    if (rows[0].tipo_servicio !== 'AUTOSERVICIO' && rows[0].cliente_id != null) {
+      return res.status(400).json({ message: 'Esta nota tiene un cliente registrado: el nombre sale de su ficha.' });
     }
     const { rows: upd } = await pool.query(
       'UPDATE notas SET referencia = $1 WHERE id = $2 RETURNING id, referencia',

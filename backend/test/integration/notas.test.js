@@ -2775,7 +2775,7 @@ describe('PATCH /api/notas/:id/ajuste', () => {
   });
 });
 
-// Cliente / referencia del Autoservicio, editable desde el detalle.
+// Cliente / referencia del Autoservicio o de Mostrador, editable desde el detalle.
 describe('PATCH /api/notas/:id/referencia', () => {
   it('cambia la referencia del Autoservicio; vacía vuelve a Mostrador', async () => {
     const lav = await seedMaquina({ nombre: 'L-ref', tipo: 'lavadora_mediana', tamano: 'mediana' });
@@ -2796,7 +2796,21 @@ describe('PATCH /api/notas/:id/referencia', () => {
     expect(res.body.referencia).toBeNull();
   });
 
-  it('una nota Por Encargo no lleva referencia', async () => {
+  it('Por Encargo de Mostrador nace con su nombre y se le puede cambiar', async () => {
+    const nota = await request(app).post('/api/notas').set(auth(admin.token)).send({
+      tipo_servicio: 'POR_ENCARGO', cliente_id: null, referencia: '  Don Pepe  ', tipo_prenda: 'ROPA',
+      estado_pago: 'PENDIENTE', cargas: [{ tamano: 'chico', tipo_prenda: 'ROPA' }],
+    });
+    expect(nota.status).toBe(201);
+    expect(nota.body.referencia).toBe('Don Pepe');
+
+    const res = await request(app).patch(`/api/notas/${nota.body.id}/referencia`)
+      .set(auth(admin.token)).send({ referencia: 'Doña Lupe' });
+    expect(res.status).toBe(200);
+    expect(res.body.referencia).toBe('Doña Lupe');
+  });
+
+  it('una nota Por Encargo con cliente registrado no lleva referencia', async () => {
     const nota = await request(app).post('/api/notas').set(auth(admin.token)).send({
       tipo_servicio: 'POR_ENCARGO', cliente_id: await seedCliente(), tipo_prenda: 'ROPA',
       estado_pago: 'PENDIENTE', cargas: [{ tamano: 'chico', tipo_prenda: 'ROPA' }],

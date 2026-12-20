@@ -182,6 +182,9 @@ function armarTextoTicket(nota, rfc, notaPie) {
   if (nota.cliente_nombre) {
     const apellido = nota.cliente_apellido ? ` ${nota.cliente_apellido}` : '';
     L.push(`Cliente: ${nota.cliente_nombre}${apellido}`);
+  } else if (nota.tipo_servicio === 'POR_ENCARGO' && nota.referencia) {
+    // Mostrador con nombre: se imprime para reconocer la nota al entregar.
+    L.push(`Cliente: ${nota.referencia}`);
   }
   // En Por Encargo el tipo no se repite: cada línea del desglose lo nombra.
   const esEncargo = nota.tipo_servicio === 'POR_ENCARGO';
@@ -579,6 +582,10 @@ export default function TicketNota() {
                 label="Cliente"
                 value={`${nota.cliente_nombre}${nota.cliente_apellido ? ' ' + nota.cliente_apellido : ''}`.toUpperCase()}
               />
+            )}
+            {/* Mostrador con nombre (Por Encargo): se imprime como el cliente. */}
+            {!nota.cliente_nombre && esEncargo && nota.referencia && (
+              <Linea label="Cliente" value={nota.referencia.toUpperCase()} />
             )}
             {nota.cliente_telefono && <Linea label="Teléfono" value={nota.cliente_telefono} />}
             {!esEncargo && (

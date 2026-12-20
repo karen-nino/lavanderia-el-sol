@@ -1210,8 +1210,8 @@ export default function DetalleNota() {
                 // Mostrador se lee como un cliente más; antes va la referencia del Autoservicio.
                 : (nota.referencia || 'Mostrador')}
             </p>
-            {/* Autoservicio: ponerle o cambiarle el nombre. */}
-            {nota.tipo_servicio === 'AUTOSERVICIO' && nota.estado !== 'CANCELADA' && (
+            {/* Autoservicio o Mostrador: ponerle o cambiarle el nombre. */}
+            {(nota.tipo_servicio === 'AUTOSERVICIO' || !nota.cliente_id) && nota.estado !== 'CANCELADA' && (
               <button
                 type="button"
                 onClick={() => { setErrorAccion(''); setRefValor(nota.referencia ?? ''); setRefOpen(true); }}
