@@ -12,7 +12,7 @@ describe('problemaContrasena', () => {
       expect(problemaContrasena(p)).toMatch(/muy fácil/);
     });
 
-  it.each(['password', 'Contraseña', 'qwerty', 'qwerty123', 'admin123', 'abc123', 'hola2024', 'Lavandería1', 'teamo', '112233', '159753', 'clave123', 'password!', 'pass1234', 'abc1234!', 'sol#2024', '!@#$%^'])(
+  it.each(['password', 'Contraseña', 'qwerty', 'qwerty123', 'admin123', 'abc123', 'hola123', 'mexico86', 'Lavandería1', 'teamo', '112233', '159753', 'clave123', 'password!', 'pass1234', 'abc1234!', 'sol#12', '!@#$%^'])(
     'rechaza las comunes: %s', (p) => {
       expect(problemaContrasena(p)).not.toBeNull();
     });
@@ -26,7 +26,7 @@ describe('problemaContrasena', () => {
     expect(problemaContrasena('rebeca.ruiz', ['Rebeca', 'Ruiz'])).toMatch(/nombre/);
   });
 
-  it.each(['secret123', 'nueva123', 'tina4821', '482917', 'Sol#Lava7', 'girasol88', 'perro-azul', 'ab4821', 'aa4821', 'Prueba1234'])(
+  it.each(['secret123', 'nueva123', 'tina4821', '482917', 'Sol#Lava7', 'girasol88', 'perro-azul', 'ab4821', 'aa4821', 'Prueba1234', 'amor1985', 'hola2024', 'sol#2024', 'lavanderia2026'])(
     'acepta las razonables: %s', (p) => {
       expect(problemaContrasena(p, ['Rebeca', 'Ruiz'])).toBeNull();
     });

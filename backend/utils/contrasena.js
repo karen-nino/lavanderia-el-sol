@@ -82,10 +82,12 @@ export function problemaContrasena(password, nombres = []) {
   const propios = nombres.map((n) => normalizar(n).replace(/[^a-z0-9]/g, '')).filter((n) => n.length >= 3);
   if (propios.length === 2) propios.push(propios[0] + propios[1], propios[1] + propios[0]);
 
-  const numerosFaciles = numeros.length <= 4 || esFacil(numeros);
-  if (numerosFaciles && propios.includes(letras)) {
+  /* El nombre con un año o cualquier cosa corta sigue siendo fácil: "juan1985". */
+  if (propios.includes(letras) && (numeros.length <= 4 || esFacil(numeros))) {
     return 'No uses tu nombre como contraseña. Elige otra.';
   }
+  /* Una palabra común sí vale con números sin patrón ("amor1985"), no con 1-2 ni seguidos ("hola123"). */
+  const numerosFaciles = numeros.length <= 2 || esFacil(numeros);
   const letrasFaciles = COMUNES.has(letras) || (letras.length >= 3 && esFacil(letras));
   if (numerosFaciles && letrasFaciles) {
     return 'Esa contraseña es muy común y fácil de adivinar. Elige otra.';
