@@ -306,6 +306,24 @@ describe('GET /api/maquinas/:id/uso — solo cuenta el uso real', () => {
     expect(uso.body.resumen.generado).toBe(70);   // no 210
   });
 
+  it('una nota de Mostrador con nombre sale con ese nombre en el historial', async () => {
+    await seedAjustes({ precio_carga_mediana: 70 });
+    const lav = await seedMaquina({ nombre: 'L-nombre', tipo: 'lavadora_mediana' });
+    const nota = (await request(app).post('/api/notas').set(auth(admin.token)).send({
+      tipo_servicio: 'AUTOSERVICIO', tipo_prenda: 'ROPA', estado_pago: 'PENDIENTE',
+      referencia: 'Don Pepe', cargas: [{ lavadora_tipo: 'mediana' }],
+    })).body;
+    await request(app).patch(`/api/notas/${nota.id}/asignar-carga-maquina`).set(auth(admin.token))
+      .send({ carga_id: nota.cargas[0].id, slot: 'lavadora', maquina_id: lav }).expect(200);
+    await request(app).patch(`/api/notas/${nota.id}/activar-pendientes`).set(auth(admin.token))
+      .send({ maquina_id: lav }).expect(200);
+
+    const uso = await request(app).get(`/api/maquinas/${lav}/uso`).set(auth(admin.token));
+    const dia = uso.body.dias[0];
+    expect(dia.detalle.usos[0].cliente).toBe('Don Pepe');
+    expect(dia.detalle.clientes[0].nombre).toBe('Autoservicio · Don Pepe');
+  });
+
   it('cada ciclo trae a qué hora arrancó y, al finalizar, a qué hora terminó', async () => {
     await seedAjustes({ precio_carga_mediana: 70 });
     const lav = await seedMaquina({ nombre: 'L-horas', tipo: 'lavadora_mediana' });

@@ -430,7 +430,7 @@ export const getUsoMaquina = async (req, res) => {
               n.folio, n.tipo_servicio, n.estado,
               n.precio_total, n.estado_pago, n.cliente_id,
               n.usuario_id, TRIM(u.nombre || ' ' || COALESCE(u.apellido, '')) AS empleado_nombre,
-              c.nombre AS cliente_nombre, c.apellido AS cliente_apellido
+              c.nombre AS cliente_nombre, c.apellido AS cliente_apellido, n.referencia
          FROM notas n
          LEFT JOIN usuarios u ON u.id = n.usuario_id
          LEFT JOIN clientes c ON c.id = n.cliente_id
@@ -545,7 +545,8 @@ export const getUsoMaquina = async (req, res) => {
         folio:     n.folio,
         tipo_servicio: n.tipo_servicio,
         estado:    n.estado,
-        cliente:   clienteNombre || null,
+        // Sin cliente registrado, el nombre que se le puso (Mostrador o Autoservicio).
+        cliente:   clienteNombre || String(n.referencia ?? '').trim() || null,
         precio:    Number(n.precio_total) || 0,
       });
       // Empleado que operó la máquina.
@@ -555,14 +556,15 @@ export const getUsoMaquina = async (req, res) => {
         b._empleados.set(n.usuario_id, e);
       }
       // Clientes: cada nota sin cliente cuenta como uno; las demás, por cliente.
+      const referencia = String(n.referencia ?? '').trim();
       if (n.tipo_servicio === 'AUTOSERVICIO') {
-        b._autoservicios.push({ folio: n.folio });
+        b._autoservicios.push({ folio: n.folio, referencia });
       } else if (n.cliente_id) {
         const cl = b._clientesReg.get(n.cliente_id) ?? { nombre: clienteNombre || 'Cliente', folios: [] };
         cl.folios.push(n.folio);
         b._clientesReg.set(n.cliente_id, cl);
       } else {
-        b._mostrador.push({ folio: n.folio });
+        b._mostrador.push({ folio: n.folio, referencia });
       }
     }
 
@@ -608,8 +610,9 @@ export const getUsoMaquina = async (req, res) => {
       .map((b) => {
         const empleados = [...b._empleados.values()].map((e) => ({ nombre: e.nombre, usos: e.usos }));
         const clientes  = [
-          ...b._autoservicios.map((a) => ({ nombre: 'Autoservicio', folios: [a.folio] })),
-          ...b._mostrador.map((m) => ({ nombre: 'Mostrador', folios: [m.folio] })),
+          // Con el nombre que se le puso, si lo tiene.
+          ...b._autoservicios.map((a) => ({ nombre: a.referencia ? `Autoservicio · ${a.referencia}` : 'Autoservicio', folios: [a.folio] })),
+          ...b._mostrador.map((m) => ({ nombre: m.referencia || 'Mostrador', folios: [m.folio] })),
           ...[...b._clientesReg.values()].map((cl) => ({ nombre: cl.nombre, folios: cl.folios })),
         ];
         return {
