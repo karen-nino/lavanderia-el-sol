@@ -1009,6 +1009,9 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
 }
 
 // ── Modal Rellenar ──────────────────────────────────────────────
+/** Botellas arriba o abajo de lo que le queda al bidón abierto en que se ofrece "El bidón se vació". */
+const MARGEN_VACIADO_BOTELLAS = 5;
+
 function ModalRellenar({ producto, onClose, onDone }) {
   const tpb = medidasPorBotella(producto);
   const granel = Math.round(Number(producto.stock_granel_medidas) || 0);
@@ -1031,7 +1034,11 @@ function ModalRellenar({ producto, onClose, onDone }) {
   const medidas = entero ? n * tpb : 0;
   /* Más de lo que hay a granel: el bidón por fuerza se vació y rindió de más. */
   const soloVacio = puedeVaciar && entero && n > maxBotellas;
-  const vaciado = puedeVaciar && (vacio || soloVacio);
+  /* El interruptor sale solo cerca de lo que le queda al bidón abierto (±5 botellas). */
+  /* Justo lo que le quedaba: el bidón se vacía con un rellenado normal, no hay nada que preguntar. */
+  const exacto = puedeVaciar && entero && medidas === abierto;
+  const enMargen = puedeVaciar && entero && !exacto && Math.abs(medidas - abierto) <= MARGEN_VACIADO_BOTELLAS * tpb;
+  const vaciado = soloVacio || (enMargen && vacio);
   const diferencia = vaciado ? medidas - abierto : 0; // + rindió más, − rindió menos (medidas)
   const invalido = !entero
     || (!vaciado && n > maxBotellas)
@@ -1067,12 +1074,14 @@ function ModalRellenar({ producto, onClose, onDone }) {
   /* Qué va a pasar con el bidón, en palabras. */
   let resumen = null;
   if (entero && !invalido) {
-    if (!vaciado) {
+    if (exacto) {
+      resumen = 'Con estas botellas el bidón queda vacío.';
+    } else if (!vaciado) {
       /* Con poco líquido de sobra, recuerda el interruptor: si ya se acabó, quedaría líquido fantasma. */
-      const sobran = maxBotellas - n;
-      resumen = puedeVaciar && sobran <= 2
-        ? `Quedarán ${sobran} botella(s) de líquido a granel. ¿Ya se vació? Enciende «El bidón se vació».`
-        : `Quedarán ${sobran} botella(s) de líquido a granel.`;
+      /* Lo que queda en el bidón abierto (los cerrados no cuentan); sin datos de bidón, todo el granel. */
+      const sobran = puedeVaciar ? Math.floor(((granel - medidas) % porBidon) / tpb) : maxBotellas - n;
+      const queda = `Quedarán aprox. ${plural(sobran, 'botella', 'botellas')} de líquido en el bidón.`;
+      resumen = enMargen && sobran <= 2 ? `${queda} ¿Ya se vació? Enciende «El bidón se vació».` : queda;
     } else if (soloVacio) {
       resumen = `Se registra que el bidón se vació y rindió ${enBotellas(diferencia)} más.`;
     } else if (diferencia === 0) {
@@ -1101,7 +1110,7 @@ function ModalRellenar({ producto, onClose, onDone }) {
         </div>
 
         {/* Se enciende solo cuando el bidón se acabó; si la cantidad pasa de lo que hay, ya se sabe. */}
-        {puedeVaciar && !soloVacio && (
+        {enMargen && !soloVacio && (
           <label className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3 cursor-pointer">
             <span className="text-sm font-medium text-gray-700">El bidón se vació</span>
             <Toggle checked={vacio} onChange={cambiarVacio} />
