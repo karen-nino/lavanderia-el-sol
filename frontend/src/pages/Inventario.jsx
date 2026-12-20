@@ -951,8 +951,8 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">Cantidad ({unidadTxt})</label>
           <input
-            type="number" inputMode="decimal" min="0" step="any" value={cantidad} placeholder="0"
-            onChange={(e) => setCantidad(e.target.value)} className={NUM_CLS}
+            type="number" inputMode={enMedidas ? 'numeric' : 'decimal'} min="0" step={enMedidas ? 1 : 'any'}
+            value={cantidad} placeholder="0" onChange={(e) => setCantidad(e.target.value)} className={NUM_CLS}
           />
           {/* Botellas de granel: a cuántas medidas equivale (.5 = 1 medida con 2 por botella). */}
           {medidasEq != null && (
@@ -966,7 +966,7 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
             <p className={`mt-1.5 text-sm ${medidasIncompletas ? 'text-red-600' : 'text-gray-500'}`}>
               {medidasIncompletas
                 ? 'Escribe medidas completas, sin decimales.'
-                : `Se ${esEntrada ? 'suman a' : 'restan de'} las botellas${tpb > 0 ? ` (cada botella son ${tpb} medidas)` : ''}.`}
+                : `Se ${esEntrada ? 'suman a' : 'restan de'} las botellas${tpb > 1 ? ` (cada botella son ${tpb} medidas)` : ''}.`}
             </p>
           )}
         </div>
