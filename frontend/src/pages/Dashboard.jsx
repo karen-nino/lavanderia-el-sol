@@ -161,7 +161,7 @@ export default function Dashboard() {
             to="/notas?estado=PAGADAS&fecha=HOY"
           />
           <KpiCard
-            label="Notas"
+            label="Autoservicio"
             sublabel="Por Cobrar"
             value={notasPorCobrar}
             color="red"
