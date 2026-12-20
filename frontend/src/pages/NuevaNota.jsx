@@ -1218,7 +1218,7 @@ export default function NuevaNota() {
               type="text"
               autoFocus
               maxLength={80}
-              placeholder="Mostrador"
+              placeholder="Escribe el nombre"
               aria-label="Nombre del cliente"
               value={nombreMostradorBorrador}
               onChange={e => setNombreMostradorBorrador(e.target.value)}
