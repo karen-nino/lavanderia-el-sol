@@ -16,7 +16,7 @@ const COMUNES = new Set([
   'hola', 'holamundo', 'teamo', 'iloveyou', 'amor', 'mexico', 'dios',
   '112233', '111222', '123321', '123654', '654123', '147258', '147258369',
   '159753', '159357', '741852', '741852963', '789456', '789456123', '963852',
-  '102030', '010203', '123qwe', 'qwe123', '123abc',
+  '102030', '010203', '123qwe', 'qwe123', '123abc', 'pass', 'pase', '!@#$%^', '!@#$%^&*',
 ]);
 
 /** Minúsculas, sin acentos ni espacios. */
@@ -44,8 +44,17 @@ const esSecuencia = (s) => {
 /** ¿Un bloque corto repetido? ("111111", "121212", "abcabc"). */
 const esRepeticion = (s) => /^(.{1,3})\1+$/.test(s);
 
-/** ¿Trozo sin chiste: vacío, común, seguido o repetido? */
-const esTrivial = (s) => s === '' || COMUNES.has(s) || esSecuencia(s) || esRepeticion(s);
+/** ¿Cada carácter doble y lo que queda es seguido o repetido? ("112233", "aabbcc"). */
+const esDoblada = (s) => {
+  if (s.length < 4 || s.length % 2 || !/^((.)\2)+$/.test(s)) return false;
+  const mitad = s.replace(/(.)\1/g, '$1');
+  return esSecuencia(mitad) || esRepeticion(mitad);
+};
+
+/** ¿Seguida, repetida o doblada? */
+const esFacil = (s) => esSecuencia(s) || esRepeticion(s) || esDoblada(s);
+
+const MENSAJE_FACIL = 'Esa contraseña es muy fácil (números o letras seguidos o repetidos, como 123456 o 111111). Elige otra.';
 
 /**
  * Revisa una contraseña nueva. Devuelve el mensaje de error, o null si sirve.
@@ -56,22 +65,32 @@ export function problemaContrasena(password, nombres = []) {
   if (crudo.length < LARGO_MINIMO) {
     return `La contraseña debe tener al menos ${LARGO_MINIMO} caracteres.`;
   }
-  const p = normalizar(crudo);
-  if (esSecuencia(p) || esRepeticion(p)) {
-    return 'Esa contraseña es muy fácil (números o letras seguidos o repetidos, como 123456 o 111111). Elige otra.';
-  }
+  /* Los símbolos no cuentan: "password!" y "rebeca.ruiz" son tan fáciles como sin ellos. */
+  const completa = normalizar(crudo);
+  const p = completa.replace(/[^a-z0-9]/g, '');
+  if (esFacil(completa) || esFacil(p)) return MENSAJE_FACIL;
+  if (COMUNES.has(p) || COMUNES.has(completa)) return 'Esa contraseña es muy común y fácil de adivinar. Elige otra.';
 
-  const propios = nombres.map(normalizar).filter((n) => n.length >= 3);
-  if (propios.length > 1) propios.push(propios.join(''));
+  /* Lo demás solo aplica a un trozo de letras y uno de números, en cualquier orden. */
+  const letrasNumeros = p.match(/^([a-z]+)(\d*)$/);
+  const numerosLetras = p.match(/^(\d+)([a-z]+)$/);
+  if (!letrasNumeros && !numerosLetras) return null;
+  const [letras, numeros] = letrasNumeros
+    ? [letrasNumeros[1], letrasNumeros[2]]
+    : [numerosLetras[2], numerosLetras[1]];
 
-  /* Letras al principio y números al final: "hola123", "juan2024", "admin1". */
-  const [, letras, numeros] = p.match(/^(.*?)(\d*)$/);
-  const numerosFaciles = numeros === '' || numeros.length <= 4 || esTrivial(numeros);
-  if (letras && numerosFaciles && propios.includes(letras)) {
+  const propios = nombres.map((n) => normalizar(n).replace(/[^a-z0-9]/g, '')).filter((n) => n.length >= 3);
+  if (propios.length === 2) propios.push(propios[0] + propios[1], propios[1] + propios[0]);
+
+  const numerosFaciles = numeros.length <= 4 || esFacil(numeros);
+  if (numerosFaciles && propios.includes(letras)) {
     return 'No uses tu nombre como contraseña. Elige otra.';
   }
-  if (COMUNES.has(p) || (letras && numerosFaciles && esTrivial(letras))) {
+  const letrasFaciles = COMUNES.has(letras) || (letras.length >= 3 && esFacil(letras));
+  if (numerosFaciles && letrasFaciles) {
     return 'Esa contraseña es muy común y fácil de adivinar. Elige otra.';
   }
+  /* Una o dos letras pegadas a números seguidos: "123456a", "a123456". */
+  if (letras.length <= 2 && esFacil(numeros)) return MENSAJE_FACIL;
   return null;
 }
