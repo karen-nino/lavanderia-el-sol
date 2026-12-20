@@ -11,6 +11,7 @@ import SucursalBar from '../components/SucursalBar';
 import Selector from '../components/Selector';
 import { CON_EDREDON } from '../lib/entorno';
 import CargandoPagina from '../components/CargandoPagina';
+import Toggle from '../components/Toggle';
 
 const INPUT_CLS =
   'w-full px-4 py-3.5 border border-gray-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
@@ -1067,7 +1068,11 @@ function ModalRellenar({ producto, onClose, onDone }) {
   let resumen = null;
   if (entero && !invalido) {
     if (!vaciado) {
-      resumen = `Quedarán ${maxBotellas - n} botella(s) de líquido a granel.`;
+      /* Con poco líquido de sobra, recuerda el interruptor: si ya se acabó, quedaría líquido fantasma. */
+      const sobran = maxBotellas - n;
+      resumen = puedeVaciar && sobran <= 2
+        ? `Quedarán ${sobran} botella(s) de líquido a granel. ¿Ya se vació? Enciende «El bidón se vació».`
+        : `Quedarán ${sobran} botella(s) de líquido a granel.`;
     } else if (soloVacio) {
       resumen = `Se registra que el bidón se vació y rindió ${enBotellas(diferencia)} más.`;
     } else if (diferencia === 0) {
@@ -1095,24 +1100,12 @@ function ModalRellenar({ producto, onClose, onDone }) {
           />
         </div>
 
-        {/* El bidón rinde más o menos que la referencia: al vaciarlo, se cuadra. Si pasa de lo que hay, ya se sabe que se vació. */}
+        {/* Se enciende solo cuando el bidón se acabó; si la cantidad pasa de lo que hay, ya se sabe. */}
         {puedeVaciar && !soloVacio && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">¿Quedó vacío el bidón que estabas usando?</label>
-            <div className="flex gap-2">
-              {[[false, 'No, todavía queda'], [true, 'Sí, se vació']]
-                .map(([val, label]) => (
-                  <button
-                    key={label} type="button" onClick={() => cambiarVacio(val)}
-                    className={`flex-1 py-2.5 px-2 rounded-lg border text-sm font-medium transition-colors ${
-                      vaciado === val ? 'border-blue bg-light-blue text-blue' : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-            </div>
-          </div>
+          <label className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3 cursor-pointer">
+            <span className="text-sm font-medium text-gray-700">El bidón se vació</span>
+            <Toggle checked={vacio} onChange={cambiarVacio} />
+          </label>
         )}
 
         {resumen && <p className="text-sm text-gray-500">{resumen}</p>}
