@@ -39,6 +39,16 @@ describe('MachineCard', () => {
     expect(screen.getByText('Ana L.')).toBeInTheDocument();
   });
 
+  it('en uso con Por Encargo de Mostrador muestra el nombre que se le puso', () => {
+    render(
+      <MachineCard
+        maquina={{ nombre: 'L1', estado: 'en_uso', tipo: 'lavadora_mediana' }}
+        nota={{ folio: '0124-080726', tipo_servicio: 'POR_ENCARGO', cliente_nombre: null, referencia: 'Don Pepe' }}
+      />
+    );
+    expect(screen.getByText('Don Pepe')).toBeInTheDocument();
+  });
+
   it('en uso con autoservicio sin referencia muestra "Mostrador"', () => {
     render(
       <MachineCard

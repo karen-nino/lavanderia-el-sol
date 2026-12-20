@@ -2491,7 +2491,10 @@ export const createNota = async (req, res) => {
         ajusteNum,
         // Forma de pago solo si nace PAGADO.
         estado_pago === 'PAGADO' ? normalizarFormaPago(forma_pago) : null,
-        String(referencia ?? '').trim().slice(0, 80) || null,
+        // Nombre libre: Autoservicio o nota sin cliente registrado (Mostrador).
+        (tipo_servicio === 'AUTOSERVICIO' || !cliente_id)
+          ? (String(referencia ?? '').trim().slice(0, 80) || null)
+          : null,
         // Pago completo al crearla: cobró quien la crea.
         estado_pago === 'PAGADO' ? req.user.id : null,
       ]

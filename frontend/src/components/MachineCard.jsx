@@ -34,9 +34,11 @@ export default function MachineCard({
     ? `#${String(nota.folio).split('-')[0]}`
     : (nota?.id != null ? `#${nota.id}` : null);
   // Autoservicio: su referencia o "Mostrador", como en la lista de Notas.
+  // Por Encargo de Mostrador: el nombre que se le puso, si lo tiene.
   const clienteTxt  = nota?.tipo_servicio === 'AUTOSERVICIO'
     ? (String(nota?.referencia ?? '').trim() || 'Mostrador')
-    : formatearCliente(nota?.cliente_nombre, nota?.cliente_apellido);
+    : (formatearCliente(nota?.cliente_nombre, nota?.cliente_apellido)
+      ?? (String(nota?.referencia ?? '').trim() || null));
   // En uso sin nota: alguien la prendió a mano (botón de Gestión o eWeLink).
   const encendidaAMano = Boolean(maquina.encendida_manual_at) && !nota;
   const infoNota = (folioTxt || clienteTxt) ? (
