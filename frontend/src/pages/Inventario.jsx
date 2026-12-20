@@ -1069,7 +1069,7 @@ function ModalRellenar({ producto, onClose, onDone }) {
     if (!vaciado) {
       resumen = `Quedarán ${maxBotellas - n} botella(s) de líquido a granel.`;
     } else if (soloVacio) {
-      resumen = `Había líquido para ${maxBotellas} botella(s): se registra que el bidón se vació y rindió ${enBotellas(diferencia)} más.`;
+      resumen = `Se registra que el bidón se vació y rindió ${enBotellas(diferencia)} más.`;
     } else if (diferencia === 0) {
       resumen = 'El bidón rindió justo lo esperado.';
     } else {
@@ -1095,13 +1095,12 @@ function ModalRellenar({ producto, onClose, onDone }) {
           />
         </div>
 
-        {/* El bidón rinde más o menos que la referencia: al vaciarlo, se cuadra. */}
-        {puedeVaciar && (
+        {/* El bidón rinde más o menos que la referencia: al vaciarlo, se cuadra. Si pasa de lo que hay, ya se sabe que se vació. */}
+        {puedeVaciar && !soloVacio && (
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">¿Quedó vacío el bidón que estabas usando?</label>
             <div className="flex gap-2">
               {[[false, 'No, todavía queda'], [true, 'Sí, se vació']]
-                .filter(([val]) => !soloVacio || val)
                 .map(([val, label]) => (
                   <button
                     key={label} type="button" onClick={() => cambiarVacio(val)}
