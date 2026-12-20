@@ -270,13 +270,19 @@ async function leerEnBarrido(maq) {
   return dispositivos.leidoEnLote(maq) ?? dispositivos.estado(maq);
 }
 
-/** Guarda el estado del Sonoff y, si falló, el motivo para la tarjeta. */
-async function marcar(id, sonoffEstado, motivo = null) {
+/**
+ * Guarda el estado del Sonoff y, si falló, el motivo para la tarjeta.
+ * @param releApagado true/false si se leyó el relé de una máquina en uso
+ *   (el menú ofrece Encender o Apagar); undefined lo deja como está.
+ */
+async function marcar(id, sonoffEstado, motivo = null, releApagado = undefined) {
   const { rows } = await pool.query(
-    `UPDATE maquinas SET sonoff_estado = $1, sonoff_detalle = $2, sonoff_motivo = $3, sonoff_sync_at = NOW()
+    `UPDATE maquinas SET sonoff_estado = $1, sonoff_detalle = $2, sonoff_motivo = $3, sonoff_sync_at = NOW(),
+            rele_apagado_para = CASE WHEN $5::boolean IS NULL THEN rele_apagado_para
+                                     WHEN $5 THEN en_uso_desde ELSE NULL END
       WHERE id = $4 RETURNING *`,
     [sonoffEstado, sonoffEstado === 'error' ? resumirMotivo(motivo) : null,
-     sonoffEstado === 'error' ? (motivo ?? null) : null, id]
+     sonoffEstado === 'error' ? (motivo ?? null) : null, id, releApagado ?? null]
   );
   return rows[0] ?? null;
 }
@@ -679,9 +685,10 @@ export async function sincronizarSonoff(maquinaId, { reconciliando = false } = {
           `[sonoff] ${maq.nombre ?? maq.id} está apagada pero su nota sigue en uso: ` +
           'la apagaron a mano. No se reenciende.'
         );
-        return marcar(maq.id, 'enlazada');
+        return marcar(maq.id, 'enlazada', null, true);
       }
-      return marcar(maq.id, real.ok ? 'enlazada' : 'error', real.motivo);
+      return marcar(maq.id, real.ok ? 'enlazada' : 'error', real.motivo,
+                    real.ok && real.estado === 'on' ? false : undefined);
     }
 
     // Espejo de lo anterior: si nuestro último apagado se aplicó y el relé está

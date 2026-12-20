@@ -8,7 +8,7 @@ const CON_SONOFF = !ES_DEMO;
 
 /**
  * Menú de opciones (⋮) de una máquina, arriba a la derecha de su Información de uso:
- * Editar, Encender o Apagar (si está prendida a mano) y Eliminar.
+ * Editar, Encender o Apagar (si está prendida) y Eliminar.
  * @param maquina fila completa de GET /maquinas
  * @param sonoffReal true con el driver real (en simulación no se ofrece Apagar)
  * @param onEditar abre el formulario de la máquina
@@ -31,8 +31,12 @@ export default function AccionesMaquina({ maquina, sonoffReal, onEditar, onActua
   }, [abierto]);
 
   const conSonoff = CON_SONOFF && !maquina.solo_fichas;
-  /* Prendida a mano: se ofrece Apagar en vez de Encender. */
-  const ofreceApagar = Boolean(maquina.encendida_manual_at) && Boolean(maquina.device_id) && sonoffReal;
+  /* En uso o prendida a mano, salvo que se sepa el relé apagado en esta carga (Apagar, apagón). */
+  const releApagado = Boolean(maquina.rele_apagado_para) && maquina.rele_apagado_para === maquina.en_uso_desde;
+  const prendida = (maquina.estado === 'en_uso' || Boolean(maquina.encendida_manual_at)) && !releApagado;
+  const ofreceApagar = prendida && Boolean(maquina.device_id) && sonoffReal;
+  /* Con nota en curso: apagar o encender no la suelta ni le toca el cronómetro. */
+  const conNota = maquina.estado === 'en_uso' && !maquina.encendida_manual_at;
 
   /** Corre la acción confirmada; si falla, recoge la máquina con su error. */
   const ejecutar = async () => {
@@ -58,18 +62,24 @@ export default function AccionesMaquina({ maquina, sonoffReal, onEditar, onActua
   const aviso = porConfirmar === 'encender' ? {
     tono: 'aviso',
     titulo: `Encender ${maquina.nombre}`,
-    mensaje: 'La máquina arranca de verdad y se queda encendida hasta que la apagues.',
+    mensaje: maquina.estado === 'en_uso'
+      ? 'Le regresa la corriente. Su nota y su cronómetro no cambian.'
+      : 'La máquina arranca de verdad y se queda encendida hasta que la apagues.',
     puntos: [
-      'Mientras esté encendida queda ocupada: no se va a poder usar en una nota.',
+      maquina.estado !== 'en_uso'
+        && 'Mientras esté encendida queda ocupada: no se va a poder usar en una nota.',
       'Asegúrate de que nadie la esté cargando ni tenga las manos dentro.',
     ],
     textoConfirmar: procesando ? 'Encendiendo…' : 'Encender',
   } : porConfirmar === 'apagar' ? {
     tono: 'aviso',
     titulo: `Apagar ${maquina.nombre}`,
-    mensaje: 'Se le corta la corriente de verdad y vuelve a quedar libre para las notas.',
+    mensaje: conNota
+      ? 'Se le corta la corriente de verdad. Su nota sigue en curso y el cronómetro sigue contando.'
+      : 'Se le corta la corriente de verdad. Si no tiene nota, vuelve a quedar libre; si la tiene, la nota sigue en curso.',
     puntos: [
       'Si tiene ropa lavándose, el ciclo se detiene a la mitad.',
+      conNota && 'Para devolverle la corriente, usa Encender en este mismo menú.',
       'También se ve apagada en la app de eWeLink.',
     ],
     textoConfirmar: procesando ? 'Apagando…' : 'Apagar',

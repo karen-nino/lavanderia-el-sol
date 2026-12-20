@@ -1142,6 +1142,14 @@ export const apagarSonoff = async (req, res) => {
       if (soltada > 0) await cerrarEncendidosManuales(pool, [maq.id]);
     }
 
+    /* Sigue en uso (tiene nota): el menú ofrece Encender en vez de Apagar. */
+    if (apagado.ok) {
+      await pool.query(
+        `UPDATE maquinas SET rele_apagado_para = en_uso_desde WHERE id = $1 AND estado = 'en_uso'`,
+        [id]
+      );
+    }
+
     const actualizada = await guardarEnlace(id, apagado.ok, apagado.motivo);
 
     if (!apagado.ok) {
@@ -1209,6 +1217,7 @@ export const encenderSonoff = async (req, res) => {
           SET encendida_manual_at = NOW(),
               estado       = CASE WHEN estado = 'disponible' THEN 'en_uso'::estado_maquina ELSE estado END,
               en_uso_desde = CASE WHEN estado = 'disponible' THEN NOW() ELSE en_uso_desde END,
+              rele_apagado_para = NULL,
               sonoff_estado = 'enlazada',
               sonoff_detalle = NULL,
               sonoff_motivo = NULL,

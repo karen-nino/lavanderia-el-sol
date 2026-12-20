@@ -44,7 +44,11 @@ vi.mock('../db/pool.js', () => ({
 
       // Los UPDATE del servicio, cada uno reconocible por lo que escribe.
       if (/sonoff_estado = \$1/.test(s)) {
-        filas.maquina = { ...filas.maquina, sonoff_estado: params[0], sonoff_detalle: params[1] };
+        const rele = params[4];
+        filas.maquina = {
+          ...filas.maquina, sonoff_estado: params[0], sonoff_detalle: params[1],
+          ...(rele == null ? {} : { rele_apagado_para: rele ? filas.maquina.en_uso_desde : null }),
+        };
       } else if (/encendida_manual_at = COALESCE/.test(s)) {
         filas.maquina = {
           ...filas.maquina,
@@ -312,6 +316,29 @@ describe('el encendido manual caduca', () => {
     expect(res.estado).toBe('en_uso');
     expect(res.encendida_manual_at).toBeTruthy();
     expect(driver.encender).not.toHaveBeenCalled();
+  });
+
+  it('apagada con nota en curso (Apagar, apagón): anota el relé apagado de esta carga', async () => {
+    // Con eso el menú de la máquina ofrece Encender en vez de Apagar.
+    hayNotaEnCurso = true;
+    const desde = haceHoras(1);
+    filas.maquina = { ...maquinaEnUso('enlazada'), en_uso_desde: desde };
+    driver.estado.mockResolvedValueOnce({ ok: true, estado: 'off' });
+
+    const res = await sincronizarSonoff(1, { reconciliando: true });
+
+    expect(res.rele_apagado_para).toBe(desde);
+    expect(driver.encender).not.toHaveBeenCalled();
+  });
+
+  it('en uso y el relé se lee prendido: se borra la marca de apagado', async () => {
+    const desde = haceHoras(1);
+    filas.maquina = { ...maquinaEnUso('enlazada'), en_uso_desde: desde, rele_apagado_para: desde };
+    driver.estado.mockResolvedValueOnce({ ok: true, estado: 'on' });
+
+    const res = await sincronizarSonoff(1, { reconciliando: true });
+
+    expect(res.rele_apagado_para).toBeNull();
   });
 
   it('caducado pero con una nota usándola: NO la suelta', async () => {
