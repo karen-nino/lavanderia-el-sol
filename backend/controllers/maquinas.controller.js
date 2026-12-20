@@ -1168,9 +1168,11 @@ export const apagarSonoff = async (req, res) => {
 };
 
 /**
- * Encendido manual desde Gestión de Máquinas, sin nota (reanudar tras un
- * apagón, revisarla). Queda 'en_uso' con encendido manual: el barrido la
- * respeta y no se ofrece a notas hasta que se apague o caduque.
+ * Encendido manual desde Gestión de Máquinas (reanudar tras un apagón,
+ * revisarla). Sin nota queda 'en_uso' con encendido manual: el barrido la
+ * respeta y no se ofrece a notas hasta que se apague o caduque. Con una nota
+ * en curso solo recupera la corriente: la nota la mantiene y la apaga al
+ * finalizar, sin marca de encendido manual que la deje prendida después.
  */
 export const encenderSonoff = async (req, res) => {
   const { id } = req.params;
@@ -1213,8 +1215,14 @@ export const encenderSonoff = async (req, res) => {
 
     // Encendido manual: el barrido la respeta y queda 'en_uso'.
     const { rows: upd } = await pool.query(
-      `UPDATE maquinas
-          SET encendida_manual_at = NOW(),
+      `UPDATE maquinas m
+          SET encendida_manual_at = CASE WHEN m.estado = 'en_uso' AND EXISTS (
+                SELECT 1 FROM notas n
+                 WHERE n.estado IN ('EN_ESPERA', 'LAVANDO', 'SECANDO')
+                   AND EXISTS (SELECT 1 FROM nota_cargas nc
+                                WHERE nc.nota_id = n.id
+                                  AND (nc.lavadora_id = m.id OR nc.secadora_id = m.id)))
+                THEN m.encendida_manual_at ELSE NOW() END,
               estado       = CASE WHEN estado = 'disponible' THEN 'en_uso'::estado_maquina ELSE estado END,
               en_uso_desde = CASE WHEN estado = 'disponible' THEN NOW() ELSE en_uso_desde END,
               rele_apagado_para = NULL,
@@ -1228,9 +1236,12 @@ export const encenderSonoff = async (req, res) => {
     );
     await abrirEncendidoManual(pool, maq.id, { origen: 'app', usuarioId: req.user?.id ?? null });
 
+    const conNota = upd[0]?.estado === 'en_uso' && !upd[0]?.encendida_manual_at;
     res.json({
-      message: `${maq.nombre} encendida. Queda ocupada hasta que la apagues; ` +
-               `si nadie lo hace, se libera sola en ${HORAS_ENCENDIDO_MANUAL} h.`,
+      message: conNota
+        ? `${maq.nombre} encendida. Sigue con su nota y su cronómetro; se apaga al finalizarla.`
+        : `${maq.nombre} encendida. Queda ocupada hasta que la apagues; ` +
+          `si nadie lo hace, se libera sola en ${HORAS_ENCENDIDO_MANUAL} h.`,
       maquina: upd[0],
     });
   } catch (err) {
