@@ -14,13 +14,13 @@ const corte = (extra = {}) => ({
 
 describe('mensajeCorteWhatsapp', () => {
   it('va en el orden del corte: ingresos, egresos, desglose esperado y luego el conteo', () => {
-    const m = mensajeCorteWhatsapp(corte({ ventas_desglose: { total: 900, efectivo: 900, transferencia: 0, tarjeta: 0 } }), 'Retiro');
+    const m = mensajeCorteWhatsapp(corte({ ventas_desglose: { total: 1000, efectivo: 1000, transferencia: 0, tarjeta: 0 } }), 'Retiro');
     const pos = ['*INGRESOS*', '_Cómo se cobró_', '*EGRESOS*', '*DESGLOSE ESPERADO*', 'Efectivo contado', 'Sobre:', '*ENTRADAS Y GASTOS*']
       .map((t) => m.indexOf(t));
     expect(pos.every((p) => p >= 0)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
-    expect(m).toContain('*Total ingresos: $1,400.00*\n\n_Cómo se cobró_\nEfectivo: $900.00');
-    expect(m).toContain('*DESGLOSE ESPERADO*\nIngresos: $1,400.00\nEgresos: −$100.00\n--------------------\n*Esperado en caja: $1,300.00*');
+    expect(m).toContain('*Total ingresos: $1,500.00*\n\n_Cómo se cobró_\nEfectivo: $1,000.00');
+    expect(m).toContain('*DESGLOSE ESPERADO*\nIngresos: $1,500.00\nEgresos: −$100.00\n--------------------\n*Esperado en caja: $1,400.00*');
   });
 
   it('lleva cifras, ingresos por concepto, cómo se cobró, egresos y gastos', () => {
