@@ -1,8 +1,8 @@
 /**
  * Corte de caja por WhatsApp (mig. 186): el resumen escrito del corte que se
- * manda por WhatsApp al teléfono de la sucursal. Lleva lo mismo que el JPG del
- * corte y en el mismo orden (cifras, Ingresos, Egresos, entradas y gastos,
- * quién abrió y cerró), con el desglose de lib/desgloseCaja.js.
+ * manda por WhatsApp al teléfono de la sucursal. Va en el orden del corte en
+ * pantalla (Ingresos, Egresos, Desglose esperado y luego el conteo), con las
+ * líneas de lib/desgloseCaja.js; al final, entradas y gastos y quién abrió y cerró.
  */
 
 import { fmtMoneda, fechaLarga } from './exportUtils';
@@ -29,13 +29,17 @@ function renglon(l) {
 /** Raya que separa los renglones del total de la sección. */
 const SEPARADOR = '--------------------';
 
-/** Sección con título en negritas, sus renglones y, tras la raya, su total. */
-function seccion(titulo, lineas, totalLabel, total) {
+/**
+ * Sección con título en negritas, sus renglones y, tras la raya, su total.
+ * `aparte`: { titulo, lineas } informativas que van después del total, como en pantalla.
+ */
+function seccion(titulo, lineas, totalLabel, total, aparte) {
   return [
     '',
     `*${titulo.toUpperCase()}*`,
     ...lineas.map(renglon),
     ...(totalLabel ? [SEPARADOR, `*${totalLabel}: ${fmtMoneda(total)}*`] : []),
+    ...(aparte ? [renglon({ label: aparte.titulo, titulo: true }), ...aparte.lineas.map(renglon)] : []),
   ];
 }
 
@@ -58,17 +62,17 @@ export function mensajeCorteWhatsapp(corte, sucursal) {
     fechaLarga(c.cerrada_at ?? c.abierta_at),
     `${formatHora12(c.abierta_at)} – ${formatHora12(c.cerrada_at)}`,
 
+    ...(d.cajaAparte ? seccion('Caja inicial', [], 'Caja inicial', d.cajaInicial) : []),
+    ...seccion('Ingresos', d.ingresos, d.totalIngresosLabel, d.totalIngresos,
+      d.comoSeCobroDentro ? null : { titulo: 'Cómo se cobró', lineas: d.comoSeCobro }),
+    ...seccion('Egresos', d.egresos, 'Total egresos', d.totalEgresos),
+    ...seccion('Desglose esperado', d.desglose, 'Esperado en caja', d.esperado),
+
     '',
-    `Esperado en caja: *${fmtMoneda(c.esperado)}*`,
     `Efectivo contado: *${c.contado != null ? fmtMoneda(c.contado) : '—'}*`,
     cuadre,
     `Caja final: ${c.caja_final != null ? fmtMoneda(c.caja_final) : '—'}`,
     `Sobre: *${c.sobre != null ? fmtMoneda(c.sobre) : '—'}*`,
-
-    ...(d.cajaAparte ? seccion('Caja inicial', [], 'Caja inicial', d.cajaInicial) : []),
-    ...seccion('Ingresos', d.ingresos, d.totalIngresosLabel, d.totalIngresos),
-    ...(d.comoSeCobroDentro ? [] : seccion('Cómo se cobró', d.comoSeCobro)),
-    ...seccion('Egresos', d.egresos, 'Total egresos', d.totalEgresos),
 
     ...(movs.length
       ? [
