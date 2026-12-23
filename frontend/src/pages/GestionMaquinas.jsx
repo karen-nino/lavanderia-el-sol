@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -244,7 +244,7 @@ export default function GestionMaquinas() {
       .then(lista => {
         setMaquinas(lista);
         const m = editarId != null && lista.find(x => x.id === editarId);
-        if (m) editarMaquina(m);
+        if (m) { desdeUsoRef.current = true; editarMaquina(m); }
       })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
@@ -268,7 +268,15 @@ export default function GestionMaquinas() {
     };
   }, []);
 
-  const cerrarModal = () => setModalOpen(false);
+  /* Si el formulario se abrió desde Información de uso, al cerrarlo se vuelve ahí. */
+  const desdeUsoRef = useRef(false);
+  const cerrarModal = () => {
+    setModalOpen(false);
+    if (desdeUsoRef.current) {
+      desdeUsoRef.current = false;
+      navigate(-1);
+    }
+  };
 
   /** Borra la máquina que se está editando y cierra el formulario. */
   const eliminarMaquina = async () => {
@@ -280,6 +288,8 @@ export default function GestionMaquinas() {
       setPorEliminar(null);
       setModalOpen(false);
       setEditandoId(null);
+      /* Borrada, su Información de uso ya no existe: se queda en Gestión. */
+      desdeUsoRef.current = false;
     } catch (err) {
       setPorEliminar({ procesando: false, error: err.message });
     }
