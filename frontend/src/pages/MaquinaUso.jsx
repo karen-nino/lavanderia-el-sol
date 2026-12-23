@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { etiquetaEstadoNota } from '../lib/estadoNota';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
@@ -223,6 +223,22 @@ export default function MaquinaUso() {
   // Fila completa (Sonoff, encendido a mano) para el menú de opciones.
   const [maquina,    setMaquina]    = useState(null);
   const [sonoffReal, setSonoffReal] = useState(false);
+  /* Respuesta de eWeLink: 'revisando' | 'listo' | 'error'. Sin ella no se ofrece Encender/Apagar. */
+  const [estadoEwelink, setEstadoEwelink] = useState('revisando');
+  const activoRef = useRef(true);
+
+  /** Pregunta si el driver de Sonoff es el real (en simulación la máquina seguiría girando). */
+  const pedirEstadoEwelink = useCallback(() => {
+    api.get('/ewelink/estado')
+      .then(e => {
+        if (!activoRef.current) return;
+        setSonoffReal(Boolean(e) && !e.simulado);
+        setEstadoEwelink('listo');
+      })
+      .catch(() => { if (activoRef.current) setEstadoEwelink('error'); });
+  }, []);
+  /* Reintentar tras un error: vuelve a "revisando" y pregunta otra vez. */
+  const revisarEwelink = () => { setEstadoEwelink('revisando'); pedirEstadoEwelink(); };
 
   useEffect(() => {
     let activo = true;
@@ -233,12 +249,10 @@ export default function MaquinaUso() {
     api.get('/maquinas')
       .then(lista => { if (activo) setMaquina(lista.find(m => String(m.id) === String(id)) ?? null); })
       .catch(() => {});
-    // Apagar solo con el driver real: en simulación la máquina seguiría girando.
-    api.get('/ewelink/estado')
-      .then(e => { if (activo) setSonoffReal(Boolean(e) && !e.simulado); })
-      .catch(() => {});
-    return () => { activo = false; };
-  }, [id]);
+    activoRef.current = true;
+    pedirEstadoEwelink();
+    return () => { activo = false; activoRef.current = false; };
+  }, [id, pedirEstadoEwelink]);
 
   // Cierra el dropdown de fecha al hacer clic fuera.
   useEffect(() => {
@@ -303,7 +317,15 @@ export default function MaquinaUso() {
       <div className="px-6 md:px-8 py-6 max-w-movil md:max-w-7xl mx-auto">
         {/* Encender o apagar, antes de los KPIs (sale aunque no tenga uso). */}
         {/* Lleva su propio margen: si no sale, no deja hueco. */}
-        {maquina && <ControlCorriente maquina={maquina} sonoffReal={sonoffReal} onActualizada={setMaquina} />}
+        {maquina && (
+          <ControlCorriente
+            maquina={maquina}
+            sonoffReal={sonoffReal}
+            estadoEwelink={estadoEwelink}
+            onReintentar={revisarEwelink}
+            onActualizada={setMaquina}
+          />
+        )}
         {loading ? (
           <CargandoPagina />
         ) : error ? (

@@ -12,9 +12,11 @@ const CON_SONOFF = !ES_DEMO;
  * No sale en la demo, en las de fichas ni en las que no tienen Sonoff enlazado.
  * @param maquina fila completa de GET /maquinas
  * @param sonoffReal true con el driver real (en simulación no se ofrece Apagar)
+ * @param estadoEwelink 'revisando' | 'listo' | 'error': hasta 'listo' el botón no se puede tocar
+ * @param onReintentar vuelve a preguntar a eWeLink tras un error
  * @param onActualizada recibe la máquina tras encender o apagar
  */
-export default function ControlCorriente({ maquina, sonoffReal, onActualizada }) {
+export default function ControlCorriente({ maquina, sonoffReal, estadoEwelink = 'listo', onReintentar, onActualizada }) {
   const [porConfirmar, setPorConfirmar] = useState(null); // 'encender' | 'apagar'
   const [procesando, setProcesando] = useState(false);
 
@@ -70,6 +72,9 @@ export default function ControlCorriente({ maquina, sonoffReal, onActualizada })
     textoConfirmar: procesando ? 'Apagando…' : 'Apagar',
   };
 
+  /* Sin saber si eWeLink es real no se sabe qué ofrecer: el botón espera. */
+  const listo = estadoEwelink === 'listo';
+
   /* Qué hace el botón al tocarlo, dicho debajo del estado. */
   const accionTxt = ofreceApagar ? 'toca para apagar' : 'toca para encender';
   const detalleTxt = prendida
@@ -84,8 +89,9 @@ export default function ControlCorriente({ maquina, sonoffReal, onActualizada })
       <button
         type="button"
         onClick={() => setPorConfirmar(ofreceApagar ? 'apagar' : 'encender')}
-        aria-label={ofreceApagar ? 'Apagar' : 'Encender'}
-        className={`w-24 h-24 rounded-full border-[6px] flex items-center justify-center transition-colors active:scale-95 ${
+        disabled={!listo}
+        aria-label={listo ? (ofreceApagar ? 'Apagar' : 'Encender') : 'Revisando conexión'}
+        className={`w-24 h-24 rounded-full border-[6px] flex items-center justify-center transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${
           prendida
             ? 'border-green-500 bg-green-50 text-green-600 shadow-[0_0_0_6px_rgba(34,197,94,.15)]'
             : 'border-gray-200 bg-gray-50 text-gray-400'
@@ -99,7 +105,16 @@ export default function ControlCorriente({ maquina, sonoffReal, onActualizada })
         <p className={`text-base font-semibold ${prendida ? 'text-green-700' : 'text-gray-700'}`}>
           {prendida ? 'Prendida' : 'Apagada'}
         </p>
-        <p className="text-sm text-gray-500">{detalleTxt}</p>
+        {estadoEwelink === 'error' ? (
+          <p className="text-sm text-gray-500">
+            No se pudo revisar eWeLink ·{' '}
+            <button type="button" onClick={onReintentar} className="font-medium text-blue hover:underline">
+              Reintentar
+            </button>
+          </p>
+        ) : (
+          <p className="text-sm text-gray-500">{listo ? detalleTxt : 'Revisando conexión…'}</p>
+        )}
       </div>
 
       {porConfirmar && (
