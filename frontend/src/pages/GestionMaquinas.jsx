@@ -168,6 +168,8 @@ export default function GestionMaquinas() {
   const [desconectando, setDesconectando] = useState(false);
   // Olvidar la cuenta de eWeLink, esperando confirmación.
   const [porConfirmar, setPorConfirmar] = useState(null);
+  /* Eliminar desde el formulario de editar: { procesando, error }. */
+  const [porEliminar, setPorEliminar] = useState(null);
   // Admin: máquina reservada por soltar ({ m, procesando, error }).
   const [porLiberar, setPorLiberar] = useState(null);
   const [filtro, setFiltro] = useState('todos');
@@ -267,6 +269,21 @@ export default function GestionMaquinas() {
   }, []);
 
   const cerrarModal = () => setModalOpen(false);
+
+  /** Borra la máquina que se está editando y cierra el formulario. */
+  const eliminarMaquina = async () => {
+    const id = editandoId;
+    setPorEliminar({ procesando: true, error: '' });
+    try {
+      await api.delete(`/maquinas/${id}`);
+      setMaquinas(prev => prev.filter(m => m.id !== id));
+      setPorEliminar(null);
+      setModalOpen(false);
+      setEditandoId(null);
+    } catch (err) {
+      setPorEliminar({ procesando: false, error: err.message });
+    }
+  };
 
   // Si falla una acción de Sonoff, el backend manda la máquina con su error:
   // se recoge para que la tarjeta lo muestre sin recargar.
@@ -1009,9 +1026,43 @@ export default function GestionMaquinas() {
                   {guardando ? 'Guardando...' : 'Guardar'}
                 </button>
               </div>
+
+              {editandoId != null && (
+                <button
+                  type="button"
+                  onClick={() => setPorEliminar({ procesando: false, error: '' })}
+                  className="w-full flex items-center justify-center gap-2 border border-red-200 text-red-600 font-medium py-3.5 rounded-lg text-base hover:bg-red-50 transition-colors"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  Eliminar máquina
+                </button>
+              )}
             </form>
           </div>
         </div>
+      )}
+
+      {/* Eliminar la máquina que se está editando; va encima del formulario. */}
+      {porEliminar && maqEditando && (
+        <ConfirmacionModal
+          tono="peligro"
+          titulo={`Eliminar ${maqEditando.nombre}`}
+          mensaje="La máquina desaparece del sistema y esto no se puede deshacer."
+          puntos={[
+            // nota_cargas apunta a la máquina con ON DELETE SET NULL.
+            'Las notas que la usaron, incluso las ya cerradas, dejan de decir en qué máquina se lavó.',
+            maqEditando.estado === 'en_uso'
+              && 'Ahora mismo está en uso: la nota que la tiene se queda sin máquina asignada.',
+          ]}
+          textoConfirmar={porEliminar.procesando ? 'Eliminando…' : 'Eliminar'}
+          procesando={porEliminar.procesando}
+          error={porEliminar.error}
+          onClose={() => setPorEliminar(null)}
+          onConfirm={eliminarMaquina}
+        />
       )}
     </div>
   );

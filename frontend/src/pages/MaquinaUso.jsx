@@ -294,7 +294,6 @@ export default function MaquinaUso() {
               sonoffReal={sonoffReal}
               onEditar={() => navigate('/gestion-maquinas', { state: { editarId: maquina.id } })}
               onActualizada={setMaquina}
-              onEliminada={() => navigate('/gestion-maquinas', { replace: true })}
             />
           )}
         </div>

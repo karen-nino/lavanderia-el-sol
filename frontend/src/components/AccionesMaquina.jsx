@@ -8,16 +8,15 @@ const CON_SONOFF = !ES_DEMO;
 
 /**
  * Menú de opciones (⋮) de una máquina, arriba a la derecha de su Información de uso:
- * Editar, Encender o Apagar (si está prendida) y Eliminar.
+ * Editar y Encender o Apagar (si está prendida). Eliminar vive en el formulario de editar.
  * @param maquina fila completa de GET /maquinas
  * @param sonoffReal true con el driver real (en simulación no se ofrece Apagar)
  * @param onEditar abre el formulario de la máquina
  * @param onActualizada recibe la máquina tras encender o apagar
- * @param onEliminada después de borrarla
  */
-export default function AccionesMaquina({ maquina, sonoffReal, onEditar, onActualizada, onEliminada }) {
+export default function AccionesMaquina({ maquina, sonoffReal, onEditar, onActualizada }) {
   const [abierto, setAbierto] = useState(false);
-  const [porConfirmar, setPorConfirmar] = useState(null); // 'encender' | 'apagar' | 'eliminar'
+  const [porConfirmar, setPorConfirmar] = useState(null); // 'encender' | 'apagar'
   const [procesando, setProcesando] = useState(false);
   const menuRef = useRef(null);
 
@@ -42,11 +41,6 @@ export default function AccionesMaquina({ maquina, sonoffReal, onEditar, onActua
   const ejecutar = async () => {
     setProcesando(true);
     try {
-      if (porConfirmar === 'eliminar') {
-        await api.delete(`/maquinas/${maquina.id}`);
-        onEliminada?.();
-        return;
-      }
       const r = await api.post(`/maquinas/${maquina.id}/${porConfirmar}-sonoff`, {});
       if (r?.maquina) onActualizada?.(r.maquina);
       alert(r?.message ?? (porConfirmar === 'apagar' ? 'Orden de apagado enviada.' : 'Orden de encendido enviada.'));
@@ -71,7 +65,7 @@ export default function AccionesMaquina({ maquina, sonoffReal, onEditar, onActua
       'Asegúrate de que nadie la esté cargando ni tenga las manos dentro.',
     ],
     textoConfirmar: procesando ? 'Encendiendo…' : 'Encender',
-  } : porConfirmar === 'apagar' ? {
+  } : {
     tono: 'aviso',
     titulo: `Apagar ${maquina.nombre}`,
     mensaje: conNota
@@ -83,17 +77,6 @@ export default function AccionesMaquina({ maquina, sonoffReal, onEditar, onActua
       'También se ve apagada en la app de eWeLink.',
     ],
     textoConfirmar: procesando ? 'Apagando…' : 'Apagar',
-  } : {
-    tono: 'peligro',
-    titulo: `Eliminar ${maquina.nombre}`,
-    mensaje: 'La máquina desaparece del sistema y esto no se puede deshacer.',
-    puntos: [
-      // nota_cargas apunta a la máquina con ON DELETE SET NULL.
-      'Las notas que la usaron, incluso las ya cerradas, dejan de decir en qué máquina se lavó.',
-      maquina.estado === 'en_uso'
-        && 'Ahora mismo está en uso: la nota que la tiene se queda sin máquina asignada.',
-    ],
-    textoConfirmar: procesando ? 'Eliminando…' : 'Eliminar',
   };
 
   const elegir = (accion) => { setAbierto(false); setPorConfirmar(accion); };
@@ -143,17 +126,6 @@ export default function AccionesMaquina({ maquina, sonoffReal, onEditar, onActua
               {ofreceApagar ? 'Apagar' : 'Encender'}
             </button>
           )}
-          <button
-            role="menuitem"
-            onClick={() => elegir('eliminar')}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left text-sm text-red-600 hover:bg-red-50 transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-            Eliminar
-          </button>
         </div>
       )}
 
