@@ -477,7 +477,7 @@ async function meterFichas(maq) {
     [maq.id]
   );
   if (rows.length === 0) return maq;
-  return mandarFichas(maq, fichasParaArranque(maq));
+  return mandarFichas(maq, fichasParaArranque(maq), { arranque: true });
 }
 
 /**
@@ -521,26 +521,126 @@ async function cortarAntesDeArrancar(maq) {
   }
 }
 
-/** Manda `total` fichas seguidas; si una falla, se detiene y deja el aviso. */
-async function mandarFichas(maq, total) {
+/**
+ * Anota en la máquina las fichas que no entraron, para "Reintentar fichas". Se
+ * suman a las que ya faltaban en esta misma vuelta (Iniciar y Más fichas pueden
+ * fallar los dos); las de otra vuelta se descartan. `sinArrancar`: no entró ni
+ * la primera del arranque, así que la máquina no arrancó.
+ */
+async function anotarFichasPendientes(maqId, faltan, sinArrancar, detalle) {
+  const { rows } = await pool.query(
+    `UPDATE maquinas
+        SET sonoff_estado = 'error', sonoff_detalle = $1, sonoff_motivo = 'fichas_incompletas',
+            sonoff_sync_at = NOW(),
+            fichas_pendientes = CASE WHEN fichas_pendientes_para IS NOT DISTINCT FROM en_uso_desde
+                                     THEN fichas_pendientes ELSE 0 END + $2,
+            fichas_pendientes_arranque = (fichas_pendientes_para IS NOT DISTINCT FROM en_uso_desde
+                                          AND fichas_pendientes_arranque) OR $3,
+            fichas_pendientes_para = en_uso_desde
+      WHERE id = $4 RETURNING *`,
+    [detalle, faltan, sinArrancar, maqId]
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * Manda `total` fichas seguidas; si una falla, se detiene, deja el aviso y anota
+ * las que faltaron. `arranque`: son las del Iniciar (si no entra la primera, la
+ * máquina no arrancó).
+ */
+async function mandarFichas(maq, total, { arranque = false } = {}) {
   console.log(`[sonoff] ${maq.nombre ?? maq.id}: se meten ${total} ficha(s).`);
   for (let i = 1; i <= total; i++) {
     const res = await dispositivos.encender(maq);
     if (!res.ok) {
       console.warn(`[sonoff] ${maq.nombre ?? maq.id}: falló la ficha ${i} de ${total} (${res.motivo}).`);
       if (dispositivos.esSimulacion(maq)) return maq;
-      const { rows: upd } = await pool.query(
-        `UPDATE maquinas SET sonoff_estado = 'error', sonoff_detalle = $1, sonoff_motivo = 'fichas_incompletas',
-                sonoff_sync_at = NOW()
-          WHERE id = $2 RETURNING *`,
-        [`${AVISO_FICHAS} ${i - 1} de ${total} fichas: completa en la máquina. ${resumirMotivo(res.motivo)}`, maq.id]
-      );
-      return upd[0] ?? maq;
+      const detalle = `${AVISO_FICHAS} ${i - 1} de ${total} fichas: un admin puede reintentarlas. ${resumirMotivo(res.motivo)}`;
+      return (await anotarFichasPendientes(maq.id, total - (i - 1), arranque && i === 1, detalle)) ?? maq;
     }
     if (i < total) await esperarMs(PAUSA_ENTRE_FICHAS_MS);
   }
   if (dispositivos.esSimulacion(maq)) return maq;
   return marcar(maq.id, 'enlazada');
+}
+
+/**
+ * "Reintentar fichas" (admin): manda las fichas que no entraron en esta vuelta,
+ * sin cobrar de nuevo. Las reclama con un UPDATE atómico (dos clics no las
+ * mandan dos veces). Si la máquina no había arrancado, su vuelta empieza con la
+ * primera ficha que entra: se recorre en_uso_desde y todo lo que apunta a él.
+ * Si vuelve a fallar, quedan anotadas las que siguen faltando.
+ * @returns {{ maquina: object|null, entraron: number, total: number }|null}
+ *   null si no había fichas por reintentar.
+ */
+export async function reintentarFichas(maquinaId) {
+  const { rows } = await pool.query(
+    `WITH prev AS (
+       SELECT id, fichas_pendientes AS total, fichas_pendientes_arranque AS sin_arrancar
+         FROM maquinas WHERE id = $1 FOR UPDATE
+     )
+     UPDATE maquinas m
+        SET fichas_pendientes = 0, fichas_pendientes_arranque = FALSE
+       FROM prev
+      WHERE m.id = prev.id AND m.estado = 'en_uso' AND m.en_uso_desde IS NOT NULL
+        AND m.fichas_pendientes > 0 AND m.fichas_pendientes_para = m.en_uso_desde
+      RETURNING m.*, prev.total, prev.sin_arrancar`,
+    [maquinaId]
+  );
+  if (rows.length === 0) return null;
+  const maq = rows[0];
+  const total = Number(maq.total);
+  console.log(`[sonoff] ${maq.nombre ?? maq.id}: se reintentan ${total} ficha(s).`);
+
+  let entraron = 0;
+  let primera = null;
+  let motivo = null;
+  for (let i = 1; i <= total; i++) {
+    const res = await dispositivos.encender(maq);
+    if (!res.ok) { motivo = res.motivo; break; }
+    if (!primera) primera = new Date();
+    entraron++;
+    if (i < total) await esperarMs(PAUSA_ENTRE_FICHAS_MS);
+  }
+
+  /* No había arrancado y ya entró una: la vuelta empieza ahí (cronómetro, tope y marcas).
+     Se compara dentro de la base: la fecha pasada por JS pierde los microsegundos. */
+  if (maq.sin_arrancar && primera) {
+    await pool.query(
+      `UPDATE nota_cargas nc
+          SET lavadora_iniciada_at = CASE WHEN nc.lavadora_id = m.id AND nc.lavadora_iniciada_at = m.en_uso_desde
+                                          THEN $2::timestamptz ELSE nc.lavadora_iniciada_at END,
+              secadora_iniciada_at = CASE WHEN nc.secadora_id = m.id AND nc.secadora_iniciada_at = m.en_uso_desde
+                                          THEN $2::timestamptz ELSE nc.secadora_iniciada_at END
+         FROM maquinas m
+        WHERE m.id = $1 AND m.en_uso_desde = m.fichas_pendientes_para
+          AND ((nc.lavadora_id = m.id AND nc.lavadora_iniciada_at = m.en_uso_desde)
+            OR (nc.secadora_id = m.id AND nc.secadora_iniciada_at = m.en_uso_desde))`,
+      [maq.id, primera]
+    );
+    await pool.query(
+      `UPDATE maquinas
+          SET en_uso_desde = $2::timestamptz,
+              fichas_para_uso = CASE WHEN fichas_para_uso = en_uso_desde THEN $2::timestamptz ELSE fichas_para_uso END,
+              rele_apagado_para = CASE WHEN rele_apagado_para = en_uso_desde THEN $2::timestamptz ELSE rele_apagado_para END,
+              arranque_cortado_para = CASE WHEN arranque_cortado_para = en_uso_desde THEN $2::timestamptz ELSE arranque_cortado_para END,
+              fichas_pendientes_para = $2::timestamptz
+        WHERE id = $1 AND en_uso_desde = fichas_pendientes_para`,
+      [maq.id, primera]
+    );
+  }
+
+  let maquina;
+  if (entraron < total) {
+    console.warn(`[sonoff] ${maq.nombre ?? maq.id}: al reintentar entraron ${entraron} de ${total} ficha(s) (${motivo}).`);
+    const detalle = `${AVISO_FICHAS} ${entraron} de ${total} fichas: un admin puede reintentarlas. ${resumirMotivo(motivo)}`;
+    maquina = await anotarFichasPendientes(maq.id, total - entraron, Boolean(maq.sin_arrancar) && !primera, detalle);
+  } else {
+    maquina = dispositivos.esSimulacion(maq)
+      ? (await pool.query('SELECT * FROM maquinas WHERE id = $1', [maq.id])).rows[0]
+      : await marcar(maq.id, 'enlazada');
+  }
+  return { maquina, entraron, total };
 }
 
 /**

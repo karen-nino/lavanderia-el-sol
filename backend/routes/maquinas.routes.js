@@ -20,6 +20,7 @@ import {
   masTiempo,
   otraFicha,
   revisarSonoff,
+  reintentarFichasMaquina,
 } from '../controllers/maquinas.controller.js';
 import { liberarMaquinaReservada } from '../controllers/notas.controller.js';
 
@@ -53,5 +54,7 @@ router.patch('/:id/otra-ficha', conCaja, otraFicha);
 router.post('/:id/probar-sonoff', requireAdmin, probarSonoff);
 router.post('/:id/apagar-sonoff', requireAdmin, apagarSonoff);
 router.post('/:id/encender-sonoff', requireAdmin, encenderSonoff);
+// Admin: las fichas que no entraron por el Sonoff (sin volver a cobrar).
+router.post('/:id/reintentar-fichas', requireAdmin, reintentarFichasMaquina);
 
 export default router;

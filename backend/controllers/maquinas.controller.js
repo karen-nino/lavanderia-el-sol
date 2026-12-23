@@ -18,6 +18,7 @@ import {
   opcionesMasTiempo,
   programaTerminado,
   meterFichasExtra,
+  reintentarFichas,
 } from '../services/sincronizarSonoff.js';
 import { esAdmin, esAdminMain } from '../middleware/roles.js';
 import { recalcularPrecioTotal, respondioCorteCerrado } from './notas.controller.js';
@@ -1683,5 +1684,40 @@ export const revisarSonoff = async (req, res) => {
   } catch (err) {
     console.error('revisarSonoff error:', err);
     res.status(500).json({ message: 'No se pudieron revisar los Sonoff.' });
+  }
+};
+
+/**
+ * POST /maquinas/:id/reintentar-fichas (admin): manda por el Sonoff las fichas
+ * que no entraron en esta vuelta (eWeLink no contestó al Iniciar o en Más
+ * fichas). No cobra nada: el cobro ya se hizo al pedirlas.
+ */
+export const reintentarFichasMaquina = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const { rows } = await pool.query(
+      'SELECT id, nombre, device_id FROM maquinas WHERE id = $1 AND sucursal = $2',
+      [id, req.sucursal]
+    );
+    if (rows.length === 0) return res.status(404).json({ message: 'Máquina no encontrada.' });
+    const maq = rows[0];
+    if (!dispositivos.tieneDispositivo(maq)) {
+      return res.status(400).json({ message: `${maq.nombre} no tiene Sonoff: no se le pueden mandar fichas.` });
+    }
+    const r = await reintentarFichas(maq.id);
+    if (!r) {
+      return res.status(409).json({ message: `${maq.nombre} no tiene fichas por reintentar en esta vuelta.` });
+    }
+    const { maquina, entraron, total } = r;
+    if (entraron < total) {
+      return res.status(502).json({
+        message: `Entraron ${entraron} de ${total} fichas. ${maquina?.sonoff_detalle ?? ''}`.trim(),
+        maquina,
+      });
+    }
+    res.json({ message: `Entraron las ${total} fichas en ${maq.nombre}.`, maquina });
+  } catch (err) {
+    console.error('reintentarFichasMaquina error:', err);
+    res.status(500).json({ message: 'No se pudieron reintentar las fichas. Intenta de nuevo.' });
   }
 };

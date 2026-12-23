@@ -74,6 +74,15 @@ const pastillaSonoff = (m) => {
   return 'error';
 };
 
+/**
+ * Fichas que no entraron por el Sonoff en la vuelta que corre (0 si no hay o
+ * son de otra vuelta). Solo con la máquina en uso.
+ */
+const fichasPorReintentar = (m) => {
+  if (m.estado !== 'en_uso' || !(m.fichas_pendientes > 0) || !m.en_uso_desde || !m.fichas_pendientes_para) return 0;
+  return new Date(m.fichas_pendientes_para).getTime() === new Date(m.en_uso_desde).getTime() ? m.fichas_pendientes : 0;
+};
+
 /** Texto bajo la pastilla: el motivo del último fallo o qué significa el estado. */
 const sonoffExplicacion = (m) => {
   // Ocupada sin nota: alguien la prendió a mano (botón o eWeLink).
@@ -172,6 +181,8 @@ export default function GestionMaquinas() {
   const [porEliminar, setPorEliminar] = useState(null);
   // Admin: máquina reservada por soltar ({ m, procesando, error }).
   const [porLiberar, setPorLiberar] = useState(null);
+  /* Admin: fichas que no entraron por el Sonoff, por reintentar ({ m, procesando, error }). */
+  const [porReintentar, setPorReintentar] = useState(null);
   const [filtro, setFiltro] = useState('todos');
   const [cuentaSonoff, setCuentaSonoff] = useState(null);
   const [conectando, setConectando] = useState(false);
@@ -337,6 +348,21 @@ export default function GestionMaquinas() {
   };
 
   // La advertencia la pone el modal.
+  /** Manda otra vez las fichas de `porReintentar` que no entraron (sin cobrar). */
+  const reintentarFichas = async () => {
+    const { m } = porReintentar;
+    setPorReintentar(p => ({ ...p, procesando: true, error: '' }));
+    try {
+      const r = await api.post(`/maquinas/${m.id}/reintentar-fichas`, {});
+      if (r?.maquina) setMaquinas(prev => prev.map(x => x.id === m.id ? { ...x, ...r.maquina } : x));
+      setPorReintentar(null);
+      alert(r?.message ?? 'Entraron las fichas.');
+    } catch (err) {
+      if (err?.data?.maquina) setMaquinas(prev => prev.map(x => x.id === m.id ? { ...x, ...err.data.maquina } : x));
+      setPorReintentar(p => p && { ...p, procesando: false, error: err.message });
+    }
+  };
+
   /** Suelta la máquina de `porLiberar` de su nota; con `finalizar`, cierra también la nota. */
   const liberarReservada = async (finalizar) => {
     const { m } = porLiberar;
@@ -717,6 +743,16 @@ export default function GestionMaquinas() {
                       {sonoffExplicacion(m) && (
                         <p className="mt-1 text-[11px] leading-snug text-gray-500">{sonoffExplicacion(m)}</p>
                       )}
+                      {/* eWeLink no contestó al meter las fichas: el admin las manda otra vez. */}
+                      {fichasPorReintentar(m) > 0 && (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); setPorReintentar({ m, procesando: false, error: '' }); }}
+                          className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-blue hover:text-blue-700 hover:underline underline-offset-2"
+                        >
+                          Reintentar {fichasPorReintentar(m) === 1 ? '1 ficha' : `${fichasPorReintentar(m)} fichas`}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -740,6 +776,25 @@ export default function GestionMaquinas() {
             await handleDesconectarSonoff();
             setPorConfirmar(null);
           }}
+        />
+      )}
+
+      {/* Reintentar las fichas que no entraron por el Sonoff. */}
+      {porReintentar && (
+        <ConfirmacionModal
+          tono="aviso"
+          titulo={`Reintentar fichas en ${porReintentar.m.nombre}`}
+          mensaje={`Se le mandan por el Sonoff ${fichasPorReintentar(porReintentar.m) === 1 ? 'la ficha que no entró' : `las ${fichasPorReintentar(porReintentar.m)} fichas que no entraron`}. No se cobra nada de nuevo.`}
+          puntos={[
+            porReintentar.m.fichas_pendientes_arranque
+              && 'La máquina no había arrancado: arranca con la primera ficha y su cronómetro empieza desde ahí.',
+            'Asegúrate de que la ropa ya esté adentro y la puerta cerrada.',
+          ]}
+          textoConfirmar={porReintentar.procesando ? 'Mandando…' : 'Mandar fichas'}
+          procesando={porReintentar.procesando}
+          error={porReintentar.error}
+          onClose={() => setPorReintentar(null)}
+          onConfirm={reintentarFichas}
         />
       )}
 
