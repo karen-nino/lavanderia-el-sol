@@ -228,10 +228,6 @@ function Apertura({ data, onAbrir }) {
 
 // ── Movimientos ─────────────────────────────────────────────
 function Movimientos({ data, onChange }) {
-  const { usuario } = useAuth();
-  // El empleado solo registra gastos; las entradas son de admin (el servidor
-  // también lo exige).
-  const puedeEntrada = esAdminFn(usuario?.rol);
   const [tipo, setTipo] = useState('salida');
   const [concepto, setConcepto] = useState('');
   const [monto, setMonto] = useState('');
@@ -274,7 +270,7 @@ function Movimientos({ data, onChange }) {
         <div className="flex gap-2">
           {[
             { id: 'salida',  label: 'Gasto' },   // en la base sigue siendo 'salida'
-            ...(puedeEntrada ? [{ id: 'entrada', label: 'Entrada' }] : []),
+            { id: 'entrada', label: 'Entrada' },
           ].map((t) => (
             <button
               key={t.id} type="button" onClick={() => setTipo(t.id)}
@@ -325,9 +321,7 @@ function Movimientos({ data, onChange }) {
           </h2>
           {movimientos.length > 0 && (
             <p className="hidden md:flex items-center gap-6 text-sm text-gray-600">
-              {puedeEntrada && (
-                <span>Entradas <span className="ml-1 text-base font-semibold text-green-700 tabular-nums">+{fmt(totalEntradas)}</span></span>
-              )}
+              <span>Entradas <span className="ml-1 text-base font-semibold text-green-700 tabular-nums">+{fmt(totalEntradas)}</span></span>
               <span>Gastos <span className="ml-1 text-base font-semibold text-red-600 tabular-nums">−{fmt(totalGastos)}</span></span>
             </p>
           )}
