@@ -302,11 +302,8 @@ export default function MaquinaUso() {
       {/* Contenido */}
       <div className="px-6 md:px-8 py-6 max-w-movil md:max-w-7xl mx-auto">
         {/* Encender o apagar, antes de los KPIs (sale aunque no tenga uso). */}
-        {maquina && (
-          <div className="mb-6">
-            <ControlCorriente maquina={maquina} sonoffReal={sonoffReal} onActualizada={setMaquina} />
-          </div>
-        )}
+        {/* Lleva su propio margen: si no sale, no deja hueco. */}
+        {maquina && <ControlCorriente maquina={maquina} sonoffReal={sonoffReal} onActualizada={setMaquina} />}
         {loading ? (
           <CargandoPagina />
         ) : error ? (

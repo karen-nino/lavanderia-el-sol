@@ -9,7 +9,7 @@ const CON_SONOFF = !ES_DEMO;
 /**
  * Sección de Información de uso, antes de los KPIs, para prender o apagar la
  * máquina con su Sonoff: dice si está prendida y ofrece Apagar o Encender.
- * No sale en la demo ni en las máquinas de fichas.
+ * No sale en la demo, en las de fichas ni en las que no tienen Sonoff enlazado.
  * @param maquina fila completa de GET /maquinas
  * @param sonoffReal true con el driver real (en simulación no se ofrece Apagar)
  * @param onActualizada recibe la máquina tras encender o apagar
@@ -25,7 +25,8 @@ export default function ControlCorriente({ maquina, sonoffReal, onActualizada })
   /* Con nota en curso: apagar o encender no la suelta ni le toca el cronómetro. */
   const conNota = maquina.estado === 'en_uso' && !maquina.encendida_manual_at;
 
-  if (!CON_SONOFF || maquina.solo_fichas) return null;
+  /* Sin Sonoff enlazado no hay qué prender: la sección no sale. */
+  if (!CON_SONOFF || maquina.solo_fichas || !maquina.device_id) return null;
 
   /** Corre la acción confirmada; si falla, recoge la máquina con su error. */
   const ejecutar = async () => {
@@ -78,7 +79,7 @@ export default function ControlCorriente({ maquina, sonoffReal, onActualizada })
       : accionTxt.charAt(0).toUpperCase() + accionTxt.slice(1);
 
   return (
-    <section className="bg-white rounded-xl border border-gray-100 shadow-sm px-5 py-6 flex flex-col items-center gap-3">
+    <section className="mb-6 bg-white rounded-xl border border-gray-100 shadow-sm px-5 py-6 flex flex-col items-center gap-3">
       {/* Primero el botón; su aro dice si está prendida (verde) o apagada (gris). */}
       <button
         type="button"
