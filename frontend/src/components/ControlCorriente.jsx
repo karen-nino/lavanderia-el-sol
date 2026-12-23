@@ -90,8 +90,8 @@ export default function ControlCorriente({ maquina, sonoffReal, onActualizada })
         onClick={() => setPorConfirmar(ofreceApagar ? 'apagar' : 'encender')}
         className={`flex items-center justify-center gap-2 py-3.5 px-6 rounded-lg text-base font-medium transition-colors md:min-w-[12rem] ${
           ofreceApagar
-            ? 'border border-red-200 text-red-600 hover:bg-red-50'
-            : 'bg-blue text-white hover:opacity-90'
+            ? 'bg-red-600 text-white hover:bg-red-700'
+            : 'bg-green-600 text-white hover:bg-green-700'
         }`}
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
