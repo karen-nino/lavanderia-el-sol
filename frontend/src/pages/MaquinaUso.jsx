@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import SucursalBar from '../components/SucursalBar';
 import AccionesMaquina from '../components/AccionesMaquina';
+import ControlCorriente from '../components/ControlCorriente';
 import { fmtEncendida, fmtEncendidaConTope, horarioCiclo } from '../lib/tiempoEncendida';
 import CargandoPagina from '../components/CargandoPagina';
 
@@ -290,10 +291,7 @@ export default function MaquinaUso() {
 
           {maquina && (
             <AccionesMaquina
-              maquina={maquina}
-              sonoffReal={sonoffReal}
               onEditar={() => navigate('/gestion-maquinas', { state: { editarId: maquina.id } })}
-              onActualizada={setMaquina}
             />
           )}
         </div>
@@ -303,6 +301,12 @@ export default function MaquinaUso() {
 
       {/* Contenido */}
       <div className="px-6 md:px-8 py-6 max-w-movil md:max-w-7xl mx-auto">
+        {/* Encender o apagar, antes de los KPIs (sale aunque no tenga uso). */}
+        {maquina && (
+          <div className="mb-6">
+            <ControlCorriente maquina={maquina} sonoffReal={sonoffReal} onActualizada={setMaquina} />
+          </div>
+        )}
         {loading ? (
           <CargandoPagina />
         ) : error ? (
