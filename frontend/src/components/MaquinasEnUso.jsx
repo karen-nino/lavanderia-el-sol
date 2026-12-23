@@ -1,5 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { esAdmin } from '../lib/roles';
 import { api } from '../lib/api';
 import MachineCard from './MachineCard';
 import MaquinaCicloOverlay from './MaquinaCicloOverlay';
@@ -63,6 +65,9 @@ function formatTranscurrido(totalSegundos) {
  */
 const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onCountChange, onErrorRefresco, layout = 'grid' }, ref) {
   const navigate = useNavigate();
+  const { usuario } = useAuth();
+  /* El admin toca el nombre de la máquina y ve su uso. */
+  const verUso = esAdmin(usuario?.rol) ? (m) => navigate(`/gestion-maquinas/${m.id}/uso`) : undefined;
   const [notas, setNotas]       = useState([]);
   const [maquinas, setMaquinas] = useState([]);
   const [tiempos, setTiempos]   = useState({ chica: 30, mediana: 30, grande: 30, jumbo: 45, secadora: 30 });
@@ -507,6 +512,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
         otroCicloEnCurso={otroCicloEnCurso === String(m.id)}
         errorOtroCiclo={errorOtroCiclo?.id === String(m.id) ? errorOtroCiclo.mensaje : null}
         onClick={notaRel ? () => navigate(`/notas/${notaRel.id}`) : undefined}
+        onNombreClick={verUso}
       />
     );
   };

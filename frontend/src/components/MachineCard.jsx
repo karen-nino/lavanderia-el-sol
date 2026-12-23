@@ -15,9 +15,20 @@ function formatearCliente(nombre, apellido) {
   return `${n} ${a[0].toUpperCase()}.`;
 }
 
-/** Nombre de la máquina en la cabecera de la tarjeta. */
-function NombreMaquina({ maquina, className }) {
-  return <span className={className}>{maquina.nombre}</span>;
+/** Nombre de la máquina en la cabecera; con `onNombreClick`, un botón que lleva a su uso. */
+function NombreMaquina({ maquina, className, onNombreClick }) {
+  if (!onNombreClick) return <span className={className}>{maquina.nombre}</span>;
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); onNombreClick(maquina); }}
+      onKeyDown={(e) => e.stopPropagation()}
+      aria-label={`Ver el uso de ${maquina.nombre}`}
+      className={`${className} hover:underline underline-offset-4 focus:outline-none focus-visible:underline`}
+    >
+      {maquina.nombre}
+    </button>
+  );
 }
 
 export default function MachineCard({
@@ -29,6 +40,7 @@ export default function MachineCard({
   otroCicloEnCurso = false,
   errorOtroCiclo = null,
   onClick,
+  onNombreClick,
 }) {
   const folioTxt    = nota?.folio
     ? `#${String(nota.folio).split('-')[0]}`
@@ -89,7 +101,7 @@ export default function MachineCard({
     return (
       <div {...containerProps} className={`rounded-card bg-white shadow-card overflow-hidden ${interactivoCls}`}>
         <div className={`${headerCls} ${header.cls}`}>
-          <NombreMaquina maquina={maquina} className={nombreCls} />
+          <NombreMaquina maquina={maquina} className={nombreCls} onNombreClick={onNombreClick} />
         </div>
         <div className="px-card-pad pt-5 pb-6 flex flex-col items-center gap-4">
           <CircularTimer progress={0} label="00:00" />
@@ -103,7 +115,7 @@ export default function MachineCard({
     return (
       <div {...containerProps} className={`rounded-card bg-white shadow-card overflow-hidden ${interactivoCls}`}>
         <div className={`${headerCls} ${header.cls}`}>
-          <NombreMaquina maquina={maquina} className={nombreCls} />
+          <NombreMaquina maquina={maquina} className={nombreCls} onNombreClick={onNombreClick} />
         </div>
         <div className="px-card-pad pt-5 pb-6 flex flex-col items-center gap-4">
           <div className="w-28 h-28 rounded-pill bg-light-red flex items-center justify-center">
@@ -150,7 +162,7 @@ export default function MachineCard({
         className={`rounded-card ${c.fondo} ${c.aro} shadow-card overflow-hidden ring-2 ring-inset ${interactivoCls}`}
       >
         <div className={`${headerCls} ${c.cabecera} text-white`}>
-          <NombreMaquina maquina={maquina} className={nombreCls} />
+          <NombreMaquina maquina={maquina} className={nombreCls} onNombreClick={onNombreClick} />
         </div>
         <div className="px-card-pad pt-5 pb-6 flex flex-col items-center gap-3">
           <p className={`text-card-title ${c.titulo} text-center uppercase tracking-wide`}>
@@ -187,7 +199,7 @@ export default function MachineCard({
         className={`rounded-card bg-light-green ring-green shadow-card overflow-hidden ring-2 ring-inset ${interactivoCls}`}
       >
         <div className={`${headerCls} bg-green text-white`}>
-          <NombreMaquina maquina={maquina} className={nombreCls} />
+          <NombreMaquina maquina={maquina} className={nombreCls} onNombreClick={onNombreClick} />
         </div>
         <div className="px-card-pad pt-5 pb-6 flex flex-col items-center gap-3">
           <p className="text-card-title text-green text-center uppercase tracking-wide">
@@ -224,7 +236,7 @@ export default function MachineCard({
     return (
       <div {...containerProps} className={`rounded-card bg-white shadow-card overflow-hidden ${interactivoCls}`}>
         <div className={`${headerCls} ${esSecadoraCrono ? 'bg-red text-white' : header.cls}`}>
-          <NombreMaquina maquina={maquina} className={nombreCls} />
+          <NombreMaquina maquina={maquina} className={nombreCls} onNombreClick={onNombreClick} />
         </div>
         <div className="px-card-pad pt-5 pb-6 flex flex-col items-center gap-3">
           <CircularTimer
@@ -268,7 +280,7 @@ export default function MachineCard({
   return (
     <div {...containerProps} className={`rounded-card bg-white shadow-card overflow-hidden ${interactivoCls}`}>
       <div className={`${headerCls} ${esSecadora ? 'bg-red text-white' : header.cls}`}>
-        <NombreMaquina maquina={maquina} className={nombreCls} />
+        <NombreMaquina maquina={maquina} className={nombreCls} onNombreClick={onNombreClick} />
       </div>
       <div className="px-card-pad pt-5 pb-6 flex flex-col items-center gap-4">
         <CircularTimer

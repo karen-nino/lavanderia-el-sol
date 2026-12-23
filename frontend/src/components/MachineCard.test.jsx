@@ -312,4 +312,25 @@ describe('MachineCard', () => {
       expect(screen.getByText(/se finaliza sola/)).toBeInTheDocument();
     });
   });
+
+  it('con onNombreClick, tocar el nombre lleva al uso y no abre la nota', async () => {
+    const onNombreClick = vi.fn();
+    const onClick = vi.fn();
+    render(
+      <MachineCard
+        maquina={{ id: 7, nombre: 'L1 SAM', estado: 'en_uso' }}
+        nota={{ id: 1, folio: '0762', tipo_servicio: 'AUTOSERVICIO' }}
+        onClick={onClick}
+        onNombreClick={onNombreClick}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Ver el uso de L1 SAM' }));
+    expect(onNombreClick).toHaveBeenCalledWith(expect.objectContaining({ id: 7 }));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('sin onNombreClick, el nombre es solo texto', () => {
+    render(<MachineCard maquina={{ nombre: 'L1', estado: 'disponible' }} />);
+    expect(screen.queryByRole('button', { name: /Ver el uso/ })).toBeNull();
+  });
 });
