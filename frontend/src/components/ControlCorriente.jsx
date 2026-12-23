@@ -69,36 +69,37 @@ export default function ControlCorriente({ maquina, sonoffReal, onActualizada })
     textoConfirmar: procesando ? 'Apagando…' : 'Apagar',
   };
 
-  const estadoTxt = prendida
-    ? (conNota ? 'Prendida · en uso con una nota' : 'Prendida a mano')
-    : (releApagado ? 'Apagada · su nota sigue en curso' : 'Apagada');
+  /* Qué hace el botón al tocarlo, dicho debajo del estado. */
+  const accionTxt = ofreceApagar ? 'toca para apagar' : 'toca para encender';
+  const detalleTxt = prendida
+    ? `${conNota ? 'En uso con una nota' : 'Prendida a mano'} · ${accionTxt}`
+    : releApagado
+      ? `Su nota sigue en curso · ${accionTxt}`
+      : accionTxt.charAt(0).toUpperCase() + accionTxt.slice(1);
 
   return (
-    <section className="bg-white rounded-xl border border-gray-100 shadow-sm px-5 py-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div className="flex items-center gap-3 min-w-0">
-        <span
-          aria-hidden="true"
-          className={`w-3 h-3 rounded-full flex-shrink-0 ${prendida ? 'bg-green-500' : 'bg-gray-300'}`}
-        />
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-gray-800">Corriente</h2>
-          <p className="text-sm text-gray-500">{estadoTxt}</p>
-        </div>
-      </div>
+    <section className="bg-white rounded-xl border border-gray-100 shadow-sm px-5 py-6 flex flex-col items-center gap-3">
+      {/* Primero el botón; su aro dice si está prendida (verde) o apagada (gris). */}
       <button
         type="button"
         onClick={() => setPorConfirmar(ofreceApagar ? 'apagar' : 'encender')}
-        className={`flex items-center justify-center gap-2 py-3.5 px-6 rounded-lg text-base font-medium transition-colors md:min-w-[12rem] ${
-          ofreceApagar
-            ? 'bg-red-600 text-white hover:bg-red-700'
-            : 'bg-green-600 text-white hover:bg-green-700'
+        aria-label={ofreceApagar ? 'Apagar' : 'Encender'}
+        className={`w-24 h-24 rounded-full border-[6px] flex items-center justify-center transition-colors active:scale-95 ${
+          prendida
+            ? 'border-green-500 bg-green-50 text-green-600 shadow-[0_0_0_6px_rgba(34,197,94,.15)]'
+            : 'border-gray-200 bg-gray-50 text-gray-400'
         }`}
       >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v9m6.36-6.36a9 9 0 11-12.72 0" />
         </svg>
-        {ofreceApagar ? 'Apagar' : 'Encender'}
       </button>
+      <div className="text-center">
+        <p className={`text-base font-semibold ${prendida ? 'text-green-700' : 'text-gray-700'}`}>
+          {prendida ? 'Prendida' : 'Apagada'}
+        </p>
+        <p className="text-sm text-gray-500">{detalleTxt}</p>
+      </div>
 
       {porConfirmar && (
         <ConfirmacionModal
