@@ -615,6 +615,10 @@ export const getUsoMaquina = async (req, res) => {
           ...b._mostrador.map((m) => ({ nombre: m.referencia ? `Mostrador · ${m.referencia}` : 'Mostrador', folios: [m.folio] })),
           ...[...b._clientesReg.values()].map((cl) => ({ nombre: cl.nombre, folios: cl.folios })),
         ];
+        /* Ciclos del más reciente al más antiguo, por la hora en que arrancaron. */
+        const cargas = [...b._cargas].sort((x, y) =>
+          (y.inicio_at ? new Date(y.inicio_at).getTime() : Infinity)
+          - (x.inicio_at ? new Date(x.inicio_at).getTime() : Infinity) || 0);
         return {
           fecha:     b.fecha,
           usos:      b._usos.length,
@@ -623,7 +627,7 @@ export const getUsoMaquina = async (req, res) => {
           empleados: empleados.length,
           clientes:  clientes.length,
           manual:    b._manual.length,
-          detalle:   { usos: b._usos, cargas: b._cargas, empleados, clientes, manual: b._manual },
+          detalle:   { usos: b._usos, cargas, empleados, clientes, manual: b._manual },
         };
       });
 
