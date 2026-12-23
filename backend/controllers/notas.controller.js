@@ -305,6 +305,21 @@ async function liberarMaquinasDeNota(client, notaId) {
       WHERE id = ANY($1) AND estado = 'en_uso'`,
     [ids]
   );
+  /* La carga suelta la máquina que ya corrió, como al Finalizar: queda como usada y el
+     hueco libre para Relavar o Más secado. */
+  await client.query(
+    `UPDATE nota_cargas
+        SET lavadora_usada_id = CASE WHEN lavadora_iniciada_at IS NOT NULL AND lavadora_id IS NOT NULL
+                                     THEN lavadora_id ELSE lavadora_usada_id END,
+            lavadora_id       = CASE WHEN lavadora_iniciada_at IS NOT NULL THEN NULL ELSE lavadora_id END,
+            secadora_usada_id = CASE WHEN secadora_iniciada_at IS NOT NULL AND secadora_id IS NOT NULL
+                                     THEN secadora_id ELSE secadora_usada_id END,
+            secadora_id       = CASE WHEN secadora_iniciada_at IS NOT NULL THEN NULL ELSE secadora_id END
+      WHERE nota_id = $1
+        AND ((lavadora_id IS NOT NULL AND lavadora_iniciada_at IS NOT NULL)
+          OR (secadora_id IS NOT NULL AND secadora_iniciada_at IS NOT NULL))`,
+    [notaId]
+  );
 }
 
 /**

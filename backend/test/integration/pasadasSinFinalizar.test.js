@@ -55,6 +55,11 @@ describe('el uso de la máquina se cierra aunque nadie le dé Finalizar', () => 
     const { lav, nota } = await lavando();
     await api('patch', `/api/notas/${nota}/estado`, { estado: 'LISTA' }).expect(200);
     expect((await pasadaDe(lav)).finalizada_at).not.toBeNull();
+    // La carga la suelta como al Finalizar: queda usada y el hueco libre (Relavar, Más secado).
+    const { rows: [carga] } = await pool.query(
+      'SELECT lavadora_id, lavadora_usada_id FROM nota_cargas WHERE nota_id = $1', [nota]);
+    expect(carga.lavadora_id).toBeNull();
+    expect(carga.lavadora_usada_id).toBe(lav);
   });
 
   it('al arrancar la secadora con la lavadora todavía en uso', async () => {
