@@ -134,7 +134,7 @@ export default function MiPerfil() {
       {errorModal}
 
       {/* ── Vista móvil ── */}
-      <form onSubmit={handleGuardar} className="md:hidden min-h-full bg-gray-50">
+      <form onSubmit={handleGuardar} className="md:hidden min-h-full bg-app">
         <div className="bg-white border-b-2 border-gray-200">
           <div className="max-w-movil mx-auto px-6 pt-10 pb-4 flex items-center gap-2">
             <Link
@@ -199,7 +199,7 @@ export default function MiPerfil() {
       </form>
 
       {/* ── Vista escritorio ── */}
-      <form onSubmit={handleGuardar} className="hidden md:block min-h-full bg-gray-50">
+      <form onSubmit={handleGuardar} className="hidden md:block min-h-full bg-app">
         <div className="bg-white border-b-2 border-gray-200">
           <div className="max-w-3xl mx-auto px-8 pt-14 pb-4 flex items-center gap-3">
             <Link

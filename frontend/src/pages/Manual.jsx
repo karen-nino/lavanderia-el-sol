@@ -102,7 +102,7 @@ export default function Manual() {
   };
 
   return (
-    <div className="min-h-full bg-slate-100">
+    <div className="min-h-full bg-app">
       {/* Cabecera */}
       <div className="bg-white border-b-2 border-gray-200 print:border-b-0">
         <div className="max-w-movil md:max-w-5xl mx-auto px-6 pt-10 md:pt-6 pb-4 flex items-center justify-between gap-4">

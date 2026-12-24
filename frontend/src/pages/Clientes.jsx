@@ -389,7 +389,7 @@ export default function Clientes() {
   };
 
   return (
-    <div className="min-h-full bg-slate-100">
+    <div className="min-h-full bg-app">
       {/* Cabecera + búsqueda (sticky) */}
       <div ref={stickyRef} className="sticky top-0 z-20">
         <div className="bg-white border-b-2 border-gray-200">
@@ -414,7 +414,7 @@ export default function Clientes() {
         <SucursalBar />
 
         {/* Búsqueda */}
-        <div className="bg-slate-100 max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-4 pb-2">
+        <div className="bg-app max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-4 pb-2">
           <div className="relative">
             <svg
               className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"

@@ -2296,7 +2296,7 @@ export default function Inventario() {
   );
 
   return (
-    <div className="min-h-full bg-slate-100">
+    <div className="min-h-full bg-app">
 
       {/* Cabecera (barra superior) */}
       <div className="bg-white border-b-2 border-gray-200">

@@ -1669,7 +1669,7 @@ export default function Caja() {
   const anchoMd = 'md:max-w-7xl';
 
   return (
-    <div className="min-h-full bg-slate-100">
+    <div className="min-h-full bg-app">
       {/* Cabecera (barra superior) */}
       <div className="bg-white border-b-2 border-gray-200">
         <div className={`max-w-movil ${anchoMd} mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-start justify-between gap-3`}>

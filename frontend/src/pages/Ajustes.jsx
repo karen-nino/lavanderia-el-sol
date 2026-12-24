@@ -1267,7 +1267,7 @@ const GRUPOS_EMPLEADO = [
 function SeccionEmpleado({ seccion, grupo, mobile, desktop }) {
   return (
     <>
-      <div className="md:hidden min-h-full bg-gray-50">
+      <div className="md:hidden min-h-full bg-app">
         <div className="bg-white border-b-2 border-gray-200">
           <div className="max-w-movil mx-auto px-6 pt-10 pb-4 flex items-center gap-2">
             <Link
@@ -1286,7 +1286,7 @@ function SeccionEmpleado({ seccion, grupo, mobile, desktop }) {
         <div className="max-w-movil mx-auto px-6 py-6 space-y-6">{mobile}</div>
       </div>
 
-      <div className="hidden md:block min-h-full bg-gray-50">
+      <div className="hidden md:block min-h-full bg-app">
         <div className="bg-white border-b-2 border-gray-200">
           <div className="max-w-3xl mx-auto px-8 pt-14 pb-4 flex items-center gap-3">
             <Link
@@ -1342,7 +1342,7 @@ function AjustesEmpleado() {
   return (
     <>
       {/* ── Vista móvil ── */}
-      <div className="md:hidden min-h-full bg-gray-50">
+      <div className="md:hidden min-h-full bg-app">
         <div className="bg-white border-b-2 border-gray-200">
           <div className="max-w-movil mx-auto px-6 pt-10 pb-4 flex flex-col items-start">
             <div className='flex flex-row items-center gap-1'>
@@ -1367,7 +1367,7 @@ function AjustesEmpleado() {
       </div>
 
       {/* ── Vista escritorio ── */}
-      <div className="hidden md:block min-h-full bg-gray-50">
+      <div className="hidden md:block min-h-full bg-app">
         <div className="bg-white border-b-2 border-gray-200">
           <div className="max-w-3xl mx-auto px-8 pt-14 pb-4">
             <h1 className="text-xl font-bold text-gray-900">Ajustes</h1>
@@ -3576,7 +3576,7 @@ function AjustesAdmin() {
       {errorModal}
 
       {/* ── Vista móvil ── */}
-      <div className="md:hidden min-h-full bg-gray-50">
+      <div className="md:hidden min-h-full bg-app">
         {!activeSection ? (
           <>
             <div className="bg-white border-b-2 border-gray-200">
@@ -3674,7 +3674,7 @@ function AjustesAdmin() {
       />
 
       {/* ── Vista escritorio: tarjetas al entrar y la sección a todo lo ancho ── */}
-      <div className="hidden md:block min-h-full bg-gray-50">
+      <div className="hidden md:block min-h-full bg-app">
         <div className="bg-white border-b-2 border-gray-200">
           <div className="max-w-3xl mx-auto px-8 pt-14 pb-4">
             {seccionUrl ? (
