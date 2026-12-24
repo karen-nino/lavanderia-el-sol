@@ -17,6 +17,16 @@ export const getNotificaciones = async (req, res) => {
             SELECT 1 FROM notificacion_descartes d
              WHERE d.notificacion_id = n.id AND d.usuario_id = $2
           )
+          /* «Cobro pendiente» ya resuelto: su nota quedó pagada o se canceló. Las
+             viejas no guardaban el folio: se toma del mensaje. */
+          AND NOT (n.tipo = 'pago_desmarcado' AND COALESCE((
+            SELECT x.estado_pago = 'PAGADO' OR x.estado = 'CANCELADA'
+              FROM notas x
+             WHERE x.sucursal = n.sucursal
+               AND x.folio = COALESCE(n.nota_folio, substring(n.mensaje from '^La nota (\\S+) '))
+               AND x.created_at <= n.created_at
+             ORDER BY x.created_at DESC LIMIT 1
+          ), FALSE))
         ORDER BY n.created_at DESC`,
       [req.sucursal, req.user.id]
     );

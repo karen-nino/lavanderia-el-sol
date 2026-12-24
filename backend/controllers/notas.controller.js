@@ -637,11 +637,11 @@ async function desmarcarPagoPorCambio(client, nota, antes, ahora, usuarioId, suc
     ? `por la diferencia de ${fmt(ahora - antes)}`
     : `(devuelve ${fmt(antes - ahora)} y vuelve a liquidarla)`;
   await client.query(
-    `INSERT INTO notificaciones (tipo, mensaje, usuario_id, sucursal)
-     VALUES ('pago_desmarcado', $1, $2, $3)`,
+    `INSERT INTO notificaciones (tipo, mensaje, nota_folio, usuario_id, sucursal)
+     VALUES ('pago_desmarcado', $1, $2, $3, $4)`,
     [`La nota ${etiqueta} ${sube ? 'subió' : 'bajó'} de ${fmt(antes)} a ${fmt(ahora)} tras un cambio: `
        + `quedó PENDIENTE de cobro ${queHacer}`,
-     usuarioId, sucursal]
+     nota.folio ?? null, usuarioId, sucursal]
   );
 }
 

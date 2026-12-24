@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
-import { limpiarBase, seedSucursal, seedUsuario, seedNotificacion, auth } from '../helpers.js';
+import { pool, limpiarBase, seedSucursal, seedUsuario, seedNotificacion, auth } from '../helpers.js';
 
 let admin;
 
@@ -59,6 +59,41 @@ describe('POST /api/notificaciones/descartar-todas', () => {
     await request(app).post('/api/notificaciones/descartar-todas').set(auth(admin.token)).expect(204);
 
     const res = await request(app).get('/api/notificaciones').set(auth(admin.token));
+    expect(res.body).toHaveLength(0);
+  });
+});
+
+describe('«Cobro pendiente» ya resuelto (caso #0774)', () => {
+  const notaCon = async (folio, estado_pago) => {
+    const { rows } = await pool.query(
+      `INSERT INTO notas (folio, sucursal, usuario_id, tipo_prenda, tipo_servicio, estado, estado_pago, precio_total, created_at)
+       VALUES ($1, 'centro', $3, 'ROPA', 'AUTOSERVICIO', 'LISTA', $2, 87, NOW() - INTERVAL '30 minutes') RETURNING id`,
+      [folio, estado_pago, admin.id]
+    );
+    return rows[0].id;
+  };
+  const pendiente = (folio) => seedNotificacion({
+    tipo: 'pago_desmarcado', sucursal: 'centro',
+    mensaje: `La nota ${folio} subió de $70.00 a $87.00 tras un cambio: quedó PENDIENTE de cobro por la diferencia de $17.00`,
+  });
+
+  it('no sale si la nota ya quedó pagada; sí mientras siga pendiente', async () => {
+    await notaCon('0774', 'PAGADO');
+    await notaCon('0775', 'PENDIENTE');
+    await pendiente('0774');
+    await pendiente('0775');
+    const res = await request(app).get('/api/notificaciones').set(auth(admin.token));
+    expect(res.body.map((n) => n.mensaje.slice(0, 13))).toEqual(['La nota 0775 ']);
+  });
+
+  it('con el folio guardado también se oculta al pagarse', async () => {
+    const id = await notaCon('0776', 'PENDIENTE');
+    const notiId = await pendiente('0776');
+    await pool.query("UPDATE notificaciones SET nota_folio = '0776', mensaje = 'otro texto' WHERE id = $1", [notiId]);
+    let res = await request(app).get('/api/notificaciones').set(auth(admin.token));
+    expect(res.body).toHaveLength(1);
+    await pool.query("UPDATE notas SET estado_pago = 'PAGADO' WHERE id = $1", [id]);
+    res = await request(app).get('/api/notificaciones').set(auth(admin.token));
     expect(res.body).toHaveLength(0);
   });
 });
