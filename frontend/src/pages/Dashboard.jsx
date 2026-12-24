@@ -135,7 +135,7 @@ export default function Dashboard() {
       {/* Sección resumen: KPIs de "Hoy" */}
 
       <div className="space-y-4">
-        <p className="text-section text-grey">Hoy</p>
+        <p className="text-section text-secondary">Hoy</p>
 
         {/* En móvil "Ingresado hoy" va arriba; en escritorio, bajo "Ventas". */}
         <div className="md:hidden">
@@ -188,13 +188,13 @@ export default function Dashboard() {
         <div className="space-y-10">
           {/* Ventas, solo escritorio (en móvil va arriba). */}
           <div className="hidden md:block space-y-4">
-            <p className="text-section text-grey">Ventas</p>
+            <p className="text-section text-secondary">Ventas</p>
             <SalesCard total={ventasHoy} label="Ingresado hoy" to={ventasLink} />
           </div>
 
           {/* space-y-4, como los carruseles, para alinear con Secadoras. */}
           <div className="space-y-4">
-            <p className="text-section text-grey">Caja</p>
+            <p className="text-section text-secondary">Caja</p>
             <div className="space-y-4">
               <CashCutCard />
             </div>

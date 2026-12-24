@@ -38,7 +38,7 @@ function PasadasModal({ maquina, servicio, fecha, onClose }) {
             <h3 className="text-base font-semibold text-primary">
               Ciclos de {maquina.nombre}{servicio && ` · ${servicio === 'auto' ? 'Autoservicio' : 'SPE'}`}
             </h3>
-            <p className="text-sm text-gray-500 truncate">{tipoMaquinaTexto(maquina)} · {fechaLarga(fechaLocalISO(fecha))}</p>
+            <p className="text-sm text-secondary truncate">{tipoMaquinaTexto(maquina)} · {fechaLarga(fechaLocalISO(fecha))}</p>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-600 flex-shrink-0">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -60,7 +60,7 @@ function PasadasModal({ maquina, servicio, fecha, onClose }) {
                 <p className="text-sm text-gray-400 truncate">
                   {[SERVICIO_TEXTO[p.tipo_servicio], p.cliente].filter(Boolean).join(' · ')}
                 </p>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-secondary">
                   {horarioPasada(p)}
                   {p.segundos != null && ` · ${textoDuracion(p.segundos)}`}
                   {p.llego_tope && <span className="text-amber-700"> · al tope</span>}
@@ -118,7 +118,7 @@ export default function ReporteDiarioMaquinas() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-sm text-gray-500 uppercase tracking-wide">
+            <thead className="bg-gray-50 text-sm text-secondary uppercase tracking-wide">
               {/* Los ciclos, en dos columnas: Autoservicio y SPE (Por Encargo). */}
               <tr>
                 <th className="px-4 py-3 text-left">Máquina</th>
@@ -168,7 +168,7 @@ export default function ReporteDiarioMaquinas() {
         {/* El calendario va invisible encima para que la caja pueda decir "Hoy". */}
         <label className="relative flex-1 min-w-0 h-11 flex items-center justify-between gap-2 px-4 rounded-lg border border-gray-300 bg-white text-base text-gray-800 hover:bg-gray-50 transition-colors cursor-pointer">
           <span className="truncate">
-            <span className="text-gray-500">Día: </span>
+            <span className="text-secondary">Día: </span>
             <span className="font-medium">{fecha === hoyISO() ? 'Hoy' : fecha.split('-').reverse().join('/')}</span>
           </span>
           <svg className="w-5 h-5 flex-shrink-0 text-gray-500" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
@@ -216,7 +216,7 @@ export default function ReporteDiarioMaquinas() {
           )}
         </div>
       </div>
-      <p className="text-sm text-gray-500 -mt-1">{fechaLegible(fecha)}</p>
+      <p className="text-sm text-secondary -mt-1">{fechaLegible(fecha)}</p>
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -236,7 +236,7 @@ export default function ReporteDiarioMaquinas() {
               ['Total', textoMoneda(totales.generado)],
             ].map(([titulo, valor]) => (
               <div key={titulo} className="bg-white rounded-xl border border-gray-200 px-4 py-3 min-w-0">
-                <p className="text-sm text-gray-500 truncate">{titulo}</p>
+                <p className="text-sm text-secondary truncate">{titulo}</p>
                 <p className="text-base font-bold text-primary truncate">{valor}</p>
               </div>
             ))}

@@ -106,14 +106,14 @@ export default function ControlCorriente({ maquina, sonoffReal, estadoEwelink = 
           {prendida ? 'Prendida' : 'Apagada'}
         </p>
         {estadoEwelink === 'error' ? (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-secondary">
             No se pudo revisar eWeLink ·{' '}
             <button type="button" onClick={onReintentar} className="font-medium text-blue hover:underline">
               Reintentar
             </button>
           </p>
         ) : (
-          <p className="text-sm text-gray-500">{listo ? detalleTxt : 'Revisando conexión…'}</p>
+          <p className="text-sm text-secondary">{listo ? detalleTxt : 'Revisando conexión…'}</p>
         )}
       </div>
 

@@ -1193,7 +1193,7 @@ export default function NuevaNota() {
           <div>
             <p className="text-sm font-medium text-blue uppercase tracking-wide">Cliente seleccionado</p>
             <p className="font-medium text-primary break-words">{nombreMostrador}</p>
-            <p className="text-sm text-gray-500">Sin cliente registrado</p>
+            <p className="text-sm text-secondary">Sin cliente registrado</p>
           </div>
           <button
             type="button"
@@ -1213,7 +1213,7 @@ export default function NuevaNota() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold text-primary">Nombre del cliente</h3>
-                <p className="text-sm text-gray-500 mt-0.5">Déjalo vacío para que diga Mostrador.</p>
+                <p className="text-sm text-secondary mt-0.5">Déjalo vacío para que diga Mostrador.</p>
               </div>
               <button
                 type="button"
@@ -1273,7 +1273,7 @@ export default function NuevaNota() {
               {`${clienteSeleccionado.nombre}${clienteSeleccionado.apellido ? ' ' + clienteSeleccionado.apellido : ''}`}
             </p>
             {clienteSeleccionado.telefono && (
-              <p className="text-sm text-gray-500">{clienteSeleccionado.telefono}</p>
+              <p className="text-sm text-secondary">{clienteSeleccionado.telefono}</p>
             )}
           </div>
           <button
@@ -1313,7 +1313,7 @@ export default function NuevaNota() {
                       {`${c.nombre}${c.apellido ? ' ' + c.apellido : ''}`}
                     </p>
                     {c.telefono && (
-                      <p className="text-sm text-gray-500">{c.telefono}</p>
+                      <p className="text-sm text-secondary">{c.telefono}</p>
                     )}
                   </div>
                   <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
@@ -1385,13 +1385,13 @@ export default function NuevaNota() {
             {/* "Medidas": cuántas medidas de cada granel lleva el servicio. */}
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-primary">{sv.etiqueta}</p>
-              <span className="w-[7rem] text-center text-sm font-medium text-gray-500 uppercase tracking-wide">
+              <span className="w-[7rem] text-center text-sm font-medium text-secondary uppercase tracking-wide">
                 Medidas
               </span>
             </div>
             {sv.renglones.map(r => (
               <div key={r.tipoId} className="flex items-center justify-between gap-2">
-                <span className="text-sm text-gray-600">{r.nombre}</span>
+                <span className="text-sm text-secondary">{r.nombre}</span>
                 <div className="flex items-center gap-1.5">
                   <button type="button" className={btn} disabled={r.medidas <= 0}
                     onClick={() => setMedidasGranel(sv.idx, r.tipoId, r.medidas - 1)}
@@ -1425,7 +1425,7 @@ export default function NuevaNota() {
       <div className="flex items-baseline gap-2 min-w-0 mb-2">
         <h2 className={LABEL_CLS + ' mb-0'}>Productos</h2>
         {productosLista.length > 0 && (
-          <span className="text-sm text-gray-500 truncate">
+          <span className="text-sm text-secondary truncate">
             {productosLista.length} {productosLista.length === 1 ? 'producto' : 'productos'}
           </span>
         )}
@@ -1481,7 +1481,7 @@ export default function NuevaNota() {
                       </button>
                     )}
                   </div>
-                  <p className="text-sm text-gray-500 tabular-nums">
+                  <p className="text-sm text-secondary tabular-nums">
                     {prod ? precioProductoTexto(prod, ambitoProductosNota) : '—'}
                     {prod && esMaterial && (
                       <span className="ml-1.5 not-italic text-gray-400">· va dentro del servicio</span>
@@ -1547,7 +1547,7 @@ export default function NuevaNota() {
           {/* En Por Encargo, sin nada que cobrar aparte no se muestra "$0.00". */}
           {(tipoServicio !== 'POR_ENCARGO' || subtotalProductos > 0) && (
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+              <span className="text-sm font-semibold text-secondary uppercase tracking-wide">
                 {tipoServicio === 'POR_ENCARGO' ? 'Se cobra aparte' : 'Total productos'}
               </span>
               <span className="text-base font-bold text-primary tabular-nums">
@@ -1571,7 +1571,7 @@ export default function NuevaNota() {
             >
               <div className="px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
                 <h2 className="text-base font-semibold text-primary">Cambiar bolsa</h2>
-                <p className="text-sm text-gray-500 mt-0.5">Elige la bolsa de cada servicio; sigue incluida.</p>
+                <p className="text-sm text-secondary mt-0.5">Elige la bolsa de cada servicio; sigue incluida.</p>
               </div>
 
               <div className="p-5 overflow-y-auto space-y-4">
@@ -1581,7 +1581,7 @@ export default function NuevaNota() {
                     <div key={x.idx}>
                       <p className="text-sm font-semibold text-primary mb-1.5">
                         {x.etiqueta}
-                        <span className="font-normal text-gray-500">
+                        <span className="font-normal text-secondary">
                           {` · ${x.bolsas} ${x.bolsas === 1 ? 'bolsa' : 'bolsas'}`}
                         </span>
                       </p>
@@ -1653,7 +1653,7 @@ export default function NuevaNota() {
           <h1 className="text-lg font-bold text-primary leading-tight">
             Nueva Nota
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-secondary">
             Crea una nueva nota
           </p>
         </div>
@@ -1829,7 +1829,7 @@ export default function NuevaNota() {
                                 <span className="ml-2 text-sm font-normal text-gray-400">ya no se vende</span>
                               )}
                             </p>
-                            <p className={`text-sm tabular-nums ${precio == null ? 'text-red-600' : 'text-gray-500'}`}>
+                            <p className={`text-sm tabular-nums ${precio == null ? 'text-red-600' : 'text-secondary'}`}>
                               {precio == null ? 'Sin precio configurado' : `$${precio.toFixed(2)} c/u`}
                               {precio != null && cant > 0 && (
                                 <span className="ml-1.5 font-bold text-blue-700">· ${(precio * cant).toFixed(2)}</span>
@@ -1864,7 +1864,7 @@ export default function NuevaNota() {
 
                     {nCargas > 0 && (
                       <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 bg-gray-50">
-                        <span className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                        <span className="text-sm font-semibold text-secondary uppercase tracking-wide">
                           {nCargas} {nCargas === 1 ? 'servicio' : 'servicios'}
                         </span>
                         <span className="text-base font-bold text-primary tabular-nums">
@@ -1875,7 +1875,7 @@ export default function NuevaNota() {
                   </div>
 
                   {nCargas === 0 && (
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-secondary">
                       Agrega al menos un servicio para continuar.
                     </p>
                   )}
@@ -1964,7 +1964,7 @@ export default function NuevaNota() {
                   <label className={LABEL_CLS}>Ajuste ($)</label>
                   <div className="flex items-center gap-2">
                     <div className="relative flex-1">
-                      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
+                      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-secondary text-base">$</span>
                       <input
                         type="number" name="ajuste" step="any"
                         value={encargoForm.ajuste} onChange={handleEncargoChange}
@@ -2006,7 +2006,7 @@ export default function NuevaNota() {
                       </p>
                     </div>
                   ) : (
-                    <p className="text-sm text-gray-500 text-right tabular-nums">
+                    <p className="text-sm text-secondary text-right tabular-nums">
                       {nCargas === 1 ? 'Tope del servicio' : 'Tope de los servicios'}: ${presupuestoServicios.toFixed(2)}
                       {' · '}usado ${materialUsado.toFixed(2)}
                       {/* El ajuste se nombra aparte cuando lo hay. */}
@@ -2327,7 +2327,7 @@ export default function NuevaNota() {
             <div className="flex items-baseline gap-2 min-w-0 mb-2">
               <h2 className={LABEL_CLS + ' mb-0'}>Máquinas <span className="text-red-500">*</span></h2>
               {cargasAuto.length > 0 && (
-                <span className="text-sm text-gray-500 truncate">
+                <span className="text-sm text-secondary truncate">
                   {cargasAuto.length} {cargasAuto.length === 1 ? 'máquina' : 'máquinas'}
                 </span>
               )}
@@ -2380,7 +2380,7 @@ export default function NuevaNota() {
               ))}
 
               <div className="px-4 py-3 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
-                <span className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                <span className="text-sm font-semibold text-secondary uppercase tracking-wide">
                   Total máquinas
                 </span>
                 <span className="text-base font-bold text-primary tabular-nums">
@@ -2629,7 +2629,7 @@ export default function NuevaNota() {
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
               <div>
                 <h2 className="text-base font-semibold text-primary">Forma de pago</h2>
-                <p className="text-sm text-gray-500 mt-0.5">Se cobra al momento</p>
+                <p className="text-sm text-secondary mt-0.5">Se cobra al momento</p>
               </div>
               <button
                 type="button"
@@ -2714,7 +2714,7 @@ export default function NuevaNota() {
                 <h2 className="text-base font-semibold text-primary">
                   Agregar producto
                 </h2>
-                <p className="text-sm text-gray-500 mt-0.5">
+                <p className="text-sm text-secondary mt-0.5">
                   {esCarga(selectorProducto.ambito)
                     ? `Carga ${selectorProducto.carga + 1} · se cobra por medida`
                     : 'Se cobra por pieza completa'}
@@ -2739,7 +2739,7 @@ export default function NuevaNota() {
                 const lista = productosCatalogo;
                 if (lista.length === 0) {
                   return (
-                    <p className="px-2 py-6 text-center text-sm text-gray-500">
+                    <p className="px-2 py-6 text-center text-sm text-secondary">
                       No hay productos dados de alta.
                     </p>
                   );
@@ -2780,7 +2780,7 @@ export default function NuevaNota() {
                             <p className={`text-base font-semibold ${bloqueado ? 'text-gray-400' : 'text-primary'}`}>
                               {etiquetaProducto(p)}
                             </p>
-                            <p className="text-sm text-gray-500 tabular-nums">{detalleProducto(p, ambito)}</p>
+                            <p className="text-sm text-secondary tabular-nums">{detalleProducto(p, ambito)}</p>
                           </div>
                           {yaEsta ? (
                             <span className="flex-shrink-0 text-xs font-semibold text-gray-500 bg-gray-200 rounded-pill px-2.5 py-1">
@@ -2908,7 +2908,7 @@ export default function NuevaNota() {
             </div>
             <div className="space-y-1">
               <h3 className="text-lg font-bold text-primary">Ocurrió un error</h3>
-              <p className="text-sm text-gray-500">{error}</p>
+              <p className="text-sm text-secondary">{error}</p>
             </div>
             <button
               type="button"
@@ -2940,7 +2940,7 @@ export default function NuevaNota() {
             <div className="space-y-1">
               <h3 className="text-lg font-bold text-primary">{esVenta ? '¡Venta registrada!' : '¡Nota creada!'}</h3>
               {notaCreada.folio && (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-secondary">
                   Folio <span className="font-semibold text-primary">{notaCreada.folio}</span>
                 </p>
               )}

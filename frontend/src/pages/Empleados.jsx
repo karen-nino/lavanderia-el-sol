@@ -160,7 +160,7 @@ export default function Empleados() {
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-primary">Empleados</h1>
-          <p className="text-sm text-gray-500">{filtrados.length} empleado(s)</p>
+          <p className="text-sm text-secondary">{filtrados.length} empleado(s)</p>
         </div>
         <div ref={filtrosRef} className="relative flex items-center gap-3">
           <button
@@ -193,7 +193,7 @@ export default function Empleados() {
 
           {mostrarFiltros && (
             <div className="absolute right-0 top-12 z-10 bg-white border border-gray-200 rounded-xl shadow-lg p-3 w-56">
-              <p className="text-sm font-semibold text-gray-500 uppercase mb-2 px-1">Filtrar por rol</p>
+              <p className="text-sm font-semibold text-secondary uppercase mb-2 px-1">Filtrar por rol</p>
               <div className="flex flex-col gap-1">
                 {[
                   { v: 'todos',    label: 'Todos' },
@@ -418,7 +418,7 @@ export default function Empleados() {
                     )}
                   </button>
                 </div>
-                <p className="text-sm text-gray-500 mt-1">Mínimo 6 caracteres y nada fácil como 123456.</p>
+                <p className="text-sm text-secondary mt-1">Mínimo 6 caracteres y nada fácil como 123456.</p>
               </div>
               {formError && (
                 <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{formError}</div>

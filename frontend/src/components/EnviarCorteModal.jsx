@@ -94,14 +94,14 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
           <div>
             <p className="text-lg font-bold text-primary">{regreso ? 'Corte listo' : 'Caja cerrada'}</p>
             {regreso ? (
-              <p className="text-sm text-gray-600 mt-0.5 animate-fade-in">
+              <p className="text-sm text-secondary mt-0.5 animate-fade-in">
                 Si ya enviaste el corte,
                 {/* Siempre en su propio renglón. */}
                 <span className="block">ya puedes cerrar sesión.</span>
               </p>
             ) : (
               <>
-                <p className="text-sm text-gray-500 mt-0.5">
+                <p className="text-sm text-secondary mt-0.5">
                   Manda el corte a WhatsApp:
                 </p>
                 {/* El teléfono en su renglón: nunca se parte. */}
@@ -121,7 +121,7 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
               <IconoSalir />
               Cerrar sesión
             </button>
-            <p className="text-sm text-gray-500 text-center">
+            <p className="text-sm text-secondary text-center">
               ¿No se envió?
               {/* El enlace en su propio renglón. */}
               <a

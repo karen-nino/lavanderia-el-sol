@@ -371,7 +371,7 @@ export default function Ventas() {
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-bold text-primary">Ventas</h1>
-            <p className="text-sm text-gray-500 mt-0.5">{filtroLabel}</p>
+            <p className="text-sm text-secondary mt-0.5">{filtroLabel}</p>
           </div>
         </div>
       </div>
@@ -519,7 +519,7 @@ export default function Ventas() {
       {periodo === 'custom' && (
         <div className="flex flex-wrap gap-3 items-center">
           <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600">Desde</label>
+            <label className="text-sm text-secondary">Desde</label>
             <input
               type="date"
               value={desde}
@@ -528,7 +528,7 @@ export default function Ventas() {
             />
           </div>
           <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600">Hasta</label>
+            <label className="text-sm text-secondary">Hasta</label>
             <input
               type="date"
               value={hasta}
@@ -650,7 +650,7 @@ export default function Ventas() {
               {/* Lo cobrado en el período (cada pago el día que entró), repartido como el
                   corte de Caja: suma el total cobrado. */}
               {conceptos.map((l) => (
-                <div key={l.label} className="flex justify-between px-4 py-3 text-sm text-gray-600">
+                <div key={l.label} className="flex justify-between px-4 py-3 text-sm text-secondary">
                   <span>{l.label}</span>
                   <span>{fmt(l.value)}</span>
                 </div>
@@ -664,17 +664,17 @@ export default function Ventas() {
               <div className="px-4 pt-3 pb-1 bg-gray-50/60">
                 <p className="text-sm font-medium uppercase tracking-wide text-gray-400">Cómo se cobró</p>
               </div>
-              <div className="flex justify-between px-4 py-3 text-sm text-gray-600">
+              <div className="flex justify-between px-4 py-3 text-sm text-secondary">
                 <span>Efectivo</span>
                 <span>{fmt(data.corte.total_efectivo)}</span>
               </div>
-              <div className="flex justify-between px-4 py-3 text-sm text-gray-600">
+              <div className="flex justify-between px-4 py-3 text-sm text-secondary">
                 <span>Transferencia</span>
                 <span>{fmt(data.corte.total_transferencia)}</span>
               </div>
               {/* Tarjeta solo si hubo cobros viejos con tarjeta en el período. */}
               {(data.corte.total_tarjeta ?? 0) > 0 && (
-                <div className="flex justify-between px-4 py-3 text-sm text-gray-600">
+                <div className="flex justify-between px-4 py-3 text-sm text-secondary">
                   <span>Tarjeta</span>
                   <span>{fmt(data.corte.total_tarjeta)}</span>
                 </div>
@@ -722,7 +722,7 @@ export default function Ventas() {
               <>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-50 text-sm text-gray-500 uppercase tracking-wide">
+                    <thead className="bg-gray-50 text-sm text-secondary uppercase tracking-wide">
                       <tr>
                         <th className="px-4 py-3 text-left">Folio</th>
                         <th className="px-4 py-3 text-left">Servicio</th>
@@ -749,12 +749,12 @@ export default function Ventas() {
                               {nota.folio}
                             </button>
                           </td>
-                          <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
+                          <td className="px-4 py-3 text-secondary whitespace-nowrap">
                             {SERVICIO_LABEL[nota.tipo_servicio] ?? <span className="text-gray-400">—</span>}
                           </td>
-                          {periodo === 'semana' && <td className="px-4 py-3 text-gray-600">{fmtDiaSemana(nota.fecha)}</td>}
-                          {periodo !== 'hoy' && <td className="px-4 py-3 text-gray-600">{fmtFecha(nota.fecha)}</td>}
-                          {periodo === 'hoy' && <td className="px-4 py-3 text-gray-600">{fmtHora(nota.creado_en)}</td>}
+                          {periodo === 'semana' && <td className="px-4 py-3 text-secondary">{fmtDiaSemana(nota.fecha)}</td>}
+                          {periodo !== 'hoy' && <td className="px-4 py-3 text-secondary">{fmtFecha(nota.fecha)}</td>}
+                          {periodo === 'hoy' && <td className="px-4 py-3 text-secondary">{fmtHora(nota.creado_en)}</td>}
                           <td className="px-4 py-3">
                             <EstadoBadge
                               estado={nota.estado}
@@ -764,7 +764,7 @@ export default function Ventas() {
                                 : undefined}
                             />
                           </td>
-                          <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
+                          <td className="px-4 py-3 text-secondary whitespace-nowrap">
                             {(nota.maquinas?.length ?? 0) === 0 ? (
                               <span className="text-gray-400">N/A</span>
                             ) : (
@@ -780,8 +780,8 @@ export default function Ventas() {
                               </button>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{nota.atendio ?? <span className="text-gray-400">—</span>}</td>
-                          <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
+                          <td className="px-4 py-3 text-secondary whitespace-nowrap">{nota.atendio ?? <span className="text-gray-400">—</span>}</td>
+                          <td className="px-4 py-3 text-secondary whitespace-nowrap">
                             {(nota.abonos?.length ?? 0) > 0 ? (
                               <button
                                 type="button"
@@ -794,7 +794,7 @@ export default function Ventas() {
                               formaPagoLabel(nota.forma_pago) || <span className="text-gray-400">—</span>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-right text-gray-600">
+                          <td className="px-4 py-3 text-right text-secondary">
                             {(nota.productos?.length ?? 0) > 0 ? (
                               <button
                                 type="button"
@@ -822,7 +822,7 @@ export default function Ventas() {
                   >
                     Anterior
                   </button>
-                  <span className="text-gray-500">Página {paginaSegura} de {totalPaginas}</span>
+                  <span className="text-secondary">Página {paginaSegura} de {totalPaginas}</span>
                   <button
                     type="button"
                     onClick={() => setPaginaNotas(p => Math.min(totalPaginas, p + 1))}
@@ -851,7 +851,7 @@ export default function Ventas() {
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
               <h3 className="text-base font-semibold text-primary">
-                Máquinas · <span className="font-mono text-sm text-gray-500">{maquinasModal.folio}</span>
+                Máquinas · <span className="font-mono text-sm text-secondary">{maquinasModal.folio}</span>
               </h3>
               <button
                 onClick={() => setMaquinasModal(null)}
@@ -892,7 +892,7 @@ export default function Ventas() {
                       <span className="w-1.5 h-1.5 rounded-full bg-blue flex-shrink-0" />
                       {m.nombre}
                     </span>
-                    <span className="text-right text-gray-500">
+                    <span className="text-right text-secondary">
                       {fmtEncendidaConTope(m.segundos, m.tope) ?? <span className="text-gray-400">—</span>}
                     </span>
                   </li>
@@ -916,7 +916,7 @@ export default function Ventas() {
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
               <h3 className="text-base font-semibold text-primary">
-                Productos · <span className="font-mono text-sm text-gray-500">{productosModal.folio}</span>
+                Productos · <span className="font-mono text-sm text-secondary">{productosModal.folio}</span>
               </h3>
               <button
                 onClick={() => setProductosModal(null)}
@@ -935,7 +935,7 @@ export default function Ventas() {
                     <span className="block text-gray-700 truncate">{nombreProductoVenta(p)}</span>
                     <span className="block text-sm text-gray-400">{p.cantidad} {unidadProductoVenta(p)}</span>
                   </span>
-                  <span className="text-right text-gray-600 whitespace-nowrap">
+                  <span className="text-right text-secondary whitespace-nowrap">
                     {/* En Por Encargo, solo lo cobrado aparte (de las bolsas, las de más). */}
                     {p.incluido ? <span className="text-gray-400">Incluido</span> : fmt(p.cobrado ?? p.subtotal)}
                   </span>
@@ -961,7 +961,7 @@ export default function Ventas() {
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
               <h3 className="text-base font-semibold text-primary">
-                Abonos · <span className="font-mono text-sm text-gray-500">{abonosModal.folio}</span>
+                Abonos · <span className="font-mono text-sm text-secondary">{abonosModal.folio}</span>
               </h3>
               <button
                 onClick={() => setAbonosModal(null)}
@@ -987,7 +987,7 @@ export default function Ventas() {
               ))}
             </ul>
             <div className="flex justify-between px-5 py-3 border-t border-gray-100 text-sm">
-              <span className="text-gray-500">Abonado</span>
+              <span className="text-secondary">Abonado</span>
               <span className="font-semibold text-primary">
                 {fmt(abonosModal.abonos.reduce((t, a) => t + a.monto, 0))} de {fmt(abonosModal.total)}
               </span>
@@ -1008,7 +1008,7 @@ export default function Ventas() {
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
               <h3 className="text-base font-semibold text-primary">
-                Nota cancelada · <span className="font-mono text-sm text-gray-500">{motivoModal.folio}</span>
+                Nota cancelada · <span className="font-mono text-sm text-secondary">{motivoModal.folio}</span>
               </h3>
               <button
                 onClick={() => setMotivoModal(null)}

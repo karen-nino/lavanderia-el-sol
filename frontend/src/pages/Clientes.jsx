@@ -396,7 +396,7 @@ export default function Clientes() {
           <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
             <div>
               <h1 className="text-xl font-bold text-primary">Clientes</h1>
-              <p className="text-sm text-gray-500">{filtrados.length} cliente(s)</p>
+              <p className="text-sm text-secondary">{filtrados.length} cliente(s)</p>
             </div>
             <button
               onClick={abrirModal}
@@ -510,9 +510,9 @@ export default function Clientes() {
                           className="w-4 h-4 rounded border-gray-300 text-blue focus:ring-blue cursor-pointer" />
                       </th>
                     )}
-                    <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Nombre</th>
-                    <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Teléfono</th>
-                    <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Notas</th>
+                    <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Nombre</th>
+                    <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Teléfono</th>
+                    <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Notas</th>
                     <th className="px-4 py-3" />
                   </tr>
                 </thead>
@@ -529,7 +529,7 @@ export default function Clientes() {
                       <td className="px-4 py-3 font-medium text-primary">
                         {`${c.nombre}${c.apellido ? ' ' + c.apellido : ''}`}
                       </td>
-                      <td className="px-4 py-3 text-gray-600">{c.telefono ?? '—'}</td>
+                      <td className="px-4 py-3 text-secondary">{c.telefono ?? '—'}</td>
                       {/* Abre el historial de notas del cliente. */}
                       <td className="px-4 py-3">
                         {c.notas_count > 0 ? (
@@ -741,7 +741,7 @@ export default function Clientes() {
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-primary">Notas</h2>
                 {/* Si el nombre es largo se recorta; el número de notas siempre se ve. */}
-                <p className="flex gap-1 text-sm text-gray-500">
+                <p className="flex gap-1 text-sm text-secondary">
                   <span className="truncate">{`${infoCliente.nombre}${infoCliente.apellido ? ' ' + infoCliente.apellido : ''}`}</span>
                   <span className="flex-shrink-0">({notasCliente.length} {notasCliente.length === 1 ? 'Nota' : 'Notas'})</span>
                 </p>
@@ -769,7 +769,7 @@ export default function Clientes() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2 mt-1">
-                      <span className="text-sm text-gray-600">{fmtFechaNota(n.created_at)}</span>
+                      <span className="text-sm text-secondary">{fmtFechaNota(n.created_at)}</span>
                       <span className="text-sm font-semibold text-primary">
                         ${Number(n.precio_total ?? 0).toFixed(2)}
                       </span>
@@ -898,7 +898,7 @@ export default function Clientes() {
                 </svg>
               </div>
               <h3 className="text-base font-semibold text-primary text-center mb-1">Eliminar cliente</h3>
-              <p className="text-sm text-gray-500 text-center mb-4">
+              <p className="text-sm text-secondary text-center mb-4">
                 ¿Eliminar a <span className="font-medium text-gray-700">{deleteCliente.nombre}</span>?
                 Esta acción no se puede deshacer.
               </p>
@@ -926,7 +926,7 @@ export default function Clientes() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               {bulkLoading ? (
-                <p className="text-sm text-gray-500 text-center py-6">Verificando…</p>
+                <p className="text-sm text-secondary text-center py-6">Verificando…</p>
               ) : bulkError ? (
                 <>
                   <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 mb-4">{bulkError}</div>
@@ -967,7 +967,7 @@ export default function Clientes() {
                     )}
 
                     {!todosBloqueados && (
-                      <p className="text-sm text-gray-500 text-center mb-4">
+                      <p className="text-sm text-secondary text-center mb-4">
                         {bloqueados.length > 0
                           ? `Se eliminarán los otros ${nEliminables} cliente(s). Esta acción no se puede deshacer.`
                           : `¿Eliminar ${nEliminables} cliente(s)? Esta acción no se puede deshacer.`}

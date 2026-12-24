@@ -206,7 +206,7 @@ function Apertura({ data, onAbrir }) {
   return (
     // Formulario corto: desde tablet va centrado en una tarjeta, no estirado.
     <form onSubmit={submit} className="space-y-4 md:max-w-xl md:mx-auto md:rounded-2xl md:border md:border-gray-200 md:bg-white md:p-8 md:space-y-5">
-      <p className="text-sm text-gray-500 md:text-base md:text-gray-600">No hay una caja abierta.</p>
+      <p className="text-sm text-secondary md:text-base md:text-secondary">No hay una caja abierta.</p>
       <ErrorBox message={error} />
       <FondoApertura sugerida={sugerida} admin={admin} monto={monto} onMonto={setMonto} />
       <div>
@@ -320,7 +320,7 @@ function Movimientos({ data, onChange }) {
             Movimientos<span className="hidden md:inline"> del turno</span>
           </h2>
           {movimientos.length > 0 && (
-            <p className="hidden md:flex items-center gap-6 text-sm text-gray-600">
+            <p className="hidden md:flex items-center gap-6 text-sm text-secondary">
               <span>Entradas <span className="ml-1 text-base font-semibold text-green-700 tabular-nums">+{fmt(totalEntradas)}</span></span>
               <span>Gastos <span className="ml-1 text-base font-semibold text-red-600 tabular-nums">−{fmt(totalGastos)}</span></span>
             </p>
@@ -334,7 +334,7 @@ function Movimientos({ data, onChange }) {
               <div key={m.id} className="flex items-center justify-between gap-3 px-4 py-3 md:gap-6 md:px-6 md:py-4">
                 <div className="min-w-0">
                   <p className="text-base font-medium text-primary truncate md:whitespace-normal md:break-words">{m.concepto}</p>
-                  <p className="text-sm text-gray-500 md:mt-1 md:flex md:items-center md:gap-2">
+                  <p className="text-sm text-secondary md:mt-1 md:flex md:items-center md:gap-2">
                     {/* Desde tablet, qué fue (Gasto o Entrada) en su pastilla. */}
                     <span className={`hidden md:inline-block text-xs font-semibold px-2 py-0.5 rounded-full ${
                       m.tipo === 'salida' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'
@@ -472,10 +472,10 @@ function Corte({ data, onCerrar, onAbrir }) {
         <p className="text-sm font-semibold text-primary">
           {esMiTurno ? 'Tu turno' : `Turno de ${caja.usuario_apertura || '—'}`}
         </p>
-        <p className="text-sm text-gray-500 mt-0.5">Abierto desde las {fmtHora(caja.abierta_at)}</p>
+        <p className="text-sm text-secondary mt-0.5">Abierto desde las {fmtHora(caja.abierta_at)}</p>
         {/* La nota que se dejó al abrir. */}
         {caja.notas_apertura && (
-          <p className="text-sm text-gray-600 mt-1.5">Nota de apertura: {caja.notas_apertura}</p>
+          <p className="text-sm text-secondary mt-1.5">Nota de apertura: {caja.notas_apertura}</p>
         )}
       </div>
         <div className="flex justify-end flex-shrink-0">
@@ -565,7 +565,7 @@ function Corte({ data, onCerrar, onAbrir }) {
               />
             </ConPesos>
           </div>
-          <p className={`col-span-2 -mt-1 text-sm ${repartoMal ? 'text-red-600 font-medium' : 'text-gray-500'}`}>
+          <p className={`col-span-2 -mt-1 text-sm ${repartoMal ? 'text-red-600 font-medium' : 'text-secondary'}`}>
             {repartoMal
               ? `La caja final y el sobre tienen que sumar lo contado (${fmt(contadoNum)}), sin números negativos.`
               : sobreEditable
@@ -605,7 +605,7 @@ function Corte({ data, onCerrar, onAbrir }) {
             </span>
             <div>
               <p className="text-lg font-bold text-primary">Caja cerrada</p>
-              <p className="text-sm text-gray-500 mt-0.5">El corte se guardó correctamente.</p>
+              <p className="text-sm text-secondary mt-0.5">El corte se guardó correctamente.</p>
             </div>
           </div>
         </div>,
@@ -941,9 +941,9 @@ function Historial() {
     <div key={r.label} className="contents">{totalRejilla(r.label, fmt(r.value))}</div>
   ) : (
     <div key={r.label} className="contents">
-      <span className="text-gray-600">
+      <span className="text-secondary">
         {r.label}
-        {r.nota && <span className="block text-sm text-gray-500 md:mt-0.5">{r.nota}</span>}
+        {r.nota && <span className="block text-sm text-secondary md:mt-0.5">{r.nota}</span>}
       </span>
       <span className="text-right text-primary">{r.sign}{fmt(r.value)}</span>
     </div>
@@ -1035,7 +1035,7 @@ function Historial() {
                 Corte del {fmtFechaCorta(c.abierta_at)}
               </h2>
               <p className="text-base text-primary break-words">{c.usuario_apertura || '—'}</p>
-              <p className="text-sm text-gray-600 tabular-nums">
+              <p className="text-sm text-secondary tabular-nums">
                 {fmtHora(c.abierta_at)} – {c.en_curso ? 'en curso' : fmtHora(c.cerrada_at)}
               </p>
               {pastillaTurno(c) && <div className="pt-3">{pastillaTurno(c)}</div>}
@@ -1121,7 +1121,7 @@ function Historial() {
                       <p className="col-span-2 pt-6 text-sm font-semibold text-gray-700">Cómo se cobró</p>
                       {d.comoSeCobro.map((r) => (
                         <div key={r.label} className="contents">
-                          <span className="text-gray-600">{r.label}</span>
+                          <span className="text-secondary">{r.label}</span>
                           <span className="text-right text-primary tabular-nums">{fmt(r.value)}</span>
                         </div>
                       ))}
@@ -1139,9 +1139,9 @@ function Historial() {
                 {columna(
                   'Cierre',
                   <>
-                    <span className="text-gray-600">{c.en_curso ? 'Esperado en caja hasta ahora' : 'Esperado en caja'}</span>
+                    <span className="text-secondary">{c.en_curso ? 'Esperado en caja hasta ahora' : 'Esperado en caja'}</span>
                     <span className="text-right text-primary tabular-nums">{fmt(c.esperado)}</span>
-                    <span className="text-gray-600">Contado</span>
+                    <span className="text-secondary">Contado</span>
                     <span className="text-right text-primary tabular-nums">{c.contado != null ? fmt(c.contado) : '—'}</span>
                   </>,
                   c.caja_final != null && (
@@ -1171,7 +1171,7 @@ function Historial() {
                       <dl className="divide-y divide-slate-200">
                         {notasModal.map((n) => (
                           <div key={n.key} className="py-4 last:pb-0">
-                            <dt className="text-sm text-gray-600">{n.label}</dt>
+                            <dt className="text-sm text-secondary">{n.label}</dt>
                             <dd className={`mt-1 text-base break-words whitespace-pre-line ${n.clase ?? 'text-primary'}`}>{n.texto}</dd>
                           </div>
                         ))}
@@ -1186,7 +1186,7 @@ function Historial() {
                           <div key={m.id} className="flex items-center justify-between gap-6 py-4">
                             <div className="min-w-0">
                               <p className="text-base text-primary break-words">{m.concepto}</p>
-                              <p className="text-sm text-gray-600 mt-1">
+                              <p className="text-sm text-secondary mt-1">
                                 {m.tipo === 'salida' ? 'Gasto' : 'Entrada'} · {m.usuario} · {fmtHora(m.created_at)}
                               </p>
                             </div>
@@ -1230,9 +1230,9 @@ function Historial() {
       {/* Turno, nombre completo y horario, cada uno en su línea; solo el ⋮ a la derecha. */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          {total > 1 && <p className="text-sm font-medium text-gray-500">Turno {i + 1}</p>}
+          {total > 1 && <p className="text-sm font-medium text-secondary">Turno {i + 1}</p>}
           <p className="text-base font-semibold text-primary break-words">{c.usuario_apertura || '—'}</p>
-          <p className="text-sm text-gray-600 tabular-nums">
+          <p className="text-sm text-secondary tabular-nums">
             {fmtHora(c.abierta_at)} – {c.en_curso ? 'en curso' : fmtHora(c.cerrada_at)}
           </p>
         </div>
@@ -1243,11 +1243,11 @@ function Historial() {
       {/* El cierre en renglones, como en el modal: Caja final y Sobre con fondo. */}
       <dl className="mt-6 space-y-4 text-base">
         <div className="flex items-center justify-between gap-4">
-          <dt className="text-gray-600">{c.en_curso ? 'Esperado hasta ahora' : 'Esperado'}</dt>
+          <dt className="text-secondary">{c.en_curso ? 'Esperado hasta ahora' : 'Esperado'}</dt>
           <dd className="text-primary tabular-nums">{fmt(c.esperado)}</dd>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <dt className="text-gray-600">Contado</dt>
+          <dt className="text-secondary">Contado</dt>
           <dd className={`tabular-nums ${c.contado != null ? 'text-primary' : 'text-gray-400'}`}>{c.contado != null ? fmt(c.contado) : '—'}</dd>
         </div>
         {c.caja_final != null && (
@@ -1265,7 +1265,7 @@ function Historial() {
       </dl>
       {/* Aviso de que dejaron nota: se lee completa en el modal. */}
       {(c.notas_apertura || c.notas_cierre) && (
-        <p className="mt-4 flex items-center gap-2 text-sm text-gray-600">
+        <p className="mt-4 flex items-center gap-2 text-sm text-secondary">
           <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
           </svg>
@@ -1305,7 +1305,7 @@ function Historial() {
           )}
         </h4>
         {turnos.length > 0 && (
-          <p className="text-sm text-gray-600 mt-0.5">{turnos.length === 1 ? '1 turno' : `${turnos.length} turnos`}</p>
+          <p className="text-sm text-secondary mt-0.5">{turnos.length === 1 ? '1 turno' : `${turnos.length} turnos`}</p>
         )}
       </div>
     );
@@ -1313,7 +1313,7 @@ function Historial() {
       return (
         <div key={dia.toISOString()} className="py-4 flex items-center justify-between gap-4 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-8">
           {fecha}
-          <p className="text-sm text-gray-500 lg:rounded-xl lg:border lg:border-dashed lg:border-gray-300 lg:px-5 lg:py-3">
+          <p className="text-sm text-secondary lg:rounded-xl lg:border lg:border-dashed lg:border-gray-300 lg:px-5 lg:py-3">
             {futuro ? 'Pendiente' : 'Sin corte'}
           </p>
         </div>
@@ -1341,7 +1341,7 @@ function Historial() {
     const sinConteo = visibles.filter((c) => c.cierre_automatico).length;
     const suma = (l) => l.reduce((t, c) => t + c.diferencia, 0);
     if (visibles.length === 0 && !enCursoVisible) {
-      return <p className="text-base text-gray-600">No hay cortes en este período.</p>;
+      return <p className="text-base text-secondary">No hay cortes en este período.</p>;
     }
     // Cada cifra en su tarjeta; al tocarla, la lista muestra solo esas cajas.
     const tarjetas = [
@@ -1372,7 +1372,7 @@ function Historial() {
                     : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md active:scale-[0.98] motion-reduce:active:scale-100'
                 } disabled:cursor-default disabled:hover:border-gray-200 disabled:hover:shadow-none disabled:active:scale-100`}
               >
-                <span className="flex items-center justify-between gap-2 text-sm text-gray-600">
+                <span className="flex items-center justify-between gap-2 text-sm text-secondary">
                   {t.label}
                   {!vacia && (
                     <svg className={`w-4 h-4 flex-shrink-0 transition-transform motion-reduce:transition-none ${elegida ? 'text-blue rotate-90' : 'text-gray-400 group-hover:translate-x-0.5'}`}
@@ -1382,7 +1382,7 @@ function Historial() {
                   )}
                 </span>
                 <span className={`mt-1 block text-2xl font-semibold tabular-nums ${vacia ? 'text-gray-500' : color}`}>{t.cuenta ?? t.n}</span>
-                {t.sub && <span className={`mt-0.5 block text-sm tabular-nums ${t.id === 'cajas' ? 'text-gray-600' : color}`}>{t.sub}</span>}
+                {t.sub && <span className={`mt-0.5 block text-sm tabular-nums ${t.id === 'cajas' ? 'text-secondary' : color}`}>{t.sub}</span>}
               </button>
             );
           })}
@@ -1522,12 +1522,12 @@ function Historial() {
         {periodo === 'custom' && (
           <div className="flex flex-wrap gap-3 items-center">
             <div className="flex items-center gap-2">
-              <label className="text-sm text-gray-600">Desde</label>
+              <label className="text-sm text-secondary">Desde</label>
               <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)}
                 className="h-11 border border-gray-300 rounded-lg px-3 text-base" />
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-sm text-gray-600">Hasta</label>
+              <label className="text-sm text-secondary">Hasta</label>
               <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)}
                 className="h-11 border border-gray-300 rounded-lg px-3 text-base" />
             </div>
@@ -1582,7 +1582,7 @@ function Historial() {
               </span>
               <h3 className="text-base font-bold text-primary">Eliminar corte</h3>
             </div>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-secondary">
               ¿Eliminar el corte del{' '}
               <span className="font-semibold text-primary">{fmtFechaCorta(confirmEliminar.cerrada_at)}</span>?
               Se borrará junto con sus movimientos. Esta acción no se puede deshacer.
@@ -1676,7 +1676,7 @@ export default function Caja() {
           <div>
             <h1 className="text-xl font-bold text-primary">Caja</h1>
             {/* El subtítulo es la sección actual (el período ya se ve en su selector). */}
-            <p className="text-sm text-gray-500 mt-0.5">{seccionLabel}</p>
+            <p className="text-sm text-secondary mt-0.5">{seccionLabel}</p>
           </div>
 
           {/* Secciones como botones redondos (como los de Notas); los admins también tienen Historial. */}

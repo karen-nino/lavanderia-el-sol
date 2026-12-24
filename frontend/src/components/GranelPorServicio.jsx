@@ -188,7 +188,7 @@ export default function GranelPorServicio({ nota, puedeEditar, onCambio }) {
                     {resuelto && selectorDe(r, opciones, elegido, quedanDe, bloqueado, c, etiqueta,
                       ({ abrir, elegida, deshabilitado }) => (
                         // Solo el nombre se recorta: "Cambiar" no se encoge.
-                        <p className="flex items-baseline gap-1 text-sm text-gray-500 mt-0.5 min-w-0">
+                        <p className="flex items-baseline gap-1 text-sm text-secondary mt-0.5 min-w-0">
                           <span className="truncate">{elegida?.etiqueta ?? r.producto?.nombre}</span>
                           <span className="flex-shrink-0">·</span>
                           <button

@@ -28,7 +28,7 @@ function TarjetaTurno({ t }) {
             <p className="text-sm font-semibold text-primary truncate">{fechaLarga(t.abierta_at)}</p>
             {/* Quien abrió el turno, que responde por el cajón. */}
             <p className="text-sm font-semibold text-primary mt-0.5 truncate">{t.usuario_apertura || '—'}</p>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <p className="text-sm text-secondary mt-0.5">
               {horario}{t.cierre_automatico ? ' · cerrado por el sistema' : ''}
             </p>
           </div>
@@ -40,13 +40,13 @@ function TarjetaTurno({ t }) {
           </svg>
         </div>
         <div className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
-          <span className="text-gray-500">Caja inicial</span>
+          <span className="text-secondary">Caja inicial</span>
           <span className="text-right text-gray-700">{fmt(t.monto_inicial)}</span>
-          <span className="text-gray-500">Ingresos</span>
+          <span className="text-secondary">Ingresos</span>
           <span className="text-right text-gray-700">{fmt(d.totalIngresos)}</span>
-          <span className="text-gray-500">Egresos</span>
+          <span className="text-secondary">Egresos</span>
           <span className="text-right text-gray-700">−{fmt(d.totalEgresos)}</span>
-          <span className="text-gray-500">{t.en_curso ? 'Esperado hasta ahora' : 'Esperado en caja'}</span>
+          <span className="text-secondary">{t.en_curso ? 'Esperado hasta ahora' : 'Esperado en caja'}</span>
           <span className="text-right text-gray-700">{fmt(d.esperado)}</span>
           {/* Caja final y sobre; "—" si el turno no los tiene (abierto o cierre automático). */}
           <span className="font-semibold text-primary">Caja final</span>

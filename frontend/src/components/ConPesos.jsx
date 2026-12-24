@@ -4,7 +4,7 @@ export default function ConPesos({ valor, children }) {
   return (
     <div className={`relative ${conValor ? '[&>input]:pl-7' : ''}`}>
       {conValor && (
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base font-medium text-gray-500">$</span>
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base font-medium text-secondary">$</span>
       )}
       {children}
     </div>

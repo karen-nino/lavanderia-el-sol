@@ -21,7 +21,7 @@ export function TablaFichasTurno({ t, grande = false }) {
     <div className="overflow-x-auto border-t border-gray-100">
       <table className={`w-full ${grande ? 'text-base' : 'text-sm'}`}>
         <thead>
-          <tr className="text-left text-gray-500 border-b border-gray-100">
+          <tr className="text-left text-secondary border-b border-gray-100">
             <th className={th}>Tipo de ficha</th>
             <th className={`${th} text-right`}>Al empezar</th>
             <th className={`${th} text-right`}>Usadas</th>
@@ -52,7 +52,7 @@ function TarjetaTurno({ t }) {
       <div className="px-4 py-3">
         <p className="text-sm font-semibold text-primary truncate">{fechaLarga(t.abierta_at)}</p>
         <p className="text-sm font-semibold text-primary mt-0.5 truncate">{t.abrio || '—'}</p>
-        <p className="text-sm text-gray-500 mt-0.5">{horario}</p>
+        <p className="text-sm text-secondary mt-0.5">{horario}</p>
       </div>
       <TablaFichasTurno t={t} />
     </div>
@@ -92,11 +92,11 @@ export default function FichasPorTurno({ recarga }) {
       </div>
       {error && <p className="px-5 pt-3 text-sm text-red-700">{error}</p>}
       {!rango ? (
-        <p className="px-5 py-4 text-sm text-gray-500">Elige las fechas Desde y Hasta.</p>
+        <p className="px-5 py-4 text-sm text-secondary">Elige las fechas Desde y Hasta.</p>
       ) : !datos ? (
         !error && <p className="px-5 py-4 text-sm text-gray-400">Cargando…</p>
       ) : turnos.length === 0 ? (
-        <p className="px-5 py-4 text-sm text-gray-500">Sin turnos de caja en este período.</p>
+        <p className="px-5 py-4 text-sm text-secondary">Sin turnos de caja en este período.</p>
       ) : (
         <div className="p-4 space-y-3">
           {turnos.map(t => <TarjetaTurno key={t.id} t={t} />)}

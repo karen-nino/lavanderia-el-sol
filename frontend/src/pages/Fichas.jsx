@@ -31,7 +31,7 @@ export default function Fichas() {
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold text-primary">Fichas</h1>
-            <p className="text-sm text-gray-500">Inventario de Fichas</p>
+            <p className="text-sm text-secondary">Inventario de Fichas</p>
           </div>
           {/* Recoger todas: solo admin y con fichas dentro (el backend también lo exige). */}
           {puedeRecogerTodas && (
@@ -64,7 +64,7 @@ export default function Fichas() {
           <CargandoPagina />
         )}
         {resumen && !resumen.usa_fichas && (
-          <div className="bg-white rounded-xl border border-gray-200 p-5 text-sm text-gray-600">
+          <div className="bg-white rounded-xl border border-gray-200 p-5 text-sm text-secondary">
             Esta sucursal no usa fichas.
             {esAdmin && (
               <> Actívalas en <Link to="/ajustes/fichas" className="font-medium text-blue hover:underline">Ajustes → Fichas</Link>.</>

@@ -24,14 +24,14 @@ export default function ElegirTiempoModal({
           </span>
           <div>
             <h3 className="text-base font-bold text-primary">{titulo}</h3>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <p className="text-sm text-secondary mt-0.5">
               <span className="font-semibold text-gray-700">{maquina.nombre}</span>
               {maquina.modelo ? ` · ${maquina.modelo}` : ''}
             </p>
           </div>
         </div>
 
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-secondary">
           {descripcion ?? (maquina.cronometro
             /* Con cronómetro el programa solo avisa; el corte es el tope. */
             ? 'Elige el programa con el que la arrancaste. La app te avisa cuando lo cumpla; la corriente se le corta hasta su tope si nadie la finaliza.'

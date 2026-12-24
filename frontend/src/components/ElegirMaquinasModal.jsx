@@ -45,7 +45,7 @@ function FilaMaquina({ maquina, seleccionada, onToggle }) {
         <span className="font-medium text-primary truncate">{maquina.nombre}</span>
       </span>
       <span className="flex items-center gap-2 flex-shrink-0">
-        {tamano && <span className="text-sm text-gray-500">{tamano}</span>}
+        {tamano && <span className="text-sm text-secondary">{tamano}</span>}
       </span>
     </button>
   );
@@ -75,7 +75,7 @@ export default function ElegirMaquinasModal({
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-[90vh] flex flex-col">
         <div className="px-6 pt-6 pb-3 flex-shrink-0">
           <h3 className="text-base font-bold text-primary">Agregar máquina</h3>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-secondary mt-1">
             Elige las máquinas que va a usar el cliente. Cada una entra con{' '}
             <span className="font-medium text-gray-700">su tarifa</span>; quedan asignadas y se
             inician después, en Salidas.
@@ -98,7 +98,7 @@ export default function ElegirMaquinasModal({
         ) : (
           <div className="space-y-4">
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Lavadoras</p>
+              <p className="text-sm font-semibold text-secondary uppercase tracking-wide">Lavadoras</p>
               {lavadoras.length === 0 ? (
                 <p className="text-sm text-gray-400">No hay lavadoras disponibles.</p>
               ) : (
@@ -119,7 +119,7 @@ export default function ElegirMaquinasModal({
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Secadoras</p>
+              <p className="text-sm font-semibold text-secondary uppercase tracking-wide">Secadoras</p>
               {secadoras.length === 0 ? (
                 <p className="text-sm text-gray-400">No hay secadoras disponibles.</p>
               ) : (

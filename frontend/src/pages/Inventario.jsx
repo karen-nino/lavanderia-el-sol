@@ -708,7 +708,7 @@ function ModalProducto({ producto, onClose, onGuardado, marcas = [], graneles = 
                   )}
                 </div>
                 {/* Rendimiento calculado */}
-                <div className={`rounded-lg px-4 py-3 text-sm ${medidasBotella > 0 ? 'bg-green-50 text-green-800' : 'bg-gray-50 text-gray-500'}`}>
+                <div className={`rounded-lg px-4 py-3 text-sm ${medidasBotella > 0 ? 'bg-green-50 text-green-800' : 'bg-gray-50 text-secondary'}`}>
                   {medidasBotella > 0 ? (
                     <>
                       Rinde <span className="font-bold">{medidasBotella} medidas</span> por botella
@@ -728,7 +728,7 @@ function ModalProducto({ producto, onClose, onGuardado, marcas = [], graneles = 
                   Precio por medida ($)
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-base">$</span>
                   <input
                     type="number" inputMode="decimal" name="precio_medida" min="0" step="any"
                     value={form.precio_medida} onChange={handleChange} placeholder="0.00"
@@ -743,7 +743,7 @@ function ModalProducto({ producto, onClose, onGuardado, marcas = [], graneles = 
                 {esGranelLiq ? 'Precio por botella ($)' : 'Precio por pieza ($)'}
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-base">$</span>
                 <input
                   type="number" inputMode="decimal" name="precio_botella" min="0" step="any"
                   value={form.precio_botella} onChange={handleChange} placeholder="0.00"
@@ -829,7 +829,7 @@ function ModalProducto({ producto, onClose, onGuardado, marcas = [], graneles = 
             </div>
             <div>
               <h3 className="text-base font-semibold text-primary">Agregar producto</h3>
-              <p className="text-sm text-gray-500 mt-0.5">
+              <p className="text-sm text-secondary mt-0.5">
                 ¿Agregar <span className="font-medium text-gray-700">{form.nombre.trim() || 'este producto'}</span> al inventario?
               </p>
             </div>
@@ -908,7 +908,7 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
           <h3 className="text-base font-semibold text-primary">
             {esEntrada ? 'Registrar entrada' : 'Registrar salida'}
           </h3>
-          <p className="text-sm text-gray-500 mt-0.5">{producto.nombre}</p>
+          <p className="text-sm text-secondary mt-0.5">{producto.nombre}</p>
         </div>
 
         {/* Destino (solo el granel elige: bidones, botellas o medidas sueltas de las botellas) */}
@@ -957,14 +957,14 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
           />
           {/* Botellas de granel: a cuántas medidas equivale (.5 = 1 medida con 2 por botella). */}
           {medidasEq != null && (
-            <p className={`mt-1.5 text-sm ${Number.isInteger(medidasEq) ? 'text-gray-500' : 'text-red-600'}`}>
+            <p className={`mt-1.5 text-sm ${Number.isInteger(medidasEq) ? 'text-secondary' : 'text-red-600'}`}>
               {Number.isInteger(medidasEq)
                 ? `= ${medidasEq} ${medidasEq === 1 ? 'medida' : 'medidas'}`
                 : `No da medidas completas: cada botella son ${tpb} medidas.`}
             </p>
           )}
           {enMedidas && (
-            <p className={`mt-1.5 text-sm ${medidasIncompletas ? 'text-red-600' : 'text-gray-500'}`}>
+            <p className={`mt-1.5 text-sm ${medidasIncompletas ? 'text-red-600' : 'text-secondary'}`}>
               {medidasIncompletas
                 ? 'Escribe medidas completas, sin decimales.'
                 : `Se ${esEntrada ? 'suman a' : 'restan de'} las botellas${tpb > 1 ? ` (cada botella son ${tpb} medidas)` : ''}.`}
@@ -1094,7 +1094,7 @@ function ModalRellenar({ producto, onClose, onDone }) {
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
         <div>
           <h3 className="text-base font-semibold text-primary">Rellenar botellas</h3>
-          <p className="text-sm text-gray-500 mt-0.5">{producto.nombre}</p>
+          <p className="text-sm text-secondary mt-0.5">{producto.nombre}</p>
         </div>
 
         <div>
@@ -1115,7 +1115,7 @@ function ModalRellenar({ producto, onClose, onDone }) {
           </label>
         )}
 
-        {resumen && <p className="text-sm text-gray-500">{resumen}</p>}
+        {resumen && <p className="text-sm text-secondary">{resumen}</p>}
         {entero && invalido && (
           <p className="text-sm text-red-600">
             {vaciado
@@ -1185,10 +1185,10 @@ function ModalCorregirGranel({ producto, onClose, onDone }) {
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
         <div>
           <h3 className="text-base font-semibold text-primary">Cantidad a granel</h3>
-          <p className="text-sm text-gray-500 mt-0.5">{producto.nombre}</p>
+          <p className="text-sm text-secondary mt-0.5">{producto.nombre}</p>
         </div>
 
-        <div className="bg-gray-50 rounded-lg px-4 py-3 text-sm text-gray-600">
+        <div className="bg-gray-50 rounded-lg px-4 py-3 text-sm text-secondary">
           Hoy dice: <span className="font-semibold text-primary"><Partes partes={partesGranel(producto)} /></span>
           {' '}({actuales} botella(s)).
         </div>
@@ -1202,7 +1202,7 @@ function ModalCorregirGranel({ producto, onClose, onDone }) {
             onChange={(e) => setBotellas(e.target.value)} className={NUM_CLS}
           />
           {vista && !sinCambio && (
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-secondary mt-1">
               Quedará en <Partes partes={vista} />.
             </p>
           )}
@@ -1265,7 +1265,7 @@ function ModalHistorial({ producto, alto, onClose }) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
           <div>
             <h2 className="text-base font-semibold text-primary">Historial de movimientos</h2>
-            <p className="text-sm text-gray-500">{producto.nombre}</p>
+            <p className="text-sm text-secondary">{producto.nombre}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1293,7 +1293,7 @@ function ModalHistorial({ producto, alto, onClose }) {
                       {m.usuario_nombre ? ` · ${m.usuario_nombre}` : m.usuario_id == null ? ' · Automático' : ''}
                     </p>
                     {/* Motivo de la salida manual. */}
-                    {m.nota && <p className="text-sm text-gray-500 mt-0.5 whitespace-pre-line">Nota: {m.nota}</p>}
+                    {m.nota && <p className="text-sm text-secondary mt-0.5 whitespace-pre-line">Nota: {m.nota}</p>}
                   </div>
                   <span className="text-sm text-gray-400 flex-shrink-0 whitespace-nowrap">{fechaHoraCorta(m.created_at)}</span>
                 </li>
@@ -1334,7 +1334,7 @@ function ModalEliminar({ producto, onClose, onConfirmar }) {
           </div>
           <div>
             <h3 className="text-base font-semibold text-primary">Eliminar producto</h3>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <p className="text-sm text-secondary mt-0.5">
               ¿Eliminar <span className="font-medium text-gray-700">{producto.nombre}</span>? Esta acción no se puede deshacer.
             </p>
           </div>
@@ -1391,7 +1391,7 @@ function ModalArchivar({ producto, onClose, onConfirmar }) {
           </div>
           <div>
             <h3 className="text-base font-semibold text-primary">Desactivar producto</h3>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <p className="text-sm text-secondary mt-0.5">
               <span className="font-medium text-gray-700">{producto.nombre}</span> se ocultará del inventario y de Nueva Nota.
               Las notas anteriores no se ven afectadas y puedes reactivarlo cuando quieras.
             </p>
@@ -1590,7 +1590,7 @@ function ApartadosModal({ producto, onClose }) {
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-gray-100">
           <div className="min-w-0">
             <h3 className="text-base font-semibold text-primary">Apartadas en notas</h3>
-            <p className="text-sm text-gray-500 truncate">{tituloProd(producto)}{subtituloProd(producto) ? ` · ${subtituloProd(producto)}` : ''}</p>
+            <p className="text-sm text-secondary truncate">{tituloProd(producto)}{subtituloProd(producto) ? ` · ${subtituloProd(producto)}` : ''}</p>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-600 flex-shrink-0">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1719,7 +1719,7 @@ function MovimientosDiaModal({ producto, tipo, fecha, onClose }) {
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-gray-100">
           <div className="min-w-0">
             <h3 className="text-base font-semibold text-primary">{TITULO_MOVIMIENTOS[tipo] ?? 'Movimientos'}</h3>
-            <p className="text-sm text-gray-500 truncate">{nombre} · {fechaLarga(fechaLocalISO(fecha))}</p>
+            <p className="text-sm text-secondary truncate">{nombre} · {fechaLarga(fechaLocalISO(fecha))}</p>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-600 flex-shrink-0">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1848,7 +1848,7 @@ function ReporteDiario() {
     return (
       <span className="block">
         <span className="block">Rellenadas: {textoBotellas(botellas, p.medidas_por_botella)}</span>
-        <span className="block text-gray-500">A granel: {textoGranelFmt(granel, p.medidas_por_bidon, p.medidas_por_botella)}</span>
+        <span className="block text-secondary">A granel: {textoGranelFmt(granel, p.medidas_por_bidon, p.medidas_por_botella)}</span>
       </span>
     );
   };
@@ -1864,7 +1864,7 @@ function ReporteDiario() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-sm text-gray-500 uppercase tracking-wide">
+            <thead className="bg-gray-50 text-sm text-secondary uppercase tracking-wide">
               <tr>
                 <th className="px-4 py-3 text-left">Producto</th>
                 {/* Ventas separadas: Autoservicio (y mostrador) y SPE (Por Encargo). */}
@@ -1933,7 +1933,7 @@ function ReporteDiario() {
         {/* El calendario va invisible encima para que la caja pueda decir "Hoy". */}
         <label className="relative flex-1 min-w-0 h-11 flex items-center justify-between gap-2 px-4 rounded-lg border border-gray-300 bg-white text-base text-gray-800 hover:bg-gray-50 transition-colors cursor-pointer">
           <span className="truncate">
-            <span className="text-gray-500">Día: </span>
+            <span className="text-secondary">Día: </span>
             <span className="font-medium">{fecha === hoyISO() ? 'Hoy' : fecha.split('-').reverse().join('/')}</span>
           </span>
           <svg className="w-5 h-5 flex-shrink-0 text-gray-500" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
@@ -1987,7 +1987,7 @@ function ReporteDiario() {
           )}
         </div>
       </div>
-      <p className="text-sm text-gray-500 -mt-1">{fechaLegible(fecha)}</p>
+      <p className="text-sm text-secondary -mt-1">{fechaLegible(fecha)}</p>
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -2303,7 +2303,7 @@ export default function Inventario() {
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-primary">Inventario</h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-secondary">
             {/* Como en Ventas: dice qué se está viendo, sin la cantidad. */}
             {vista === 'reporte' ? 'Reporte diario'
               : filtro === 'todos' ? 'Todos los productos' : FILTRO_CFG[filtro].label}
@@ -2514,10 +2514,10 @@ export default function Inventario() {
                           className="w-4 h-4 rounded border-gray-300 text-blue focus:ring-blue cursor-pointer" />
                       </th>
                     )}
-                    <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Producto</th>
-                    <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Precios</th>
-                    <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Existencia</th>
-                    <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">A granel</th>
+                    <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Producto</th>
+                    <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Precios</th>
+                    <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Existencia</th>
+                    <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">A granel</th>
                     <th className="px-4 py-3" />
                   </tr>
                 </thead>
@@ -2543,7 +2543,7 @@ export default function Inventario() {
                           </div>
                           {subtituloProd(p) && <p className="text-sm text-gray-400 mt-0.5">{subtituloProd(p)}</p>}
                         </td>
-                        <td className="px-4 py-3 text-gray-600 text-sm">
+                        <td className="px-4 py-3 text-secondary text-sm">
                           {p.clase === 'bolsa' ? (
                             <div>Pieza: <span className="font-medium text-gray-700">{precioTxt(p.precio_unitario)}</span></div>
                           ) : (
@@ -2571,7 +2571,7 @@ export default function Inventario() {
                             </button>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-gray-600">
+                        <td className="px-4 py-3 text-secondary">
                           {esGranelLiquido(p)
                             ? (
                               <div className="flex items-center gap-2 flex-wrap">
@@ -2745,7 +2745,7 @@ export default function Inventario() {
                   {/* En el granel líquido el subtítulo es su tipo (Jabón, Suavizante…). */}
                   {(() => {
                     const sub = (esGranelLiquido(p) && nombreTipoGranel.get(p.tipo_granel_id)) || subtituloProd(p);
-                    return sub && <p className="text-sm text-gray-500 mt-0.5">{sub}</p>;
+                    return sub && <p className="text-sm text-secondary mt-0.5">{sub}</p>;
                   })()}
                 </div>
                 {/* Precio: bolsa = por pieza; granel = medida + botella; marca y polvo = pieza. */}
@@ -2914,7 +2914,7 @@ export default function Inventario() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               {bulkLoading ? (
-                <p className="text-sm text-gray-500 text-center py-6">Verificando…</p>
+                <p className="text-sm text-secondary text-center py-6">Verificando…</p>
               ) : bulkError ? (
                 <>
                   <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 mb-4">{bulkError}</div>
@@ -2953,7 +2953,7 @@ export default function Inventario() {
                     )}
 
                     {!todosBloqueados && (
-                      <p className="text-sm text-gray-500 text-center mb-4">
+                      <p className="text-sm text-secondary text-center mb-4">
                         {bloqueados.length > 0
                           ? `Se eliminarán los otros ${nEliminables} producto(s). Esta acción no se puede deshacer.`
                           : `¿Eliminar ${nEliminables} producto(s)? Esta acción no se puede deshacer.`}

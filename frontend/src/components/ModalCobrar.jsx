@@ -36,7 +36,7 @@ export default function ModalCobrar({ saldo, folio, titulo = 'Cobrar nota', mont
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <div>
           <h3 className="text-base font-bold text-primary">{titulo}</h3>
-          {folio && <p className="text-sm text-gray-500">Nota {folio}</p>}
+          {folio && <p className="text-sm text-secondary">Nota {folio}</p>}
         </div>
 
         {/* El monto a cobrar en grande; con abonos es lo que falta, con el total debajo. */}
@@ -99,7 +99,7 @@ export default function ModalCobrar({ saldo, folio, titulo = 'Cobrar nota', mont
           <div className="space-y-2">
             <label className="text-sm font-semibold text-primary">¿Cuánto recibes?</label>
             <div className="relative">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-secondary text-base">$</span>
               <input
                 type="number" inputMode="decimal" min="0" step="any" max={saldo}
                 value={monto}
@@ -112,11 +112,11 @@ export default function ModalCobrar({ saldo, folio, titulo = 'Cobrar nota', mont
             {Number.isFinite(importe) && importe > saldo + 1e-9 ? (
               <p className="text-sm text-red-600">La nota solo debe {fmtMonto(saldo)}.</p>
             ) : montoOk && !liquida ? (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-secondary">
                 Queda abonada: le faltarían {fmtMonto(restante)} por pagar.
               </p>
             ) : montoOk ? (
-              <p className="text-sm text-gray-500">Con esto la nota queda liquidada.</p>
+              <p className="text-sm text-secondary">Con esto la nota queda liquidada.</p>
             ) : null}
           </div>
         )}

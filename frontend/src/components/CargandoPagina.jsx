@@ -58,7 +58,7 @@ export default function CargandoPagina({ llenar = true }) {
             className="animate-[spin_0.75s_linear_infinite] motion-reduce:animate-[spin_2s_linear_infinite]"
           />
         </svg>
-        <span className="text-sm text-gray-500">Cargando…</span>
+        <span className="text-sm text-secondary">Cargando…</span>
       </div>
     </div>
   );

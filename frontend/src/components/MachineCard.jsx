@@ -60,20 +60,20 @@ export default function MachineCard({
         <p className="text-card-title text-dark-grey text-xl font-bold truncate">{clienteTxt}</p>
       )}
       {folioTxt && (
-        <p className="text-kpi-label text-grey text-sm font-medium truncate">{folioTxt}</p>
+        <p className="text-kpi-label text-secondary text-sm font-medium truncate">{folioTxt}</p>
       )}
     </div>
   ) : encendidaAMano ? (
     <div className="w-full text-center">
       <p className="text-card-title text-dark-grey text-base font-bold">Encendida a mano</p>
-      <p className="text-kpi-label text-grey text-sm font-medium">Sin nota</p>
+      <p className="text-kpi-label text-secondary text-sm font-medium">Sin nota</p>
     </div>
   ) : null;
 
   // En qué ciclo va la carga, en todas las caras de la tarjeta. "Ciclo 1 de 1"
   // no se muestra.
   const contadorCiclos = maquina.ciclos_carga != null && maquina.ciclos_max > 1 ? (
-    <p className="text-kpi-label text-grey text-sm">
+    <p className="text-kpi-label text-secondary text-sm">
       Ciclo {maquina.ciclos_carga} de {maquina.ciclos_max}
     </p>
   ) : null;
@@ -105,7 +105,7 @@ export default function MachineCard({
         </div>
         <div className="px-card-pad pt-5 pb-6 flex flex-col items-center gap-4">
           <CircularTimer progress={0} label="00:00" />
-          <p className="text-kpi-label text-grey uppercase tracking-wide">Disponible</p>
+          <p className="text-kpi-label text-secondary uppercase tracking-wide">Disponible</p>
         </div>
       </div>
     );
@@ -257,7 +257,7 @@ export default function MachineCard({
                 : `Terminó su programa de ${maquina.ciclo_elegido_minutos} min. Finalízala.`}
             </p>
           ) : maquina.ciclo_elegido_minutos ? (
-            <p className="text-kpi-label text-sm text-center text-gray-500">
+            <p className="text-kpi-label text-sm text-center text-secondary">
               {maquina.minutos_pagados
                 ? `${maquina.minutos_pagados} min metidos`
                 : `Programa de ${maquina.ciclo_elegido_minutos} min`}

@@ -40,7 +40,7 @@ function CampoTotal({ valor, minimo = 0, etiquetaAria, inputCls, deshabilitado, 
         onChange={e => setTexto(e.target.value)}
         className={inputCls}
       />
-      <span className="text-sm text-gray-500 flex-shrink-0">fichas</span>
+      <span className="text-sm text-secondary flex-shrink-0">fichas</span>
       <button
         type="button"
         disabled={deshabilitado || !cambio || actual === '' || guardando}
@@ -148,7 +148,7 @@ export default function TiposFicha({ sucursal: s, inputCls, soloConsulta = false
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-base font-medium text-primary truncate">{t.nombre}</p>
-                      {t.dentro > 0 && <p className="text-sm text-gray-500">Sueltas: {t.disponibles} · dentro de las máquinas: {t.dentro}</p>}
+                      {t.dentro > 0 && <p className="text-sm text-secondary">Sueltas: {t.disponibles} · dentro de las máquinas: {t.dentro}</p>}
                     </div>
                     {!soloConsulta && (
                       <div className="flex items-center gap-3 flex-shrink-0">

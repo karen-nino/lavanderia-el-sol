@@ -42,7 +42,7 @@ export default function CashCutCard() {
       </div>
       <div className="text-center">
         <p className="text-card-title text-primary">{abierta ? 'Corte de Caja' : 'Abrir Caja'}</p>
-        <p className="text-kpi-label text-grey mt-1">
+        <p className="text-kpi-label text-secondary mt-1">
           {abierta
             ? 'Cerrar el turno y revisar ventas'
             : 'Registra la caja inicial para empezar tu turno'}

@@ -135,7 +135,7 @@ export default function Selector({
                         <span className="font-medium text-primary truncate">{o.etiqueta}</span>
                       </span>
                       {o.detalle && (
-                        <span className="text-sm text-gray-500 flex-shrink-0">{o.detalle}</span>
+                        <span className="text-sm text-secondary flex-shrink-0">{o.detalle}</span>
                       )}
                     </button>
                   );

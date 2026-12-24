@@ -522,12 +522,12 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
   // Un carrusel por tipo, con "en uso/total" en el título.
   const renderCarrusel = (titulo, enUso, total) => (
     <div className="space-y-4">
-      <p className="text-section text-grey">
+      <p className="text-section text-secondary">
         {titulo} <span className="text-dark-grey">{enUso.length}/{total}</span>
       </p>
       {enUso.length === 0 ? (
         <div className="rounded-card bg-white py-12 shadow-card text-center">
-          <p className="text-md text-grey">Sin {titulo.toLowerCase()} en uso</p>
+          <p className="text-md text-secondary">Sin {titulo.toLowerCase()} en uso</p>
         </div>
       ) : (
         <div className="rounded-card bg-white p-6 shadow-card">
@@ -562,7 +562,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-section text-primary">
-                  Máquinas en uso <span className="text-grey">({maquinasEnUso.length})</span>
+                  Máquinas en uso <span className="text-secondary">({maquinasEnUso.length})</span>
                 </h2>
                 {errorRefresco && <p className="text-sm text-red-600">{errorRefresco}</p>}
               </div>
@@ -602,11 +602,11 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
               ].map(grupo => grupo.total > 0 && (
                 <section key={grupo.titulo} className="space-y-4">
                   <h2 className="text-section text-primary">
-                    {grupo.titulo} <span className="text-grey">{grupo.items.length}/{grupo.total}</span>
+                    {grupo.titulo} <span className="text-secondary">{grupo.items.length}/{grupo.total}</span>
                   </h2>
                   {grupo.items.length === 0 ? (
                     <div className="rounded-card bg-white py-12 shadow-card text-center">
-                      <p className="text-md text-grey">Sin {grupo.titulo.toLowerCase()} en uso</p>
+                      <p className="text-md text-secondary">Sin {grupo.titulo.toLowerCase()} en uso</p>
                     </div>
                   ) : (
                     /* Las que quepan (3 en la columna de celular); abajo de 360 px, fijo 2. */
@@ -649,7 +649,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
             <h3 className="text-base font-bold text-primary">{terminaLavado ? 'Iniciar secado' : confirmTerminar.cronometro && !confirmTerminar.solo_fichas ? 'Finalizar y apagar' : confirmTerminar.cronometro ? 'Finalizar' : 'Terminar ciclo'}</h3>
             {terminaLavado ? (
               <>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-secondary">
                   El lavado en <span className="font-semibold text-primary">{confirmTerminar.nombre}</span> terminó y la lavadora pasará a disponible. Elige la secadora donde continúa la nota <span className="font-semibold text-primary">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span>.
                 </p>
                 {secadorasDisponibles.length === 0 ? (
@@ -671,7 +671,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
                         >
                           <span className="font-medium text-primary">{m.nombre}</span>
                           {/* "Marca · Tamaño"; sin datos, al menos qué es. */}
-                          <span className="text-sm text-gray-500">{marcaYTamano(m) ?? 'Secadora'}</span>
+                          <span className="text-sm text-secondary">{marcaYTamano(m) ?? 'Secadora'}</span>
                         </button>
                       );
                     })}
@@ -680,14 +680,14 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
               </>
             ) : (
               <>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-secondary">
                   ¿Confirmar que la carga de <span className="font-semibold text-primary">{confirmTerminar.nombre}</span> ya terminó? {confirmTerminar.cronometro && !confirmTerminar.solo_fichas
                     ? 'Se le cortará la luz y pasará a disponible.'
                     : 'La máquina pasará a disponible.'}
                 </p>
                 {notaParaTerminar && (
                   sigueEnProceso ? (
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-secondary">
                       La nota <span className="font-semibold text-primary">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span> sigue en proceso
                       {otrasEnUso
                         ? ': sus demás cargas todavía están en máquina.'
@@ -695,12 +695,12 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
                       {estadoAlCerrar && ` Aún no pasa a "${estadoAlCerrar}".`}
                     </p>
                   ) : estadoAlCerrar ? (
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-secondary">
                       La nota <span className="font-semibold text-primary">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span> pasará a estado <span className="font-semibold text-primary">"{estadoAlCerrar}"</span>
                       {esAutoservicioTerminar && ` ya que es de autoservicio${estadoAlCerrar === 'Finalizada' ? ' y ya está cobrada' : ''}`}.
                     </p>
                   ) : (
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-secondary">
                       La nota <span className="font-semibold text-primary">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span> se queda en espera hasta que la marques como <span className="font-semibold text-primary">Procesado</span> en su detalle.
                     </p>
                   )

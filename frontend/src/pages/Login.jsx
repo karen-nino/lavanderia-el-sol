@@ -205,7 +205,7 @@ export default function Login() {
 
           {ES_DEMO && (
             <>
-              <div className="text-sm text-gray-600 leading-relaxed mb-5 space-y-4">
+              <div className="text-sm text-secondary leading-relaxed mb-5 space-y-4">
                 <p className="text-base font-semibold text-primary">
                    Demo con datos de ejemplo
                 </p>

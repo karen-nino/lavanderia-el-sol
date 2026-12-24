@@ -22,7 +22,7 @@ const Fila = ({ r }) => r.titulo ? <Titulo texto={r.label} /> : r.subtotal ? (
   </div>
 ) : (
   <div className="flex justify-between px-4 py-3.5 text-base font-semibold text-gray-700">
-    <span className="text-gray-600">
+    <span className="text-secondary">
       {r.label}
       {r.nota && <span className="block text-sm font-normal text-gray-400">{r.nota}</span>}
     </span>

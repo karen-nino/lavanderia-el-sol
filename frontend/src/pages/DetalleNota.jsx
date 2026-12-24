@@ -126,7 +126,7 @@ function FaseChip({ label, fase }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
-      <span className="text-gray-500">{label}</span>
+      <span className="text-secondary">{label}</span>
       <span className={`font-medium ${s.cls}`}>{s.label}</span>
     </span>
   );
@@ -192,7 +192,7 @@ function ModalConfirmar({ titulo, mensaje, onCancelar, onConfirmar, loading, col
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <h3 className="text-base font-bold text-primary">{titulo}</h3>
-        <p className="text-sm text-gray-500">{mensaje}</p>
+        <p className="text-sm text-secondary">{mensaje}</p>
         <div className="flex gap-3">
           <button
             onClick={onCancelar}
@@ -334,9 +334,9 @@ function ModalAjuste({ folio, guardado, totalActual, valor, onValor, onCancelar,
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <div>
           <h3 className="text-base font-bold text-primary">Ajuste</h3>
-          <p className="text-sm text-gray-500">Nota {folio}</p>
+          <p className="text-sm text-secondary">Nota {folio}</p>
         </div>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-secondary">
           Lo que escribas se suma al total actual: negativo para descontar, positivo para cobrar de más. Sale en el ticket.
         </p>
 
@@ -346,7 +346,7 @@ function ModalAjuste({ folio, guardado, totalActual, valor, onValor, onCancelar,
 
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-secondary text-base">$</span>
             <input
               type="number" step="any"
               value={valor}
@@ -359,13 +359,13 @@ function ModalAjuste({ folio, guardado, totalActual, valor, onValor, onCancelar,
           <button type="button" onClick={() => onValor(String(n - 10))} aria-label="Disminuir ajuste" className={btn}>−</button>
           <button type="button" onClick={() => onValor(String(n + 10))} aria-label="Aumentar ajuste" className={btn}>+</button>
         </div>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-secondary">
           {Number(guardado) !== 0
             ? `Ajuste ya guardado: ${Number(guardado) > 0 ? '+' : ''}${fmtMonto(guardado)}`
             : 'Sin ajuste'}
         </p>
         <div className="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3">
-          <span className="text-sm text-gray-600">Total con este ajuste</span>
+          <span className="text-sm text-secondary">Total con este ajuste</span>
           <span className={`text-base font-bold ${totalNuevo < 0 ? 'text-red-600' : 'text-primary'}`}>
             {fmtMonto(totalNuevo)}
           </span>
@@ -928,7 +928,7 @@ export default function DetalleNota() {
               Detalles Nota
             </h1>
             {/* El tipo de nota: Autoservicio, Por encargo, etc. */}
-            <p className="text-sm text-gray-500 leading-tight truncate">
+            <p className="text-sm text-secondary leading-tight truncate">
               {BADGE_TIPO_SERVICIO[nota.tipo_servicio]?.label || nota.tipo_servicio}
             </p>
           </div>
@@ -1199,13 +1199,13 @@ export default function DetalleNota() {
       {/* De quién es y cuál es, en grande: lo que se busca desde el mostrador. */}
       <div className="bg-white border border-gray-100 rounded-xl shadow-sm px-5 py-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide"># Nota</p>
+          <p className="text-sm font-semibold text-secondary uppercase tracking-wide"># Nota</p>
           {/* Solo el consecutivo (1806): con él se pide la nota en el mostrador. */}
           <p className="text-2xl font-bold text-primary leading-tight mt-0.5 truncate">
             {nota.folio?.split('-')[0] ?? nota.id}
           </p>
           <div className="flex items-baseline gap-2 mt-1 min-w-0">
-            <p className="text-sm text-gray-600 truncate">
+            <p className="text-sm text-secondary truncate">
               {nota.cliente_nombre
                 ? `${nota.cliente_nombre}${nota.cliente_apellido ? ' ' + nota.cliente_apellido : ''}`
                 // Mostrador se lee como un cliente más; antes va la referencia del Autoservicio.
@@ -1233,12 +1233,12 @@ export default function DetalleNota() {
           ya usadas. */}
       {maquinasNota.length > 0 && (
         <div className="bg-white border border-gray-100 rounded-xl shadow-sm px-4 py-4">
-          <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+          <p className="text-sm font-semibold text-secondary uppercase tracking-wide">
             {maquinasNota.length === 1 ? 'Máquina' : 'Máquinas'}
           </p>
           <p className="text-lg font-bold mt-0.5">
             {maquinasNota.map((m, i) => (
-              <span key={m} className={maquinasEnUso.has(m) ? 'text-blue-700' : 'text-gray-500'}>
+              <span key={m} className={maquinasEnUso.has(m) ? 'text-blue-700' : 'text-secondary'}>
                 {m}
                 {fichasPorMaquina.has(m) && (
                   <span className="text-sm font-medium text-blue">
@@ -1339,7 +1339,7 @@ export default function DetalleNota() {
             <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${badgeTipoServicio.cls}`}>
               {badgeTipoServicio.label}
             </span>
-            {nota.tamano && <span className="ml-2 text-sm text-gray-500 capitalize">{nota.tamano}</span>}
+            {nota.tamano && <span className="ml-2 text-sm text-secondary capitalize">{nota.tamano}</span>}
           </FilaDetalle>
           <FilaDetalle label="Cliente">
             {nota.cliente_nombre
@@ -1401,7 +1401,7 @@ export default function DetalleNota() {
               <span className="text-gray-700">{formaPagoLabel(nota.forma_pago)}</span>
               {/* Pago completo (sin abonos vivos): cuánto, quién y cuándo. */}
               {nota.estado_pago === 'PAGADO' && !abonosNota.some(ab => ab.revertido_at == null) && nota.pagado_en && (
-                <span className="block text-sm text-gray-500">
+                <span className="block text-sm text-secondary">
                   {`${fmtMonto(nota.precio_total)} · ${nota.pagado_por_nombre || 'Sin registro de quién cobró'}`}
                   <span className="block">{formatFechaHora12(nota.pagado_en)}</span>
                 </span>
@@ -1413,7 +1413,7 @@ export default function DetalleNota() {
             <FilaDetalle label="Correcciones de pago">
               <div className="space-y-1.5">
                 {nota.historial_forma_pago.map((h, i) => (
-                  <div key={i} className="text-sm text-gray-500">
+                  <div key={i} className="text-sm text-secondary">
                     <span className="font-medium text-gray-700">
                       {formaPagoLabel(h.forma_anterior)} → {formaPagoLabel(h.forma_nueva)}
                     </span>
@@ -1432,7 +1432,7 @@ export default function DetalleNota() {
                 {abonosNota.map(ab => {
                   const revertido = ab.revertido_at != null;
                   return (
-                    <div key={ab.id} className="text-sm text-gray-500">
+                    <div key={ab.id} className="text-sm text-secondary">
                       <span className={`font-medium ${revertido ? 'text-gray-400 line-through' : 'text-gray-700'}`}>
                         {fmtMonto(ab.monto)} · {formaPagoLabel(ab.forma_pago)}
                       </span>
@@ -1535,7 +1535,7 @@ export default function DetalleNota() {
                     <div key={cg.id} className="border border-gray-100 rounded-lg p-3 space-y-1.5">
                       {/* Máquina N y, debajo, una línea por máquina con su costo. */}
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-gray-500">
+                        <span className="text-sm font-semibold text-secondary">
                           {nombreDeCarga(cg)}
                         </span>
                         {!maquinaSinPrecio && (
@@ -1569,10 +1569,10 @@ export default function DetalleNota() {
                                 )}
                                 <span className="text-sm font-medium text-primary">{m.nombre}</span>
                                 {tipoLabel && (
-                                  <span className="text-sm text-gray-500">— {tipoLabel}</span>
+                                  <span className="text-sm text-secondary">— {tipoLabel}</span>
                                 )}
                                 {m.fichas > 0 && (
-                                  <span className="text-sm text-gray-500">· {textoFichas(m.fichas)}</span>
+                                  <span className="text-sm text-secondary">· {textoFichas(m.fichas)}</span>
                                 )}
                                 {m.repite && (
                                   <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-light-blue text-blue">
@@ -1584,7 +1584,7 @@ export default function DetalleNota() {
                               {m.porDefinir && secadoraPorDefinir && !maquinaSinPrecio ? (
                                 <span className="flex-shrink-0 text-sm font-medium text-amber-700">Por definir</span>
                               ) : m.precio != null && !maquinaSinPrecio && (
-                                <span className="flex-shrink-0 text-sm text-gray-600">{fmtMonto(m.precio)}</span>
+                                <span className="flex-shrink-0 text-sm text-secondary">{fmtMonto(m.precio)}</span>
                               )}
                             </div>
                           );
@@ -1592,17 +1592,17 @@ export default function DetalleNota() {
                       )}
                       {slotsPrevistos.map((s, i) => (
                         <div key={`prev-${i}`} className="flex items-start justify-between gap-2">
-                          <span className="text-sm text-gray-600 min-w-0">
+                          <span className="text-sm text-secondary min-w-0">
                             {s.label} <span className="text-gray-400 italic">— sin asignar</span>
                           </span>
-                          <span className="flex-shrink-0 text-sm text-gray-600">{fmtMonto(s.precio)}</span>
+                          <span className="flex-shrink-0 text-sm text-secondary">{fmtMonto(s.precio)}</span>
                         </div>
                       ))}
                       {atributos.length > 0 && (
-                        <p className="text-sm text-gray-500">{atributos.join(' · ')}</p>
+                        <p className="text-sm text-secondary">{atributos.join(' · ')}</p>
                       )}
                       {prods.map(p => (
-                        <p key={p.id} className="text-sm text-gray-500">
+                        <p key={p.id} className="text-sm text-secondary">
                           {p.es_por_medida && Number(p.subtotal) === 0
                             ? <>{etiquetaProducto(p)} · {p.cantidad} {unidadProdTxt(p)} · <span className="text-green-700 font-medium">Incluido</span></>
                             : <>{etiquetaProducto(p)} · {p.cantidad} {unidadProdTxt(p)} × {fmtMonto(p.precio_unitario)} = {fmtMonto(p.subtotal)}</>}
@@ -1610,7 +1610,7 @@ export default function DetalleNota() {
                       ))}
                       {/* Fichas de más de la secadora de fichas (en Por Encargo no se cobran). */}
                       {Number(cg.fichas_extra) > 0 && (
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-secondary">
                           {Number(cg.fichas_extra) === 1 ? '1 ficha extra' : `${cg.fichas_extra} fichas extra`}
                           {Number(cg.precio_fichas_extra) > 0
                             ? `: ${fmtMonto(cg.precio_fichas_extra)}`
@@ -1618,7 +1618,7 @@ export default function DetalleNota() {
                         </p>
                       )}
                       {Number(cg.ajuste) !== 0 && (
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-secondary">
                           Ajuste: {Number(cg.ajuste) > 0 ? '+' : ''}{fmtMonto(cg.ajuste)}
                         </p>
                       )}
@@ -1638,12 +1638,12 @@ export default function DetalleNota() {
                 ).map(p => (
                   <div key={p.id} className="border border-gray-100 rounded-lg p-3 space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-semibold text-gray-500 min-w-0">{tituloProducto(p)}</span>
+                      <span className="text-sm font-semibold text-secondary min-w-0">{tituloProducto(p)}</span>
                       {p.incluido
                         ? <span className="flex-shrink-0 text-sm font-medium text-green-700">Incluido</span>
                         : <span className="flex-shrink-0 text-sm font-medium text-gray-700">{montoProducto(p)}</span>}
                     </div>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-secondary">
                       {p.carga && `${nombreDeCarga(p.carga)} · `}
                       {subtituloProducto(p) && `${subtituloProducto(p)} · `}
                       {p.incluido
@@ -1749,7 +1749,7 @@ export default function DetalleNota() {
                         <div className="mt-2 space-y-1.5">
                           {cargasAqui.map(cg => (
                             <div key={cg.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                              <span className="font-semibold text-gray-500">{nombreDeCarga(cg)}</span>
+                              <span className="font-semibold text-secondary">{nombreDeCarga(cg)}</span>
                               {cg.lavadora_id && cg.lavadora_estado === 'en_uso' && (
                                 <FaseChip label="Lavado" fase={faseMaquina(cg.lavadora_id, cg.lavadora_usada_id, cg.lavadora_estado)} />
                               )}
@@ -1792,7 +1792,7 @@ export default function DetalleNota() {
           >
             <div>
               <h3 className="text-base font-semibold text-primary">Cliente / referencia</h3>
-              <p className="text-sm text-gray-500 mt-0.5">Nombre o seña del cliente. Déjalo vacío para que diga Mostrador.</p>
+              <p className="text-sm text-secondary mt-0.5">Nombre o seña del cliente. Déjalo vacío para que diga Mostrador.</p>
             </div>
             <input
               type="text"
@@ -1833,7 +1833,7 @@ export default function DetalleNota() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div>
               <h3 className="text-base font-semibold text-primary">Motivo de cancelación</h3>
-              <p className="text-sm text-gray-500 mt-0.5">Anota por qué se cancela la nota (opcional).</p>
+              <p className="text-sm text-secondary mt-0.5">Anota por qué se cancela la nota (opcional).</p>
             </div>
             <textarea
               value={motivoCancelar}
@@ -1876,7 +1876,7 @@ export default function DetalleNota() {
               <h3 className="text-base font-bold text-primary">
                 {yaProcesada ? 'Volver a avisar al cliente' : 'Procesar nota'}
               </h3>
-              <p className="text-sm text-gray-500 mt-0.5">
+              <p className="text-sm text-secondary mt-0.5">
                 {/* Primero lo que hace (la nota avanza); el aviso puede no tener a quién. */}
                 {!yaProcesada && <>La nota pasa a <span className="font-medium text-gray-700">Por Entregar</span> y suelta sus máquinas. </>}
                 {/* Al procesar no se nombra al cliente; al volver a avisar, sí. */}
@@ -1991,7 +1991,7 @@ export default function DetalleNota() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div>
               <h3 className="text-base font-semibold text-primary">Revertir abono</h3>
-              <p className="text-sm text-gray-500 mt-0.5">
+              <p className="text-sm text-secondary mt-0.5">
                 Se deshace el abono de {fmtMonto(confirmRevertirAbono.monto)}: sale del corte
                 de su caja y la nota vuelve a deber ese dinero.
               </p>
@@ -2048,7 +2048,7 @@ export default function DetalleNota() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div>
               <h3 className="text-base font-semibold text-primary">Revertir pago</h3>
-              <p className="text-sm text-gray-500 mt-0.5">
+              <p className="text-sm text-secondary mt-0.5">
                 La nota vuelve a quedar pendiente de cobro por {fmtMonto(nota.precio_total)} y sale
                 del corte de la caja abierta. Queda anotado en el Dashboard.
               </p>
@@ -2105,7 +2105,7 @@ export default function DetalleNota() {
               </span>
               <h3 className="text-base font-bold text-primary">Corregir forma de pago</h3>
             </div>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-secondary">
               Esta nota está cobrada como{' '}
               <span className="font-semibold text-primary">{formaPagoLabel(nota.forma_pago)}</span>.
               Cambiarla mueve el dinero en el <span className="font-semibold text-primary">corte de caja</span> de

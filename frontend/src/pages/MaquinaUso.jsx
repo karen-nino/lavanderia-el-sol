@@ -55,7 +55,7 @@ function ResumenCard({ label, value }) {
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3 text-center">
       <p className="text-2xl font-bold text-primary leading-tight">{value}</p>
-      <p className="text-sm text-gray-500 mt-1">{label}</p>
+      <p className="text-sm text-secondary mt-1">{label}</p>
     </div>
   );
 }
@@ -152,7 +152,7 @@ function MetricaModal({ metrica, fecha, count, items, onClose }) {
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
           <div>
             <h2 className="text-base font-semibold text-primary">{METRICA_TITULO[metrica]}</h2>
-            <p className="text-sm text-gray-500">{fecha} · {count} {count === 1 ? noun : `${noun}s`}</p>
+            <p className="text-sm text-secondary">{fecha} · {count} {count === 1 ? noun : `${noun}s`}</p>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-600">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -299,7 +299,7 @@ export default function MaquinaUso() {
           </button>
           <div className="min-w-0">
             <h1 className="text-xl font-bold text-primary">{data?.maquina?.nombre ?? '—'}</h1>
-            <p className="text-sm text-gray-500">Información de uso</p>
+            <p className="text-sm text-secondary">Información de uso</p>
           </div>
           </div>
 
@@ -366,7 +366,7 @@ export default function MaquinaUso() {
                   </button>
                   {mostrarFecha && (
                     <div className="absolute right-0 top-12 z-10 bg-white border border-gray-200 rounded-xl shadow-lg p-3 w-56">
-                      <p className="text-sm font-semibold text-gray-500 uppercase mb-2 px-1">Fecha</p>
+                      <p className="text-sm font-semibold text-secondary uppercase mb-2 px-1">Fecha</p>
                       <div className="flex flex-col gap-1">
                         {RANGOS_FECHA.map(r => (
                           <button
@@ -389,7 +389,7 @@ export default function MaquinaUso() {
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
-                  <thead className="bg-gray-50 text-gray-500 text-sm uppercase">
+                  <thead className="bg-gray-50 text-secondary text-sm uppercase">
                     <tr>
                       <th className="text-left px-4 py-2.5 font-medium">Fecha</th>
                       <th className="text-right px-4 py-2.5 font-medium">Generado</th>
@@ -441,7 +441,7 @@ export default function MaquinaUso() {
                   >
                     Anterior
                   </button>
-                  <span className="text-gray-500">Página {paginaSegura} de {totalPaginas}</span>
+                  <span className="text-secondary">Página {paginaSegura} de {totalPaginas}</span>
                   <button
                     type="button"
                     onClick={() => setPagina(p => Math.min(totalPaginas, p + 1))}

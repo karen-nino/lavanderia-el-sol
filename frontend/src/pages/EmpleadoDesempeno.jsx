@@ -80,7 +80,7 @@ function ResumenCard({ label, value }) {
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3 text-center">
       <p className="text-2xl font-bold text-primary leading-tight">{value}</p>
-      <p className="text-sm text-gray-500 mt-1">{label}</p>
+      <p className="text-sm text-secondary mt-1">{label}</p>
     </div>
   );
 }
@@ -126,7 +126,7 @@ function CeldaCaja({ cajas, onClick }) {
 function CajaModal({ fecha, cajas, onClose }) {
   const fila = (label, valor, cls = 'text-gray-700') => (
     <div className="flex justify-between gap-3 py-1 text-sm">
-      <span className="text-gray-500">{label}</span>
+      <span className="text-secondary">{label}</span>
       <span className={`text-right font-medium ${cls}`}>{valor}</span>
     </div>
   );
@@ -143,7 +143,7 @@ function CajaModal({ fecha, cajas, onClose }) {
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
           <div>
             <h2 className="text-base font-semibold text-primary">Caja</h2>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-secondary">
               {fecha} · {cajas.length} {cajas.length === 1 ? 'turno' : 'turnos'}
             </p>
           </div>
@@ -168,7 +168,7 @@ function CajaModal({ fecha, cajas, onClose }) {
                 </p>
               )}
               {c.cerro_otro && (
-                <p className="mb-2 text-sm text-gray-500">Cerró: {c.cerro_otro}</p>
+                <p className="mb-2 text-sm text-secondary">Cerró: {c.cerro_otro}</p>
               )}
               {fila('Caja inicial', fmtMoneda(c.monto_inicial))}
               {fila('Ventas en efectivo', `+${fmtMoneda(c.ventas_efectivo)}`)}
@@ -182,12 +182,12 @@ function CajaModal({ fecha, cajas, onClose }) {
               {(c.ventas_transferencia > 0 || c.ventas_tarjeta > 0) && (
                 <div className="mt-2 pt-2 border-t border-dashed border-gray-200">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Fuera del cajón</p>
-                  {c.ventas_transferencia > 0 && fila('Transferencia', fmtMoneda(c.ventas_transferencia), 'text-gray-500')}
-                  {c.ventas_tarjeta > 0 && fila('Tarjeta', fmtMoneda(c.ventas_tarjeta), 'text-gray-500')}
+                  {c.ventas_transferencia > 0 && fila('Transferencia', fmtMoneda(c.ventas_transferencia), 'text-secondary')}
+                  {c.ventas_tarjeta > 0 && fila('Tarjeta', fmtMoneda(c.ventas_tarjeta), 'text-secondary')}
                 </div>
               )}
-              {c.notas_apertura && <p className="mt-2 text-sm text-gray-500">Nota al abrir: {c.notas_apertura}</p>}
-              {c.notas_cierre && <p className="mt-1 text-sm text-gray-500">Nota al cerrar: {c.notas_cierre}</p>}
+              {c.notas_apertura && <p className="mt-2 text-sm text-secondary">Nota al abrir: {c.notas_apertura}</p>}
+              {c.notas_cierre && <p className="mt-1 text-sm text-secondary">Nota al cerrar: {c.notas_cierre}</p>}
             </div>
           ))}
         </div>
@@ -281,7 +281,7 @@ function MetricaModal({ metrica, fecha, count, items, onClose }) {
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
           <div>
             <h2 className="text-base font-semibold text-primary">{METRICA_TITULO[metrica]}</h2>
-            <p className="text-sm text-gray-500">{fecha} · {count} {count === 1 ? noun : `${noun}s`}</p>
+            <p className="text-sm text-secondary">{fecha} · {count} {count === 1 ? noun : `${noun}s`}</p>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-600">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -324,7 +324,7 @@ function MetricaModal({ metrica, fecha, count, items, onClose }) {
               {items.map((p, i) => (
                 <div key={i} className="flex items-center gap-3 px-5 py-2.5 border-b border-gray-50 last:border-0">
                   <span className="flex-1 min-w-0 truncate text-sm text-primary">{p.nombre}</span>
-                  <span className="w-24 truncate text-sm text-gray-500">{p.marca ?? '—'}</span>
+                  <span className="w-24 truncate text-sm text-secondary">{p.marca ?? '—'}</span>
                   <span className="w-12 text-right text-sm text-gray-700">{p.cantidad}</span>
                   <span className="w-20 text-right text-sm font-medium text-gray-700">{fmtMoneda(p.vendido)}</span>
                 </div>
@@ -476,7 +476,7 @@ export default function EmpleadoDesempeno() {
                 apellido={data?.empleado?.apellido}
                 className="text-xl font-bold text-primary"
               />
-              <p className="text-sm text-gray-500">{esMismoUsuario ? 'Mi cuenta' : 'Detalles'}</p>
+              <p className="text-sm text-secondary">{esMismoUsuario ? 'Mi cuenta' : 'Detalles'}</p>
             </div>
           </div>
 
@@ -579,7 +579,7 @@ export default function EmpleadoDesempeno() {
                   </button>
                   {mostrarFecha && (
                     <div className="absolute right-0 top-12 z-10 bg-white border border-gray-200 rounded-xl shadow-lg p-3 w-56">
-                      <p className="text-sm font-semibold text-gray-500 uppercase mb-2 px-1">Fecha</p>
+                      <p className="text-sm font-semibold text-secondary uppercase mb-2 px-1">Fecha</p>
                       <div className="flex flex-col gap-1">
                         {RANGOS_FECHA.map(r => (
                           <button
@@ -625,7 +625,7 @@ export default function EmpleadoDesempeno() {
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
-                  <thead className="bg-gray-50 text-gray-500 text-sm uppercase">
+                  <thead className="bg-gray-50 text-secondary text-sm uppercase">
                     <tr>
                       <th className="text-left px-4 py-2.5 font-medium">Fecha</th>
                       <th className="text-left px-4 py-2.5 font-medium">Entrada</th>
@@ -684,7 +684,7 @@ export default function EmpleadoDesempeno() {
                 >
                   Anterior
                 </button>
-                <span className="text-gray-500">Página {paginaSegura} de {totalPaginas}</span>
+                <span className="text-secondary">Página {paginaSegura} de {totalPaginas}</span>
                 <button
                   type="button"
                   onClick={() => setPagina(p => Math.min(totalPaginas, p + 1))}
@@ -725,7 +725,7 @@ export default function EmpleadoDesempeno() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-xs max-h-modal overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-semibold text-primary">Selecciona un mes</h3>
-              <span className="text-sm font-medium text-gray-500">{anioActual}</span>
+              <span className="text-sm font-medium text-secondary">{anioActual}</span>
             </div>
             <div className="grid grid-cols-4 gap-2">
               {MESES_ABR.map((abr, i) => {
@@ -762,7 +762,7 @@ export default function EmpleadoDesempeno() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-xs max-h-modal overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <h3 className="text-base font-semibold text-primary mb-4">Selecciona un año</h3>
             {aniosConDatos.length === 0 ? (
-              <p className="text-sm text-gray-500">No hay actividad registrada.</p>
+              <p className="text-sm text-secondary">No hay actividad registrada.</p>
             ) : (
               <div className="grid grid-cols-3 gap-2">
                 {aniosConDatos.map(anio => {

@@ -167,12 +167,12 @@ function SidebarItem({ to, label, short, icon, end }) {
             className={`w-12 h-12 rounded-card-sm flex items-center justify-center transition-colors ${
               isActive
                 ? 'bg-blue text-white'
-                : 'bg-transparent text-dark-blue group-hover:bg-light-blue/60'
+                : 'bg-transparent text-secondary group-hover:bg-light-blue/60'
             }`}
           >
             {icon}
           </span>
-          <span className={`text-[11px] font-medium ${isActive ? 'text-blue' : 'text-dark-blue'}`}>
+          <span className={`text-[11px] font-medium ${isActive ? 'text-blue' : 'text-secondary'}`}>
             {short ?? label}
           </span>
         </>
@@ -195,14 +195,14 @@ function SidebarPieBoton({ icon, label, onClick, peligro = false, activo = false
             ? 'bg-blue text-white'
             : peligro
               ? 'bg-red/10 text-red group-hover:bg-red/20'
-              : 'text-dark-blue group-hover:bg-light-blue/60'
+              : 'text-secondary group-hover:bg-light-blue/60'
         }`}
       >
         {icon}
       </span>
       <span
         className={`text-[11px] font-medium leading-tight text-center ${
-          activo ? 'text-blue' : peligro ? 'text-red' : 'text-dark-blue'
+          activo ? 'text-blue' : peligro ? 'text-red' : 'text-secondary'
         }`}
       >
         {label}
@@ -303,7 +303,7 @@ function DesktopHeader({ usuario, sucursalNombre, now, alertas, onAlerts }) {
           {usuario?.nombre?.[0]?.toUpperCase() ?? 'A'}
         </div>
         <div>
-          <p className="text-kpi-label text-grey">{ROL_LABEL[usuario?.rol] ?? 'Usuario'}</p>
+          <p className="text-kpi-label text-secondary">{ROL_LABEL[usuario?.rol] ?? 'Usuario'}</p>
           <p className="text-2xl font-bold text-primary">{[usuario?.nombre, usuario?.apellido].filter(Boolean).join(' ') || '—'}</p>
         </div>
       </div>
@@ -317,7 +317,7 @@ function DesktopHeader({ usuario, sucursalNombre, now, alertas, onAlerts }) {
           <span className="w-2 h-2 rounded-pill bg-green" />
           <span className="text-kpi-label font-bold text-green uppercase tracking-wide">{sucursalNombre}</span>
         </div>
-        <p className="text-sm font-medium text-grey mt-1">{fecha}</p>
+        <p className="text-sm font-medium text-secondary mt-1">{fecha}</p>
         <p className="text-2xl font-bold text-primary">{hora}</p>
       </div>
     </header>
@@ -355,7 +355,7 @@ function MobileTopbar({ usuario, sucursalNombre, alertas, onAlerts }) {
     <header className="md:hidden flex items-start justify-between w-full max-w-movil mx-auto px-6 pt-10 pb-4 flex-shrink-0">
       <div className="flex items-center gap-3">
         <div>
-          <p className="text-kpi-label text-grey">{ROL_LABEL[usuario?.rol] ?? 'Usuario'}</p>
+          <p className="text-kpi-label text-secondary">{ROL_LABEL[usuario?.rol] ?? 'Usuario'}</p>
           <p className="text-xl font-bold text-primary pb-2">{[usuario?.nombre, usuario?.apellido].filter(Boolean).join(' ') || 'Usuario'}</p>
           <div className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-pill bg-green" />
@@ -456,7 +456,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
               <div className="divide-y divide-gray-100 border border-gray-100 rounded-card-sm">
                 {(detalle.detalles ?? []).map((d) => (
                   <div key={d.label} className="flex items-start justify-between gap-3 px-3 py-2.5">
-                    <span className="text-sm text-grey flex-shrink-0">{d.label}</span>
+                    <span className="text-sm text-secondary flex-shrink-0">{d.label}</span>
                     <span className="text-sm font-medium text-primary text-right">{d.value}</span>
                   </div>
                 ))}
@@ -510,7 +510,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
             )}
 
             {alertas.length === 0 ? (
-              <p className="text-sm text-grey text-center py-8">No hay alertas activas.</p>
+              <p className="text-sm text-secondary text-center py-8">No hay alertas activas.</p>
             ) : (
               <div className="space-y-2 overflow-y-auto">
                 {alertas.map(a => (
@@ -528,7 +528,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-primary truncate">{a.title}</p>
-                        <p className="text-sm text-grey truncate">{a.description}</p>
+                        <p className="text-sm text-secondary truncate">{a.description}</p>
                       </div>
                     </button>
                     <span className={`flex-shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-pill ${sevCls(a.severity)}`}>
@@ -567,7 +567,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
         >
           <div>
             <h3 className="text-card-title text-primary font-bold">Descartar todas</h3>
-            <p className="text-sm text-grey mt-1">
+            <p className="text-sm text-secondary mt-1">
               Se ocultarán todas las notificaciones de la campana. Esta acción no se puede deshacer.
             </p>
           </div>
@@ -687,7 +687,7 @@ function MobileBottomNav({ items, onMenu }) {
           end={end}
           className={({ isActive }) =>
             `flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-card-sm min-w-[56px] transition-colors ${
-              isActive ? 'text-blue' : 'text-grey'
+              isActive ? 'text-blue' : 'text-secondary'
             }`
           }
         >
@@ -697,7 +697,7 @@ function MobileBottomNav({ items, onMenu }) {
       ))}
       <button
         onClick={onMenu}
-        className="flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-card-sm min-w-[56px] text-grey transition-colors"
+        className="flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-card-sm min-w-[56px] text-secondary transition-colors"
       >
         {Icon.menu}
         <span className="text-[10px] font-medium">Menú</span>
@@ -1058,7 +1058,7 @@ export default function Layout() {
                 </p>
               </div>
             ) : (
-              <p className="text-sm text-gray-500">¿Seguro que quieres cerrar sesión?</p>
+              <p className="text-sm text-secondary">¿Seguro que quieres cerrar sesión?</p>
             )}
             {!isAdmin && !cajaSinCerrar && (
               <div className="flex items-start gap-2 bg-light-blue/50 border border-blue/20 rounded-lg p-3">
@@ -1066,7 +1066,7 @@ export default function Layout() {
                   <circle cx="12" cy="12" r="9" strokeWidth={2} />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 7v5l3 2" />
                 </svg>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-secondary">
                   Se registrará esta hora como tu <span className="font-medium text-primary">hora de salida</span> del día.
                 </p>
               </div>

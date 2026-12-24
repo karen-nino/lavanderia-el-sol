@@ -34,7 +34,7 @@ export default function FichasMaquinaModal({ maquina, nombreTipo, conTipos, reca
           <div className="mt-4 rounded-lg border border-gray-200 divide-y divide-gray-100 text-sm">
             {detalle.map(d => (
               <div key={d.etiqueta} className="flex justify-between gap-3 px-3 py-2">
-                <span className="text-gray-500">{d.etiqueta}</span>
+                <span className="text-secondary">{d.etiqueta}</span>
                 <span className="font-semibold text-primary">{d.valor}</span>
               </div>
             ))}

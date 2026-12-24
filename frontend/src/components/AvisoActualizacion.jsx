@@ -123,7 +123,7 @@ export default function AvisoActualizacion() {
       <div className="fixed inset-0 bg-black/50 z-[80] flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
           <h3 className="text-base font-bold text-primary">Hay que actualizar la app</h3>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-secondary">
             Esta versión ya no funciona bien con el sistema. Actualiza a la versión {info.version} para seguir trabajando.
           </p>
           <button

@@ -116,7 +116,7 @@ export default function MiPerfil() {
         </div>
         <div className="space-y-1">
           <h3 className="text-lg font-bold text-primary">Ocurrió un error</h3>
-          <p className="text-sm text-gray-500">{error}</p>
+          <p className="text-sm text-secondary">{error}</p>
         </div>
         <button
           type="button"
@@ -146,7 +146,7 @@ export default function MiPerfil() {
             </Link>
             <div>
               <h1 className="text-xl font-bold text-primary leading-tight">Mi Perfil</h1>
-              <p className="text-sm text-grey">Información de perfil</p>
+              <p className="text-sm text-secondary">Información de perfil</p>
             </div>
           </div>
         </div>

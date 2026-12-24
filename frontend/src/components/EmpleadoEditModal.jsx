@@ -142,7 +142,7 @@ export default function EmpleadoEditModal({ empleado, sucursales = [], onClose, 
                 )}
               </button>
             </div>
-            <p className="text-sm text-gray-500 mt-1">Mínimo 6 caracteres y nada fácil como 123456.</p>
+            <p className="text-sm text-secondary mt-1">Mínimo 6 caracteres y nada fácil como 123456.</p>
           </div>
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{error}</div>

@@ -528,7 +528,7 @@ export default function GestionMaquinas() {
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-primary">Gestión de máquinas</h1>
-          <p className="text-sm text-gray-500">{maquinas.length} {maquinas.length === 1 ? 'máquina' : 'máquinas'}</p>
+          <p className="text-sm text-secondary">{maquinas.length} {maquinas.length === 1 ? 'máquina' : 'máquinas'}</p>
         </div>
         {esAdmin && (
           <button
@@ -554,7 +554,7 @@ export default function GestionMaquinas() {
       {esAdminMain && CON_SONOFF && cuentaSonoff && !cuentaSonoff.simulado && (
         cuentaSonoff.conectada ? (
           <div className="flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-lg px-4 py-2.5">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-secondary">
               <span className="text-green-600 font-medium">✓ Cuenta de eWeLink conectada</span>
               {cuentaSonoff.cuenta && <span className="text-gray-400"> · {cuentaSonoff.cuenta}</span>}
             </p>
@@ -688,11 +688,11 @@ export default function GestionMaquinas() {
 
                 {/* Info */}
                 <p className="font-bold text-primary text-lg leading-tight">{m.nombre}</p>
-                <p className="text-sm text-gray-500 mt-1">{tipoLabel}</p>
-                {tamanoLabel && <p className="text-sm text-gray-500">{tamanoLabel}</p>}
-                {m.capacidad && <p className="text-sm text-gray-500">{m.capacidad}</p>}
+                <p className="text-sm text-secondary mt-1">{tipoLabel}</p>
+                {tamanoLabel && <p className="text-sm text-secondary">{tamanoLabel}</p>}
+                {m.capacidad && <p className="text-sm text-secondary">{m.capacidad}</p>}
                 {(m.marca || m.modelo) && (
-                  <p className="text-sm text-gray-500">{[m.marca, m.modelo].filter(Boolean).join(' \u00b7 ')}</p>
+                  <p className="text-sm text-secondary">{[m.marca, m.modelo].filter(Boolean).join(' \u00b7 ')}</p>
                 )}
 
                 {/* Estado (informativo) */}
@@ -741,7 +741,7 @@ export default function GestionMaquinas() {
                       </span>
                       {/* El porqué, en texto: la pastilla sola no distingue la causa. */}
                       {sonoffExplicacion(m) && (
-                        <p className="mt-1 text-[11px] leading-snug text-gray-500">{sonoffExplicacion(m)}</p>
+                        <p className="mt-1 text-[11px] leading-snug text-secondary">{sonoffExplicacion(m)}</p>
                       )}
                       {/* eWeLink no contestó al meter las fichas: el admin las manda otra vez. */}
                       {fichasPorReintentar(m) > 0 && (
@@ -1035,7 +1035,7 @@ export default function GestionMaquinas() {
                 </div>
                 {/* Solo apagada: por qué no se puede todavía. */}
                 {motivoMant && (
-                  <p className="text-sm text-gray-500 mt-1.5">
+                  <p className="text-sm text-secondary mt-1.5">
                     {{
                       nota: 'Está en uso: finaliza su carga para ponerla en mantenimiento.',
                       reservada: `Está reservada para la Nota ${maqEditando.reservada_folio ?? ''}: cámbiala por otra máquina en Salidas para ponerla en mantenimiento.`,

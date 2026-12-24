@@ -404,7 +404,7 @@ export default function Notas() {
   const hayFiltros = filtro !== 'TODOS' || rangoFecha !== 'TODAS';
   // Chips de los filtros activos, bajo la búsqueda y a la derecha; se quitan con su ✕.
   const chipsFiltros = q ? (
-    <p className="text-sm text-gray-500 text-right">Buscando en todas las fechas y estados</p>
+    <p className="text-sm text-secondary text-right">Buscando en todas las fechas y estados</p>
   ) : hayFiltros && (
     <div className="flex flex-wrap justify-end gap-2">
       {filtro !== 'TODOS' && (
@@ -502,7 +502,7 @@ export default function Notas() {
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-primary">Notas</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-sm text-secondary mt-0.5">
             {loading ? '\u00a0' : `${filtradas.length} ${filtradas.length === 1 ? 'nota' : 'notas'}`}
           </p>
         </div>
@@ -528,13 +528,13 @@ export default function Notas() {
 
             {mostrarEstado && (
               <div className="absolute right-0 top-12 z-10 bg-white border border-gray-200 rounded-xl shadow-lg p-3 w-56 max-w-[calc(100vw-2rem)]">
-                <p className="text-sm font-semibold text-gray-500 uppercase mb-2 px-1">Estado</p>
+                <p className="text-sm font-semibold text-secondary uppercase mb-2 px-1">Estado</p>
                 <div className="flex flex-col gap-1">
                   {ESTADOS.map(e => (
                     <Fragment key={e}>
                     {/* Las de tipo de servicio van aparte, con su título. */}
                     {e === FILTROS_SERVICIO[0] && (
-                      <p className="text-sm font-semibold text-gray-500 uppercase mt-2 mb-1 px-1 pt-2 border-t border-gray-100">Servicio</p>
+                      <p className="text-sm font-semibold text-secondary uppercase mt-2 mb-1 px-1 pt-2 border-t border-gray-100">Servicio</p>
                     )}
                     <button
                       // Al elegir un estado se busca en todas las fechas (para no esconder las de
@@ -579,7 +579,7 @@ export default function Notas() {
 
             {mostrarFecha && (
               <div className="absolute right-0 top-12 z-10 bg-white border border-gray-200 rounded-xl shadow-lg p-3 w-56 max-w-[calc(100vw-2rem)]">
-                <p className="text-sm font-semibold text-gray-500 uppercase mb-2 px-1">Fecha</p>
+                <p className="text-sm font-semibold text-secondary uppercase mb-2 px-1">Fecha</p>
                 <div className="flex flex-col gap-1">
                   {RANGOS_FECHA.map(r => (
                     <button
@@ -735,15 +735,15 @@ export default function Notas() {
                           />
                         </th>
                       )}
-                      <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Folio</th>
-                      <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Fecha</th>
-                      <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Tipo</th>
-                      <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Cliente</th>
-                      <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Referencia</th>
-                      <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Estado</th>
-                      <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Pago</th>
-                      <th className="text-right px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Total</th>
-                      <th className="text-left px-4 py-3 text-sm font-medium text-gray-500 uppercase tracking-wide">Entrega</th>
+                      <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Folio</th>
+                      <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Fecha</th>
+                      <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Tipo</th>
+                      <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Cliente</th>
+                      <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Referencia</th>
+                      <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Estado</th>
+                      <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Pago</th>
+                      <th className="text-right px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Total</th>
+                      <th className="text-left px-4 py-3 text-sm font-medium text-secondary uppercase tracking-wide">Entrega</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
@@ -773,13 +773,13 @@ export default function Notas() {
                               />
                             </td>
                           )}
-                          <td className="px-4 py-3 font-mono text-sm text-gray-600">
+                          <td className="px-4 py-3 font-mono text-sm text-secondary">
                             #{n.folio?.split('-')[0] ?? n.id}
                           </td>
                           <td className="px-4 py-3 text-gray-400 text-sm">
                             {fmtFecha(n.created_at)}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
+                          <td className="px-4 py-3 text-sm text-secondary">
                             {badgeTipoServicio.label}
                           </td>
                           <td className="px-4 py-3">
@@ -815,7 +815,7 @@ export default function Notas() {
                             {badgePago && (
                               n.estado_pago === 'PAGADO' ? (
                                 // Pagado va como texto plano; solo Pendiente conserva su pill.
-                                <span className="text-sm text-gray-600">{badgePago.label}</span>
+                                <span className="text-sm text-secondary">{badgePago.label}</span>
                               ) : (
                                 <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${badgePago.cls}`}>
                                   {badgePago.label}
@@ -823,7 +823,7 @@ export default function Notas() {
                               )
                             )}
                           </td>
-                          <td className="px-4 py-3 text-right text-gray-600">
+                          <td className="px-4 py-3 text-right text-secondary">
                             {fmtMonto(n.precio_total)}
                             {n.secadora_por_definir && (
                               <span className="block text-sm font-medium text-amber-700">+ por definir</span>
@@ -831,7 +831,7 @@ export default function Notas() {
                           </td>
                           <td className="px-4 py-3 text-sm">
                             {n.fecha_entrega ? (
-                              <span className="text-gray-600">
+                              <span className="text-secondary">
                                 {etiquetaFechaEntrega(n.fecha_entrega)}
                                 {n.tiempo_entrega && (
                                   <span className="text-gray-400"> · {TIEMPO_ENTREGA_LABEL[n.tiempo_entrega] ?? n.tiempo_entrega}</span>
@@ -851,7 +851,7 @@ export default function Notas() {
 
           {/* Paginación (escritorio) — siempre visible */}
           <div className="hidden lg:flex items-center justify-between gap-3 mt-3">
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-secondary">
               {filtradas.length === 0
                 ? 'Sin notas'
                 : `${(paginaActual - 1) * POR_PAGINA + 1}–${Math.min(paginaActual * POR_PAGINA, filtradas.length)} de ${filtradas.length}`}
@@ -1013,7 +1013,7 @@ export default function Notas() {
               </div>
               <div>
                 <h3 className="text-base font-semibold text-primary">Eliminar notas</h3>
-                <p className="text-sm text-gray-500 mt-0.5">
+                <p className="text-sm text-secondary mt-0.5">
                   ¿Eliminar <span className="font-medium text-gray-700">{seleccion.size}</span> nota(s)? Esta acción no se puede deshacer.
                 </p>
               </div>
@@ -1044,7 +1044,7 @@ export default function Notas() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-xs max-h-modal overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-semibold text-primary">Selecciona un mes</h3>
-              <span className="text-sm font-medium text-gray-500">{anioActual}</span>
+              <span className="text-sm font-medium text-secondary">{anioActual}</span>
             </div>
             <div className="grid grid-cols-4 gap-2">
               {MESES_ABR.map((abr, i) => {
@@ -1080,7 +1080,7 @@ export default function Notas() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-xs max-h-modal overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <h3 className="text-base font-semibold text-primary mb-4">Selecciona un año</h3>
             {aniosConNotas.length === 0 ? (
-              <p className="text-sm text-gray-500">No hay notas registradas.</p>
+              <p className="text-sm text-secondary">No hay notas registradas.</p>
             ) : (
               <div className="grid grid-cols-3 gap-2">
                 {aniosConNotas.map(anio => {

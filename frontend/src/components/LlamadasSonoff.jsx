@@ -85,7 +85,7 @@ export default function LlamadasSonoff() {
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-base font-bold text-primary">Llamadas de {mesLargo(datos.mes)}</h2>
-            <p className="text-sm text-gray-500">Una sola cuenta de eWeLink para todas las sucursales</p>
+            <p className="text-sm text-secondary">Una sola cuenta de eWeLink para todas las sucursales</p>
           </div>
           <button
             type="button"
@@ -99,11 +99,11 @@ export default function LlamadasSonoff() {
         <div className="px-5 py-5 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-sm text-gray-500">Usadas</p>
+              <p className="text-sm text-secondary">Usadas</p>
               <p className="text-2xl font-bold tabular-nums text-primary">{fmt(datos.usadas)}</p>
             </div>
             <div>
-              <p className="text-sm text-gray-500">Disponibles</p>
+              <p className="text-sm text-secondary">Disponibles</p>
               <p className={`text-2xl font-bold tabular-nums ${sinLlamadas ? 'text-red-600' : 'text-green-700'}`}>
                 {fmt(datos.disponibles)}
               </p>
@@ -114,11 +114,11 @@ export default function LlamadasSonoff() {
               aria-valuenow={datos.usadas} aria-valuemin={0} aria-valuemax={datos.limite}>
               <div className={`h-full ${colorUso(pct)} transition-all`} style={{ width: `${pct}%` }} />
             </div>
-            <p className="mt-1.5 text-sm text-gray-500 tabular-nums">
+            <p className="mt-1.5 text-sm text-secondary tabular-nums">
               {pct.toFixed(1)}% de {fmt(datos.limite)} al mes
             </p>
           </div>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-secondary">
             Se reinicia el <span className="font-medium text-gray-700">{fechaLarga(datos.reinicia)}</span>.
             eWeLink no publica el día exacto; se supone que es el 1 de cada mes.
           </p>
@@ -143,14 +143,14 @@ export default function LlamadasSonoff() {
               <span className="text-sm font-semibold tabular-nums text-primary flex-shrink-0">
                 {fmt(s.llamadas)}
                 {datos.usadas > 0 && (
-                  <span className="font-normal text-gray-500"> · {Math.round((s.llamadas / datos.usadas) * 100)}%</span>
+                  <span className="font-normal text-secondary"> · {Math.round((s.llamadas / datos.usadas) * 100)}%</span>
                 )}
               </span>
             </div>
           ))}
           {datos.otras > 0 && (
             <div className="px-5 py-3 flex items-center justify-between gap-3">
-              <span className="text-sm text-gray-500 min-w-0">Sesión de la cuenta (renovar el acceso)</span>
+              <span className="text-sm text-secondary min-w-0">Sesión de la cuenta (renovar el acceso)</span>
               <span className="text-sm font-semibold tabular-nums text-primary flex-shrink-0">{fmt(datos.otras)}</span>
             </div>
           )}
@@ -192,7 +192,7 @@ function HistorialLlamadas() {
       <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-base font-bold text-primary">Historial por día</h2>
-          <p className="text-sm text-gray-500 capitalize">{mesLargo(datos.mes)}</p>
+          <p className="text-sm text-secondary capitalize">{mesLargo(datos.mes)}</p>
         </div>
         <div className="flex items-center gap-1 flex-shrink-0">
           <button type="button" aria-label="Mes anterior" className={botonMes}
@@ -203,12 +203,12 @@ function HistorialLlamadas() {
       </div>
       {error && <p className="px-5 pt-3 text-sm text-red-700">{error}</p>}
       {datos.dias.length === 0 ? (
-        <p className="px-5 py-5 text-sm text-gray-500">No hay llamadas registradas este mes.</p>
+        <p className="px-5 py-5 text-sm text-secondary">No hay llamadas registradas este mes.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm tabular-nums">
             <thead>
-              <tr className="text-left text-gray-500 border-b border-gray-100">
+              <tr className="text-left text-secondary border-b border-gray-100">
                 <th className="px-5 py-2.5 font-medium">Día</th>
                 {datos.sucursales.map(s => (
                   <th key={s.slug} className="px-3 py-2.5 font-medium text-right whitespace-nowrap">{s.nombre}</th>
@@ -224,7 +224,7 @@ function HistorialLlamadas() {
                   {datos.sucursales.map(s => (
                     <td key={s.slug} className="px-3 py-2.5 text-right text-gray-700">{fmt(d.sucursales[s.slug] ?? 0)}</td>
                   ))}
-                  {conSesion && <td className="px-3 py-2.5 text-right text-gray-500">{fmt(d.otras)}</td>}
+                  {conSesion && <td className="px-3 py-2.5 text-right text-secondary">{fmt(d.otras)}</td>}
                   <td className="px-5 py-2.5 text-right font-semibold text-primary">{fmt(d.total)}</td>
                 </tr>
               ))}

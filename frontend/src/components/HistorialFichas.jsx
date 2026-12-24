@@ -50,16 +50,16 @@ export default function HistorialFichas({ recarga, maquinaId = null, enTarjeta =
       </div>
       {error && <p className="px-5 pt-3 text-sm text-red-700">{error}</p>}
       {!rango ? (
-        <p className="px-5 py-4 text-sm text-gray-500">Elige las fechas Desde y Hasta.</p>
+        <p className="px-5 py-4 text-sm text-secondary">Elige las fechas Desde y Hasta.</p>
       ) : !datos ? (
         !error && <p className="px-5 py-4 text-sm text-gray-400">Cargando…</p>
       ) : movimientos.length === 0 ? (
-        <p className="px-5 py-4 text-sm text-gray-500">Sin movimientos en este período.</p>
+        <p className="px-5 py-4 text-sm text-secondary">Sin movimientos en este período.</p>
       ) : (
         <div className="overflow-x-auto rounded-b-xl">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-gray-500 border-b border-gray-100">
+              <tr className="text-left text-secondary border-b border-gray-100">
                 <th className={th}>Fecha</th>
                 <th className={th}>Hora</th>
                 <th className={th}>Movimiento</th>
@@ -90,7 +90,7 @@ export default function HistorialFichas({ recarga, maquinaId = null, enTarjeta =
                     <td className={`${td} text-right tabular-nums font-semibold ${mv.cantidad < 0 ? 'text-red-600' : 'text-green-700'}`}>
                       {mv.cantidad > 0 ? `+${mv.cantidad}` : mv.cantidad}
                     </td>
-                    <td className={`${td} text-gray-600`}>{mv.usuario || '—'}</td>
+                    <td className={`${td} text-secondary`}>{mv.usuario || '—'}</td>
                   </tr>
                 );
               })}

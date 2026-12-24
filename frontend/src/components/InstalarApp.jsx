@@ -34,7 +34,7 @@ function AyudaIPhone({ onClose }) {
       >
         <div className="p-6">
           <h3 className="text-base font-bold text-primary mb-1">Instalar en iPhone o iPad</h3>
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-sm text-secondary mb-4">
             En iPhone la instalación se hace desde el navegador, en tres pasos:
           </p>
           <ol className="space-y-3 text-sm text-gray-700">
@@ -81,7 +81,7 @@ function AyudaNavegador({ onClose }) {
       >
         <div className="p-6">
           <h3 className="text-base font-bold text-primary mb-1">Instalar desde el navegador</h3>
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-sm text-secondary mb-4">
             Este navegador no ofreció instalarla solo, pero se puede hacer desde su menú:
           </p>
           <ol className="space-y-3 text-sm text-gray-700">
@@ -151,7 +151,7 @@ export default function InstalarApp({ variant = 'desktop' }) {
 
   // La versión que corre en este equipo (la del login).
   const version = (
-    <p className="text-sm text-gray-500">Versión {APP_VERSION}</p>
+    <p className="text-sm text-secondary">Versión {APP_VERSION}</p>
   );
 
   const modalAyuda = (
@@ -165,7 +165,7 @@ export default function InstalarApp({ variant = 'desktop' }) {
   if (variant === 'mobile') {
     return (
       <>
-        <p className="text-base text-grey leading-relaxed">{descripcion}</p>
+        <p className="text-base text-secondary leading-relaxed">{descripcion}</p>
         {boton}
         {version}
         {modalAyuda}
@@ -181,7 +181,7 @@ export default function InstalarApp({ variant = 'desktop' }) {
         </div>
         <div className="px-5 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1 max-w-md">
-            <p className="text-sm text-gray-600">{descripcion}</p>
+            <p className="text-sm text-secondary">{descripcion}</p>
             {version}
           </div>
           {boton}

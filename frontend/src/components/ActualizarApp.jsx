@@ -52,12 +52,12 @@ export default function ActualizarApp({ variant = 'desktop' }) {
     </button>
   );
 
-  const version = <p className="text-sm text-gray-500">Versión de este equipo: {APP_VERSION}</p>;
+  const version = <p className="text-sm text-secondary">Versión de este equipo: {APP_VERSION}</p>;
 
   if (variant === 'mobile') {
     return (
       <>
-        <p className="text-base text-grey leading-relaxed">{descripcion}</p>
+        <p className="text-base text-secondary leading-relaxed">{descripcion}</p>
         {boton}
         {version}
       </>
@@ -71,7 +71,7 @@ export default function ActualizarApp({ variant = 'desktop' }) {
       </div>
       <div className="px-5 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1 max-w-md">
-          <p className="text-sm text-gray-600">{descripcion}</p>
+          <p className="text-sm text-secondary">{descripcion}</p>
           {version}
         </div>
         {boton}

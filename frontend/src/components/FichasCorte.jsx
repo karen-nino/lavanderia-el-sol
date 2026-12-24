@@ -54,7 +54,7 @@ export default function FichasCorte({ caja }) {
       {abierto && (
         error ? <p className="px-4 py-3.5 text-base text-red-700">{error}</p>
           : turno === null ? <p className="px-4 py-3.5 text-base text-gray-400">Cargando…</p>
-          : !turno ? <p className="px-4 py-3.5 text-base text-gray-500">Sin fichas en este turno.</p>
+          : !turno ? <p className="px-4 py-3.5 text-base text-secondary">Sin fichas en este turno.</p>
           : <TablaFichasTurno t={turno} grande />
       )}
     </div>

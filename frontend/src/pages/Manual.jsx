@@ -44,7 +44,7 @@ function Articulo({ art, abierto, onToggle, palabras }) {
         </svg>
       </button>
       {abierto && (
-        <p className="px-4 pb-5 text-sm leading-relaxed text-gray-600 whitespace-pre-line">
+        <p className="px-4 pb-5 text-sm leading-relaxed text-secondary whitespace-pre-line">
           <Resaltado texto={art.cuerpo} palabras={palabras} />
         </p>
       )}
@@ -119,7 +119,7 @@ export default function Manual() {
             </button>
             <div className="min-w-0">
               <h1 className="text-xl font-bold text-primary leading-tight">Manual de uso</h1>
-              <p className="text-sm text-gray-500 leading-tight">Cómo funciona la aplicación</p>
+              <p className="text-sm text-secondary leading-tight">Cómo funciona la aplicación</p>
             </div>
           </div>
           <button
@@ -150,7 +150,7 @@ export default function Manual() {
             />
           </div>
           {buscando && (
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-secondary">
               {total === 0
                 ? 'No encontré nada con esas palabras.'
                 : `${total} ${total === 1 ? 'resultado' : 'resultados'}`}
@@ -185,7 +185,7 @@ export default function Manual() {
           {total === 0 ? (
             <div className="bg-white border border-gray-100 rounded-xl shadow-sm p-8 text-center">
               <p className="text-base font-medium text-primary">Sin resultados</p>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-secondary mt-1">
                 Prueba con una palabra más corta, o con cómo lo dirías en el mostrador
                 («cobrar», «contar el dinero», «bolsa»).
               </p>
@@ -200,7 +200,7 @@ export default function Manual() {
           ) : (
             secciones.map((sec) => (
               <section key={sec.id} id={`sec-${sec.id}`} className="scroll-mt-6">
-                <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1 pb-2">
+                <h2 className="text-sm font-semibold text-secondary uppercase tracking-wide px-1 pb-2">
                   {sec.titulo}
                 </h2>
                 <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">

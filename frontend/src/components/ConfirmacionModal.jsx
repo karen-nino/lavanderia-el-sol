@@ -69,11 +69,11 @@ export default function ConfirmacionModal({
           </div>
           <h3 className="text-base font-semibold text-primary text-center mb-1">{titulo}</h3>
           {mensaje && (
-            <p className="text-sm text-gray-500 text-center mb-4">{mensaje}</p>
+            <p className="text-sm text-secondary text-center mb-4">{mensaje}</p>
           )}
           {children}
           {lista.length > 0 && (
-            <ul className="text-sm text-gray-600 space-y-2 mb-4">
+            <ul className="text-sm text-secondary space-y-2 mb-4">
               {lista.map((p, i) => (
                 <li key={i} className="flex gap-2">
                   <span aria-hidden="true" className="text-gray-400">•</span>
@@ -86,7 +86,7 @@ export default function ConfirmacionModal({
             <div className="rounded-lg border border-gray-200 divide-y divide-gray-100 text-sm mb-4">
               {detalle.map((d) => (
                 <div key={d.etiqueta} className="flex justify-between px-3 py-2">
-                  <span className="text-gray-500">{d.etiqueta}</span>
+                  <span className="text-secondary">{d.etiqueta}</span>
                   <span className="font-semibold text-primary">{d.valor}</span>
                 </div>
               ))}

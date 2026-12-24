@@ -29,7 +29,7 @@ export default function TopeServicios({ nota }) {
         </h2>
         {/* El tope ya trae el ajuste; se nombra cuando lo hay. */}
         {ajuste !== 0 && (
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-sm text-secondary mt-0.5">
             Con ajuste de {ajuste < 0 ? '−' : '+'}{fmtMonto(Math.abs(ajuste))}
           </p>
         )}
@@ -37,7 +37,7 @@ export default function TopeServicios({ nota }) {
       <div className="grid grid-cols-3 divide-x divide-gray-100">
         {cifras.map(c => (
           <div key={c.etiqueta} className="px-3 py-3">
-            <p className="text-sm text-gray-500">{c.etiqueta}</p>
+            <p className="text-sm text-secondary">{c.etiqueta}</p>
             <p className={`text-base font-bold tabular-nums ${c.cls}`}>{c.valor}</p>
           </div>
         ))}

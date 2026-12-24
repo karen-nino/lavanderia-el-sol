@@ -416,7 +416,7 @@ function MobileField({ label, children, hint }) {
     <div className="space-y-2">
       <label className="block text-base font-bold text-primary">{label}</label>
       {children}
-      {hint && <p className="text-sm text-grey">{hint}</p>}
+      {hint && <p className="text-sm text-secondary">{hint}</p>}
     </div>
   );
 }
@@ -502,7 +502,7 @@ function FichasSucursales({ soloConsulta = false }) {
   };
   return (
     <div className="space-y-4">
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-secondary">
         Encendida: las máquinas que trabajan con fichas preguntan cuántas al iniciar (hasta el máximo de su modelo), se descuentan de
         las de su tipo y el menú muestra el botón Fichas para verlas y recogerlas.
       </p>
@@ -516,7 +516,7 @@ function FichasSucursales({ soloConsulta = false }) {
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-base font-medium text-primary">{s.nombre}</p>
-                  <p className="text-sm text-gray-500">{s.usa_fichas ? 'Usa fichas' : 'No usa fichas'}</p>
+                  <p className="text-sm text-secondary">{s.usa_fichas ? 'Usa fichas' : 'No usa fichas'}</p>
                 </div>
                 <div className={soloConsulta || guardando === s.slug ? 'opacity-60 pointer-events-none' : ''}>
                   <Toggle checked={s.usa_fichas} onChange={(v) => cambiarUso(s.slug, v)} />
@@ -564,7 +564,7 @@ function MobileSectionButton({ label, icon, onClick }) {
 function TarjetaManual({ onAbrir }) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 px-5 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-      <p className="text-sm text-gray-600 max-w-md">
+      <p className="text-sm text-secondary max-w-md">
         Cómo funciona la aplicación, paso a paso, con buscador. Se abre en su propia página.
       </p>
       <button
@@ -589,7 +589,7 @@ function TarjetaSoporte() {
   const enlace = `https://wa.me/${telefonoWhatsapp(TELEFONO_SOPORTE)}`;
   return (
     <div className="bg-white rounded-xl border border-gray-200 px-5 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-      <p className="text-sm text-gray-600 max-w-md">
+      <p className="text-sm text-secondary max-w-md">
         ¿Algo no funciona o tienes una duda? Escríbeme por WhatsApp y te ayudo.
       </p>
       <a
@@ -616,7 +616,7 @@ function TarjetaSeccion({ seccion, conCambios }) {
       <span className="flex-shrink-0 text-blue [&>svg]:w-6 [&>svg]:h-6">{seccion.icon}</span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold text-primary">{seccion.label}</span>
-        <span className="block text-sm text-gray-500 mt-0.5">{seccion.detalle}</span>
+        <span className="block text-sm text-secondary mt-0.5">{seccion.detalle}</span>
       </span>
       {conCambios && (
         <span className="absolute top-3 right-3 w-2 h-2 rounded-full bg-amber-500" aria-label="Con cambios sin guardar" />
@@ -659,7 +659,7 @@ function CambiarSeccion({ actual, conCambios }) {
                     <span className="flex-shrink-0 text-blue [&>svg]:w-5 [&>svg]:h-5">{sec.icon}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium text-primary">{sec.label}</span>
-                      <span className="block text-sm text-gray-500">{sec.detalle}</span>
+                      <span className="block text-sm text-secondary">{sec.detalle}</span>
                     </span>
                     {conCambios.has(sec.id) && (
                       <span className="mt-1.5 w-2 h-2 rounded-full bg-amber-500 flex-shrink-0" aria-label="Con cambios sin guardar" />
@@ -719,7 +719,7 @@ function CatalogoEtiquetas({
 
   // Un campo extra, igual en el alta que en la edición.
   const campoExtra = (campo, valor, alCambiar) => (campo.tipo === 'check' ? (
-    <label key={campo.name} className="flex items-center gap-2 text-sm text-gray-600 basis-full">
+    <label key={campo.name} className="flex items-center gap-2 text-sm text-secondary basis-full">
       <input
         type="checkbox" checked={!!valor}
         onChange={(e) => alCambiar(e.target.checked)}
@@ -996,7 +996,7 @@ function CatalogoEtiquetas({
             </div>
             <div>
               <h3 className="text-base font-semibold text-primary">Agregar {singular.toLowerCase()}</h3>
-              <p className="text-sm text-gray-500 mt-0.5">
+              <p className="text-sm text-secondary mt-0.5">
                 ¿Agregar <span className="font-medium text-gray-700">{nuevo.trim()}</span> a la lista?
               </p>
             </div>
@@ -1279,7 +1279,7 @@ function SeccionEmpleado({ seccion, grupo, mobile, desktop }) {
             </Link>
             <div>
               <h1 className="text-xl font-bold text-primary leading-tight">{seccion.label}</h1>
-              <p className="text-sm text-grey">{seccion.subtitle}</p>
+              <p className="text-sm text-secondary">{seccion.subtitle}</p>
             </div>
           </div>
         </div>
@@ -1349,14 +1349,14 @@ function AjustesEmpleado() {
               {SectionIcon.gear}
               <h1 className="text-xl font-bold text-primary leading-tight">Ajustes</h1>
             </div>
-            <p className="text-sm text-grey">Pantalla de ajustes</p>
+            <p className="text-sm text-secondary">Pantalla de ajustes</p>
           </div>
         </div>
         <div className="max-w-movil mx-auto px-6 py-6">
           <div className="pt-3 space-y-8">
             {GRUPOS_EMPLEADO.map((g) => (
               <div key={g.titulo} className="space-y-3">
-                <p className="px-1 text-sm font-semibold uppercase tracking-wide text-grey">{g.titulo}</p>
+                <p className="px-1 text-sm font-semibold uppercase tracking-wide text-secondary">{g.titulo}</p>
                 {g.ids.map(seccionPorId).map((s) => (
                   <MobileSectionButton key={s.id} label={s.label} icon={s.icon} onClick={() => navigate(`/ajustes/${s.id}`)} />
                 ))}
@@ -1371,7 +1371,7 @@ function AjustesEmpleado() {
         <div className="bg-white border-b-2 border-gray-200">
           <div className="max-w-3xl mx-auto px-8 pt-14 pb-4">
             <h1 className="text-xl font-bold text-primary">Ajustes</h1>
-            <p className="text-sm text-gray-500">Configuración de tu cuenta</p>
+            <p className="text-sm text-secondary">Configuración de tu cuenta</p>
           </div>
         </div>
         <div className="max-w-3xl mx-auto px-8 py-6 space-y-10">
@@ -2294,12 +2294,12 @@ function AjustesAdmin() {
   const campoPrecio = (name, hint, required = true) => (
     <Field label="Precio por carga" hint={hint}>
       <div className="flex items-center gap-2">
-        <span className="text-sm text-gray-500 flex-shrink-0">$</span>
+        <span className="text-sm text-secondary flex-shrink-0">$</span>
         <input
           type="number" inputMode="decimal" name={name} min="0" step="0.01" required={required} placeholder="0.00"
           value={config[name] ?? ''} onChange={handleChange} className={INPUT_CLS}
         />
-        <span className="text-sm text-gray-500 flex-shrink-0">MXN</span>
+        <span className="text-sm text-secondary flex-shrink-0">MXN</span>
         {stepBtns(name, 5, 0)}
       </div>
     </Field>
@@ -2311,7 +2311,7 @@ function AjustesAdmin() {
           type="number" inputMode="numeric" name={name} min="1" step="1" required placeholder="0"
           value={config[name] ?? ''} onChange={handleChange} className={INPUT_CLS}
         />
-        <span className="text-sm text-gray-500 flex-shrink-0">min</span>
+        <span className="text-sm text-secondary flex-shrink-0">min</span>
         {stepBtns(name, 1, 1)}
       </div>
     </Field>
@@ -2327,8 +2327,8 @@ function AjustesAdmin() {
         hint={ayudaModelo(t)}
       >
         {/* El de fichas sin tiempos no tiene tope: solo su precio; el de con tiempos, minutos por ficha. */}
-        {t.fichas_con_tiempo && campoFichaSinSonoff(t, INPUT_CLS, 'text-sm text-gray-500')}
-        {pideFichas(t) && campoMaxFichas(t, INPUT_CLS, 'text-sm text-gray-500')}
+        {t.fichas_con_tiempo && campoFichaSinSonoff(t, INPUT_CLS, 'text-sm text-secondary')}
+        {pideFichas(t) && campoMaxFichas(t, INPUT_CLS, 'text-sm text-secondary')}
         {!t.solo_fichas && !t.fichas_con_tiempo && (
           <>
             <div className="flex items-center gap-2">
@@ -2337,13 +2337,13 @@ function AjustesAdmin() {
                 onChange={e => setMinutosMarca(claveTiempo(t), e.target.value)}
                 className={INPUT_CLS}
               />
-              <span className="text-sm text-gray-500 flex-shrink-0">min</span>
+              <span className="text-sm text-secondary flex-shrink-0">min</span>
               {stepBtnsMarca(claveTiempo(t))}
             </div>
-            {camposOtrosTiempos(t, INPUT_CLS, 'text-sm text-gray-500')}
+            {camposOtrosTiempos(t, INPUT_CLS, 'text-sm text-secondary')}
           </>
         )}
-        {campoPrecioModelo(t, INPUT_CLS, 'text-sm text-gray-500')}
+        {campoPrecioModelo(t, INPUT_CLS, 'text-sm text-secondary')}
       </Field>
     ));
   };
@@ -2455,11 +2455,11 @@ function AjustesAdmin() {
       hint={`Lo que se cobra por un servicio ${servicio}. Incluye lavado, secado, jabón y bolsa.`}
     >
       <div className="flex items-center gap-2">
-        <span className="text-sm text-gray-500 flex-shrink-0">$</span>
+        <span className="text-sm text-secondary flex-shrink-0">$</span>
         <input type="number" inputMode="decimal" name={name} min="0" step="0.01" placeholder="0.00"
           value={config[name] ?? ''} onChange={handleChange}
           className={`${INPUT_CLS} ${sinPrecioServicio(name) ? 'border-red-300' : ''}`} />
-        <span className="text-sm text-gray-500 flex-shrink-0">MXN</span>
+        <span className="text-sm text-secondary flex-shrink-0">MXN</span>
         {stepBtns(name, 5, 0)}
       </div>
       {sinPrecioServicio(name) && (
@@ -2473,7 +2473,7 @@ function AjustesAdmin() {
   const seccionCargasPreciosDesktop = (
     <>
     <Section titulo="Precio de los servicios Por Encargo">
-      <p className="text-sm text-gray-500 -mt-1">
+      <p className="text-sm text-secondary -mt-1">
         Lo que se cobra por cada servicio, ya con su lavado, su secado, el jabón y la bolsa
         dentro. En la nota se multiplica por la cantidad de servicios; los productos que el
         cliente compre aparte y el ajuste manual se suman encima.
@@ -2904,7 +2904,7 @@ function AjustesAdmin() {
             disabled={ES_DEMO}
             className={`${MOBILE_INPUT_CLS} disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed`}
           />
-          {ES_DEMO && <p className="text-sm text-grey mt-1">{NOTA_DEMO}</p>}
+          {ES_DEMO && <p className="text-sm text-secondary mt-1">{NOTA_DEMO}</p>}
         </MobileField>
 
         {/* R.F.C. del negocio: opcional */}
@@ -2946,7 +2946,7 @@ function AjustesAdmin() {
                   </>
                 ) : 'Cambiar logo'}
               </button>
-              <p className="text-sm text-grey">JPG, PNG o WebP Max. 2 MB</p>
+              <p className="text-sm text-secondary">JPG, PNG o WebP Max. 2 MB</p>
             </div>
           </div>
         </MobileField>
@@ -3101,12 +3101,12 @@ function AjustesAdmin() {
   const campoPrecioM = (name, hint, required = true) => (
     <MobileField label="Precio por carga" hint={hint}>
       <div className="flex items-center gap-2">
-        <span className="text-base text-grey flex-shrink-0">$</span>
+        <span className="text-base text-secondary flex-shrink-0">$</span>
         <input
           type="number" inputMode="decimal" name={name} min="0" step="0.01" required={required} placeholder="0.00"
           value={config[name] ?? ''} onChange={handleChange} className={MOBILE_INPUT_CLS}
         />
-        <span className="text-base text-grey flex-shrink-0">MXN</span>
+        <span className="text-base text-secondary flex-shrink-0">MXN</span>
         {stepBtns(name, 5, 0, true)}
       </div>
     </MobileField>
@@ -3118,7 +3118,7 @@ function AjustesAdmin() {
           type="number" inputMode="numeric" name={name} min="1" step="1" required placeholder="0"
           value={config[name] ?? ''} onChange={handleChange} className={MOBILE_INPUT_CLS}
         />
-        <span className="text-base text-grey flex-shrink-0">min</span>
+        <span className="text-base text-secondary flex-shrink-0">min</span>
         {stepBtns(name, 1, 1, true)}
       </div>
     </MobileField>
@@ -3133,7 +3133,7 @@ function AjustesAdmin() {
         hint={ayudaModelo(t)}
       >
         {/* El de fichas sin tiempos no tiene tope: solo su precio; el de con tiempos, minutos por ficha. */}
-        {t.fichas_con_tiempo && campoFichaSinSonoff(t, MOBILE_INPUT_CLS, 'text-base text-grey')}
+        {t.fichas_con_tiempo && campoFichaSinSonoff(t, MOBILE_INPUT_CLS, 'text-base text-secondary')}
         {!t.solo_fichas && !t.fichas_con_tiempo && (
           <>
             <div className="flex items-center gap-2">
@@ -3142,13 +3142,13 @@ function AjustesAdmin() {
                 onChange={e => setMinutosMarca(claveTiempo(t), e.target.value)}
                 className={MOBILE_INPUT_CLS}
               />
-              <span className="text-base text-grey flex-shrink-0">min</span>
+              <span className="text-base text-secondary flex-shrink-0">min</span>
               {stepBtnsMarca(claveTiempo(t), true)}
             </div>
-            {camposOtrosTiempos(t, MOBILE_INPUT_CLS, 'text-base text-grey')}
+            {camposOtrosTiempos(t, MOBILE_INPUT_CLS, 'text-base text-secondary')}
           </>
         )}
-        {campoPrecioModelo(t, MOBILE_INPUT_CLS, 'text-base text-grey')}
+        {campoPrecioModelo(t, MOBILE_INPUT_CLS, 'text-base text-secondary')}
       </MobileField>
     ));
   };
@@ -3229,11 +3229,11 @@ function AjustesAdmin() {
       hint={`Lo que se cobra por un servicio ${servicio}. Incluye lavado, secado, jabón y bolsa.`}
     >
       <div className="flex items-center gap-2">
-        <span className="text-base text-grey flex-shrink-0">$</span>
+        <span className="text-base text-secondary flex-shrink-0">$</span>
         <input type="number" inputMode="decimal" name={name} min="0" step="0.01" placeholder="0.00"
           value={config[name] ?? ''} onChange={handleChange}
           className={`${MOBILE_INPUT_CLS} ${sinPrecioServicio(name) ? 'border-red-300' : ''}`} />
-        <span className="text-base text-grey flex-shrink-0">MXN</span>
+        <span className="text-base text-secondary flex-shrink-0">MXN</span>
         {stepBtns(name, 5, 0, true)}
       </div>
       {sinPrecioServicio(name) && (
@@ -3249,7 +3249,7 @@ function AjustesAdmin() {
       <div className="space-y-6">
         <div className="space-y-1.5">
           <TituloGrupoMobile>Precio de los servicios Por Encargo</TituloGrupoMobile>
-          <p className="text-sm text-grey">
+          <p className="text-sm text-secondary">
             Lo que se cobra por cada servicio, ya con su lavado, su secado, el jabón y la bolsa
             dentro. En la nota se multiplica por la cantidad de servicios; los productos que el
             cliente compre aparte y el ajuste manual se suman encima.
@@ -3419,7 +3419,7 @@ function AjustesAdmin() {
 
   const seccionTicketMobile = (
     <div className="space-y-6">
-      {ES_DEMO && <p className="text-sm text-grey">{NOTA_DEMO}</p>}
+      {ES_DEMO && <p className="text-sm text-secondary">{NOTA_DEMO}</p>}
       <MobileField
         label="Nota para Autoservicio"
         hint="Se imprime en letra chica al final del ticket que se manda al cliente."
@@ -3469,7 +3469,7 @@ function AjustesAdmin() {
 
   const seccionWhatsappMobile = (
     <div className="space-y-6">
-      {ES_DEMO && <p className="text-sm text-grey">{NOTA_DEMO}</p>}
+      {ES_DEMO && <p className="text-sm text-secondary">{NOTA_DEMO}</p>}
       <MobileField label="Mensaje para Por Encargo" hint={ayudaComodines}>
         <textarea
           name="whatsapp_mensaje_encargo"
@@ -3540,7 +3540,7 @@ function AjustesAdmin() {
         </div>
         <div className="space-y-1">
           <h3 className="text-lg font-bold text-primary">Ocurrió un error</h3>
-          <p className="text-sm text-gray-500">{mensaje.texto}</p>
+          <p className="text-sm text-secondary">{mensaje.texto}</p>
         </div>
         <button
           type="button"
@@ -3585,7 +3585,7 @@ function AjustesAdmin() {
                   {SectionIcon.gear}
                   <h1 className="text-xl font-bold text-primary leading-tight">Ajustes</h1>
                 </div>
-                <p className="text-sm text-grey">Pantalla de ajustes</p>
+                <p className="text-sm text-secondary">Pantalla de ajustes</p>
               </div>
             </div>
             <div className="max-w-movil mx-auto px-6 py-6 space-y-3">
@@ -3593,7 +3593,7 @@ function AjustesAdmin() {
               <div className="pt-3 space-y-8">
                 {GRUPOS_AJUSTES.map((g) => (
                   <div key={g.titulo} className="space-y-3">
-                    <p className="px-1 text-sm font-semibold uppercase tracking-wide text-grey">{g.titulo}</p>
+                    <p className="px-1 text-sm font-semibold uppercase tracking-wide text-secondary">{g.titulo}</p>
                     {g.ids.map(seccionPorId).map((s) => (
                       <MobileSectionButton
                         key={s.id}
@@ -3621,7 +3621,7 @@ function AjustesAdmin() {
                 </button>
                 <div>
                   <h1 className="text-xl font-bold text-primary leading-tight">{activeSection.label}</h1>
-                  <p className="text-sm text-grey">{activeSection.subtitle}</p>
+                  <p className="text-sm text-secondary">{activeSection.subtitle}</p>
                 </div>
               </div>
             </div>
@@ -3698,7 +3698,7 @@ function AjustesAdmin() {
             ) : (
               <>
                 <h1 className="text-xl font-bold text-primary">Ajustes</h1>
-                <p className="text-sm text-gray-500">Configuración del negocio y de tu cuenta</p>
+                <p className="text-sm text-secondary">Configuración del negocio y de tu cuenta</p>
               </>
             )}
           </div>
@@ -3793,7 +3793,7 @@ function AjustesAdmin() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div className="space-y-1">
               <h3 className="text-base font-bold text-primary">Tienes cambios sin guardar</h3>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-secondary">
                 Si sales ahora se pierden{nombresConCambios ? ` los cambios en ${nombresConCambios}` : ''}.
               </p>
             </div>

@@ -1116,7 +1116,7 @@ export default function Salidas() {
         {/* Mismo tamaño que la cabecera del Detalle de nota. */}
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-primary leading-tight truncate">Salidas</h1>
-          <p className="text-sm text-gray-500 leading-tight truncate">{nota?.folio ?? `Nota #${id}`}</p>
+          <p className="text-sm text-secondary leading-tight truncate">{nota?.folio ?? `Nota #${id}`}</p>
         </div>
       </div>
 
@@ -1197,7 +1197,7 @@ export default function Salidas() {
             <div key={carga.id} className="space-y-2 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-gray-100 [&:not(:first-child)]:pt-4">
               {carga.orden != null && (
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-gray-500">
+                  <p className="text-sm font-semibold text-secondary">
                     {/* Cada renglón es una máquina, como en la captura y el ticket. */}
                     {/* Sin el tamaño de la carga: aquí se administran máquinas y cualquiera sirve. */}
                     {Renglon} {numeroDeCarga(carga)}
@@ -1243,7 +1243,7 @@ export default function Salidas() {
                       )}
                       <span className="text-sm font-medium text-primary">{m.nombre}</span>
                       {tipoLabel && (
-                        <span className="text-sm text-gray-500">— {tipoLabel}</span>
+                        <span className="text-sm text-secondary">— {tipoLabel}</span>
                       )}
                       {m.repite && (
                         <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-light-blue text-blue">
@@ -1517,7 +1517,7 @@ export default function Salidas() {
                       </button>
                     )}
                   </div>
-                  <p className="text-sm text-gray-500 tabular-nums">
+                  <p className="text-sm text-secondary tabular-nums">
                     {fmtMonto(p.precio_unitario)}/{unidadDeRenglon(p)}
                     {incluidoEnServicio(p)
                       ? <span className="text-gray-400"> · va dentro del servicio</span>
@@ -1612,7 +1612,7 @@ export default function Salidas() {
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
               <div>
                 <h2 className="text-base font-semibold text-primary">Agregar producto</h2>
-                <p className="text-sm text-gray-500 mt-0.5">
+                <p className="text-sm text-secondary mt-0.5">
                   {esEncargo ? 'El granel se sirve por medida' : 'Se cobra por pieza completa'}
                 </p>
               </div>
@@ -1640,7 +1640,7 @@ export default function Salidas() {
                   <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-blue" />
                 </div>
               ) : catalogoProd.length === 0 ? (
-                <p className="px-2 py-6 text-center text-sm text-gray-500">
+                <p className="px-2 py-6 text-center text-sm text-secondary">
                   No hay productos dados de alta.
                 </p>
               ) : (() => {
@@ -1676,7 +1676,7 @@ export default function Salidas() {
                             <p className={`text-base font-semibold ${bloqueado ? 'text-gray-400' : 'text-primary'}`}>
                               {etiquetaProducto(p)}
                             </p>
-                            <p className="text-sm text-gray-500 tabular-nums">{detalleProducto(p)}</p>
+                            <p className="text-sm text-secondary tabular-nums">{detalleProducto(p)}</p>
                           </div>
                           {yaEsta ? (
                             <span className="flex-shrink-0 text-xs font-semibold text-gray-500 bg-gray-200 rounded-pill px-2.5 py-1">
@@ -1735,7 +1735,7 @@ export default function Salidas() {
             >
               <div className="px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
                 <h2 className="text-base font-semibold text-primary">Cambiar bolsa</h2>
-                <p className="text-sm text-gray-500 mt-0.5">Elige la bolsa de cada servicio; sigue incluida.</p>
+                <p className="text-sm text-secondary mt-0.5">Elige la bolsa de cada servicio; sigue incluida.</p>
               </div>
 
               {errorAccion && (
@@ -1755,7 +1755,7 @@ export default function Salidas() {
                     <div key={c.id}>
                       <p className="text-sm font-semibold text-primary mb-1.5">
                         {etiqueta}
-                        <span className="font-normal text-gray-500">{` · ${n} ${n === 1 ? 'bolsa' : 'bolsas'}`}</span>
+                        <span className="font-normal text-secondary">{` · ${n} ${n === 1 ? 'bolsa' : 'bolsas'}`}</span>
                       </p>
                       <Selector
                         valor={String(elegidas[c.id] ?? producto.producto_id)}
@@ -2007,20 +2007,20 @@ export default function Salidas() {
               /* Speed Queen y Sec49: "Iniciar" da corriente y arranca; la Sec49 pregunta antes su programa. */
               maqModal.solo_fichas ? (
                 /* Solo fichas: la app no la enciende; solo cuenta. */
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-secondary">
                   <span className="font-semibold text-primary">{maqModal.nombre}</span> trabaja con
                   fichas: arráncala con su ficha y aquí solo empieza a correr el cronómetro. Cuando
                   termine, finalízala.
                 </p>
               ) : preguntaSuTiempo && maqModal.cronometro ? (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-secondary">
                   En el paso siguiente eliges el programa de{' '}
                   <span className="font-semibold text-primary">{maqModal.nombre}</span>: al elegirlo se
                   le da corriente y empieza el cronómetro, que te avisa cuando lo cumpla. Arráncala con
                   su botón con ese programa. La luz se le corta hasta su tope.
                 </p>
               ) : preguntaSuTiempo ? (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-secondary">
                   ¿Ya está girando{' '}
                   <span className="font-semibold text-primary">{maqModal.nombre}</span>? Desde aquí
                   empiezan a correr{' '}
@@ -2031,14 +2031,14 @@ export default function Salidas() {
                 </p>
               ) : maqModal.cronometro ? (
                 /* Cronómetro con botón Iniciar (Speed Queen). */
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-secondary">
                   Se le da corriente a{' '}
                   <span className="font-semibold text-primary">{maqModal.nombre}</span> y empieza a
                   correr el cronómetro. Carga la ropa y arráncala con su botón; cuando termine,
                   finalízala desde su tarjeta: ahí se le corta la luz.
                 </p>
               ) : (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-secondary">
                   ¿Iniciar el {accion} de{' '}
                   <span className="font-semibold text-primary">{maqModal.nombre}</span>? Desde aquí
                   empieza a correr el tiempo del ciclo, así que hazlo cuando ya la hayas arrancado con su
@@ -2047,14 +2047,14 @@ export default function Salidas() {
               )
             ) : maqModal.cronometro && !maqModal.con_iniciar ? (
               /* Cronómetro: no hay segundo paso. */
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-secondary">
                 Se le da corriente a{' '}
                 <span className="font-semibold text-primary">{maqModal.nombre}</span> y empieza a
                 correr el cronómetro. Carga la ropa y arráncala; cuando termine, finalízala desde su
                 tarjeta: ahí se le corta la luz.
               </p>
             ) : preguntaSuTiempo && minElegidos != null ? (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-secondary">
                 Se le da corriente a{' '}
                 <span className="font-semibold text-primary">{maqModal.nombre}</span>. En su pantalla
                 marca <span className="font-semibold text-primary">{minElegidos} min</span> —cada
@@ -2062,7 +2062,7 @@ export default function Salidas() {
                 confirma en el paso siguiente, aquí mismo.
               </p>
             ) : (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-secondary">
                 Se le da corriente a{' '}
                 <span className="font-semibold text-primary">{maqModal.nombre}</span> para que puedas
                 cargar la ropa y arrancarla con su botón. El tiempo del ciclo todavía NO empieza: eso
@@ -2136,7 +2136,7 @@ export default function Salidas() {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div>
               <h3 className="text-base font-bold text-primary">Cambiar máquina</h3>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-secondary mt-1">
                 Reemplaza <span className="font-semibold text-primary">{cambiarMaq.nombre}</span> por otra{' '}
                 {cambiarMaq.tipo === 'secadora' ? 'secadora' : 'lavadora'} disponible. La tarifa se ajusta al tamaño de la nueva máquina.
               </p>
@@ -2184,7 +2184,7 @@ export default function Salidas() {
                           </span>
                         )}
                         {tamanoLabel && (
-                          <span className="text-sm text-gray-500">{tamanoLabel}</span>
+                          <span className="text-sm text-secondary">{tamanoLabel}</span>
                         )}
                       </span>
                     </button>
@@ -2229,7 +2229,7 @@ export default function Salidas() {
               </span>
               <h3 className="text-base font-bold text-primary">Detener ciclo</h3>
             </div>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-secondary">
               ¿Detener el ciclo de <span className="font-semibold text-primary">{confirmDetener.nombre}</span>? La máquina pasará a disponible y se reiniciará su temporizador.
             </p>
             <div className="flex gap-3">
@@ -2259,18 +2259,18 @@ export default function Salidas() {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <h3 className="text-base font-bold text-primary">Terminar ciclo</h3>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-secondary">
               ¿Confirmar que la carga de <span className="font-semibold text-primary">{confirmTerminarMaq.nombre}</span> ya terminó?{' '}
               {confirmTerminarMaq.tipo === 'secadora' ? 'La secadora' : 'La lavadora'} pasará a disponible.
             </p>
             {/* A la nota le queda trabajo que no está corriendo (sin asignar, sin
                 arrancar o tomada por otra nota): el motivo dice cuál. */}
             {motivoTerminar ? (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-secondary">
                 La nota sigue en proceso{motivoTerminar} Aún no pasa a "{estadoAlCerrar}".
               </p>
             ) : (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-secondary">
                 La nota pasará a estado <span className="font-semibold text-primary">"{estadoAlCerrar}"</span>.
                 {estadoAlCerrar !== 'Finalizada' && esAutoservicio && ' Ahí se liquida.'}
               </p>
@@ -2311,7 +2311,7 @@ export default function Salidas() {
                   ? `Asignar máquina · ${Renglon} ${numeroDeCarga(cargaDestino)}`
                   : 'Agregar máquina'}
               </h3>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-secondary mt-1">
                 {repetirSlot
                   ? <>Otra vuelta de la misma ropa: corre <span className="font-medium text-gray-700">un solo ciclo</span>,
                     va <span className="font-medium text-gray-700">sin cobro</span> y no suma a lo usado del tope. Queda
@@ -2347,7 +2347,7 @@ export default function Salidas() {
             {/* A qué carga se suma, si el modal viene de "+ Agregar" y hay varias. */}
             {!asignarCargaFija && !porMaquinas && cargasDestino.length > 0 && (
               <div className="space-y-2">
-                <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Dónde va</p>
+                <p className="text-sm font-semibold text-secondary uppercase tracking-wide">Dónde va</p>
                 <div className="flex flex-wrap gap-2">
                   {cargasDestino.map(c => {
                     const h = huecosDeCarga(c);
@@ -2365,7 +2365,7 @@ export default function Salidas() {
                         }`}
                       >
                         <span className="text-sm font-medium text-primary">{Renglon} {numeroDeCarga(c)}</span>
-                        <span className="text-sm text-gray-500">{admite}</span>
+                        <span className="text-sm text-secondary">{admite}</span>
                       </button>
                     );
                   })}
@@ -2385,7 +2385,7 @@ export default function Salidas() {
                 {/* Lavadoras, si el destino tiene hueco de lavadora */}
                 {huecosAsignar.lavadora && (
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Lavadoras</p>
+                  <p className="text-sm font-semibold text-secondary uppercase tracking-wide">Lavadoras</p>
                   {lavadorasDisp.length === 0 ? (
                     <p className="text-sm text-gray-400">No hay lavadoras disponibles.</p>
                   ) : (
@@ -2422,7 +2422,7 @@ export default function Salidas() {
                               </span>
                             )}
                             {marcaYTamano(m) && (
-                              <span className="text-sm text-gray-500">{marcaYTamano(m)}</span>
+                              <span className="text-sm text-secondary">{marcaYTamano(m)}</span>
                             )}
                           </span>
                         </button>
@@ -2435,7 +2435,7 @@ export default function Salidas() {
                 {/* Secadoras, si el destino tiene hueco de secadora */}
                 {huecosAsignar.secadora && (
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Secadoras</p>
+                  <p className="text-sm font-semibold text-secondary uppercase tracking-wide">Secadoras</p>
                   {secadorasDisp.length === 0 ? (
                     <p className="text-sm text-gray-400">No hay secadoras disponibles.</p>
                   ) : (
@@ -2472,7 +2472,7 @@ export default function Salidas() {
                               </span>
                             )}
                             {marcaYTamano(m) && (
-                              <span className="text-sm text-gray-500">{marcaYTamano(m)}</span>
+                              <span className="text-sm text-secondary">{marcaYTamano(m)}</span>
                             )}
                           </span>
                         </button>

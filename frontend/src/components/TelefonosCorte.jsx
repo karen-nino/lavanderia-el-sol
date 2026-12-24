@@ -104,7 +104,7 @@ export default function TelefonosCorte({ inputCls, soloConsulta = false }) {
 
   return (
     <div ref={caja} className="space-y-4">
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-secondary">
         Cuando un empleado cierra la caja se abre WhatsApp en el chat de este número con el resumen del corte escrito. Vacío: no se
         manda. Los cortes que cierra un admin o el sistema solo no se mandan.
       </p>
@@ -162,7 +162,7 @@ export default function TelefonosCorte({ inputCls, soloConsulta = false }) {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div className="space-y-1">
               <h3 className="text-base font-bold text-primary">Tienes un teléfono sin guardar</h3>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-secondary">
                 Si sales ahora se pierde lo que escribiste en {pendientes.map((s) => s.nombre).join(', ')}.
               </p>
             </div>

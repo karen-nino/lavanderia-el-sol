@@ -58,9 +58,9 @@ export default function FichasPanel({ resumen, onResumen, esAdmin, porRecoger, s
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         {grupos.map(g => (
           <div key={g.clave} className="bg-white rounded-xl border border-gray-200 p-4">
-            <p className="text-sm text-gray-500 truncate">{g.nombre}</p>
+            <p className="text-sm text-secondary truncate">{g.nombre}</p>
             <p className={`text-3xl font-bold tabular-nums ${g.disponibles < 0 ? 'text-red-600' : 'text-primary'}`}>{g.disponibles}</p>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-secondary mt-1">
               {g.dentro > 0 ? `${textoFichas(g.dentro)} dentro` : 'Ninguna dentro'}
             </p>
           </div>
@@ -78,13 +78,13 @@ export default function FichasPanel({ resumen, onResumen, esAdmin, porRecoger, s
           <h2 className="text-base font-bold text-primary">Máquinas</h2>
         </div>
         {resumen.maquinas.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-gray-500">No hay máquinas que trabajen con fichas en esta sucursal.</p>
+          <p className="px-5 py-4 text-sm text-secondary">No hay máquinas que trabajen con fichas en esta sucursal.</p>
         ) : (
           /* Tabla seccionada por lavadoras y secadoras; el tipo de ficha se ve al abrir la máquina. */
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 border-b border-gray-100">
+                <tr className="text-left text-secondary border-b border-gray-100">
                   <th className={th}>Máquina</th>
                   <th className={`${th} text-right`}>Dentro</th>
                   {esAdmin && <th className={th}><span className="sr-only">Recoger</span></th>}
@@ -93,7 +93,7 @@ export default function FichasPanel({ resumen, onResumen, esAdmin, porRecoger, s
               {secciones.map(sec => (
                 <tbody key={sec.clave} className="divide-y divide-gray-100">
                   <tr className="bg-gray-50">
-                    <td colSpan={esAdmin ? 3 : 2} className="px-4 py-2 text-sm font-semibold text-gray-600">{sec.nombre}</td>
+                    <td colSpan={esAdmin ? 3 : 2} className="px-4 py-2 text-sm font-semibold text-secondary">{sec.nombre}</td>
                   </tr>
                   {sec.maquinas.map(m => (
                     <tr key={m.id}>

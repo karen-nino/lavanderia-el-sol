@@ -105,12 +105,12 @@ export default function SelectorPeriodo({ valor, onCambio, anios }) {
       {valor.periodo === 'custom' && (
         <div className="flex flex-wrap gap-3 items-center">
           <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600">Desde</label>
+            <label className="text-sm text-secondary">Desde</label>
             <input type="date" value={valor.desde} onChange={(e) => onCambio({ ...valor, desde: e.target.value })}
               className="h-11 border border-gray-300 rounded-lg px-3 text-base" />
           </div>
           <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600">Hasta</label>
+            <label className="text-sm text-secondary">Hasta</label>
             <input type="date" value={valor.hasta} onChange={(e) => onCambio({ ...valor, hasta: e.target.value })}
               className="h-11 border border-gray-300 rounded-lg px-3 text-base" />
           </div>
