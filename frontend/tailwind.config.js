@@ -26,6 +26,15 @@ export default {
         'light-green':  '#E4FFEE',
         'light-red':    '#FFECEA',
         'light-bronce': '#FFFDDB',
+        /* Design system de Figma. */
+        action:         { success: '#16A34A' },
+      },
+      textColor: {
+        primary:   '#1B3A5C',
+        secondary: '#4B5563',
+      },
+      backgroundColor: {
+        app: '#F1F5F9',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
