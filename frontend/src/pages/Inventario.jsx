@@ -415,7 +415,7 @@ function ModalProducto({ producto, onClose, onGuardado, marcas = [], graneles = 
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
-          <h2 className="text-base font-semibold text-gray-900">
+          <h2 className="text-base font-semibold text-primary">
             {esEdicion ? 'Editar producto' : 'Nuevo producto'}
           </h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1">
@@ -828,7 +828,7 @@ function ModalProducto({ producto, onClose, onGuardado, marcas = [], graneles = 
               </svg>
             </div>
             <div>
-              <h3 className="text-base font-semibold text-gray-900">Agregar producto</h3>
+              <h3 className="text-base font-semibold text-primary">Agregar producto</h3>
               <p className="text-sm text-gray-500 mt-0.5">
                 ¿Agregar <span className="font-medium text-gray-700">{form.nombre.trim() || 'este producto'}</span> al inventario?
               </p>
@@ -905,7 +905,7 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
     <div className="fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/40">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <div>
-          <h3 className="text-base font-semibold text-gray-900">
+          <h3 className="text-base font-semibold text-primary">
             {esEntrada ? 'Registrar entrada' : 'Registrar salida'}
           </h3>
           <p className="text-sm text-gray-500 mt-0.5">{producto.nombre}</p>
@@ -1093,7 +1093,7 @@ function ModalRellenar({ producto, onClose, onDone }) {
     <div className="fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/40">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
         <div>
-          <h3 className="text-base font-semibold text-gray-900">Rellenar botellas</h3>
+          <h3 className="text-base font-semibold text-primary">Rellenar botellas</h3>
           <p className="text-sm text-gray-500 mt-0.5">{producto.nombre}</p>
         </div>
 
@@ -1184,12 +1184,12 @@ function ModalCorregirGranel({ producto, onClose, onDone }) {
     <div className="fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/40">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
         <div>
-          <h3 className="text-base font-semibold text-gray-900">Cantidad a granel</h3>
+          <h3 className="text-base font-semibold text-primary">Cantidad a granel</h3>
           <p className="text-sm text-gray-500 mt-0.5">{producto.nombre}</p>
         </div>
 
         <div className="bg-gray-50 rounded-lg px-4 py-3 text-sm text-gray-600">
-          Hoy dice: <span className="font-semibold text-gray-800"><Partes partes={partesGranel(producto)} /></span>
+          Hoy dice: <span className="font-semibold text-primary"><Partes partes={partesGranel(producto)} /></span>
           {' '}({actuales} botella(s)).
         </div>
 
@@ -1264,7 +1264,7 @@ function ModalHistorial({ producto, alto, onClose }) {
         style={alto ? { height: alto } : undefined}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">Historial de movimientos</h2>
+            <h2 className="text-base font-semibold text-primary">Historial de movimientos</h2>
             <p className="text-sm text-gray-500">{producto.nombre}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1">
@@ -1286,7 +1286,7 @@ function ModalHistorial({ producto, alto, onClose }) {
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${MOV_COLOR[m.tipo] ?? 'text-gray-600 bg-gray-100'}`}>
                         {MOV_LABEL[m.tipo] ?? m.tipo}
                       </span>
-                      <span className="text-sm font-medium text-gray-800">{m.descripcion ?? `${m.cantidad_medidas} medidas`}</span>
+                      <span className="text-sm font-medium text-primary">{m.descripcion ?? `${m.cantidad_medidas} medidas`}</span>
                     </div>
                     <p className="text-sm text-gray-400 mt-0.5">
                       {m.destino === 'granel' ? 'A granel' : 'Botellas'}
@@ -1333,7 +1333,7 @@ function ModalEliminar({ producto, onClose, onConfirmar }) {
             </svg>
           </div>
           <div>
-            <h3 className="text-base font-semibold text-gray-900">Eliminar producto</h3>
+            <h3 className="text-base font-semibold text-primary">Eliminar producto</h3>
             <p className="text-sm text-gray-500 mt-0.5">
               ¿Eliminar <span className="font-medium text-gray-700">{producto.nombre}</span>? Esta acción no se puede deshacer.
             </p>
@@ -1390,7 +1390,7 @@ function ModalArchivar({ producto, onClose, onConfirmar }) {
             </svg>
           </div>
           <div>
-            <h3 className="text-base font-semibold text-gray-900">Desactivar producto</h3>
+            <h3 className="text-base font-semibold text-primary">Desactivar producto</h3>
             <p className="text-sm text-gray-500 mt-0.5">
               <span className="font-medium text-gray-700">{producto.nombre}</span> se ocultará del inventario y de Nueva Nota.
               Las notas anteriores no se ven afectadas y puedes reactivarlo cuando quieras.
@@ -1589,7 +1589,7 @@ function ApartadosModal({ producto, onClose }) {
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-gray-100">
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-gray-900">Apartadas en notas</h3>
+            <h3 className="text-base font-semibold text-primary">Apartadas en notas</h3>
             <p className="text-sm text-gray-500 truncate">{tituloProd(producto)}{subtituloProd(producto) ? ` · ${subtituloProd(producto)}` : ''}</p>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-600 flex-shrink-0">
@@ -1718,7 +1718,7 @@ function MovimientosDiaModal({ producto, tipo, fecha, onClose }) {
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-gray-100">
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-gray-900">{TITULO_MOVIMIENTOS[tipo] ?? 'Movimientos'}</h3>
+            <h3 className="text-base font-semibold text-primary">{TITULO_MOVIMIENTOS[tipo] ?? 'Movimientos'}</h3>
             <p className="text-sm text-gray-500 truncate">{nombre} · {fechaLarga(fechaLocalISO(fecha))}</p>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-600 flex-shrink-0">
@@ -1763,13 +1763,13 @@ function MovimientosDiaModal({ producto, tipo, fecha, onClose }) {
                           {tituloNota}
                         </button>
                       ) : (
-                        <p className="text-sm text-gray-800 truncate">{tituloNota}</p>
+                        <p className="text-sm text-primary truncate">{tituloNota}</p>
                       )}
                       <p className="text-sm text-gray-400 truncate">{quienHora}</p>
                     </div>
                   ) : (
                     <div className="min-w-0 flex items-center gap-2">
-                      <p className="min-w-0 text-sm text-gray-800 truncate">{quienHora}</p>
+                      <p className="min-w-0 text-sm text-primary truncate">{quienHora}</p>
                       {m.nota && (
                         <button
                           type="button"
@@ -1884,7 +1884,7 @@ function ReporteDiario() {
                   <tr key={p.id} className="hover:bg-gray-50 align-top">
                     <td className="px-4 py-3">
                       {/* Bolsa: su tamaño de título y "Bolsa" abajo; marca: la marca y el nombre. */}
-                      <p className="font-medium text-gray-800">
+                      <p className="font-medium text-primary">
                         {p.clase === 'bolsa' ? (p.tamano_bolsa || 'Bolsa') : esMarca && p.marca ? p.marca : p.nombre}
                       </p>
                       {p.clase === 'bolsa'
@@ -2302,7 +2302,7 @@ export default function Inventario() {
       <div className="bg-white border-b-2 border-gray-200">
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Inventario</h1>
+          <h1 className="text-xl font-bold text-primary">Inventario</h1>
           <p className="text-sm text-gray-500">
             {/* Como en Ventas: dice qué se está viendo, sin la cantidad. */}
             {vista === 'reporte' ? 'Reporte diario'
@@ -2537,7 +2537,7 @@ export default function Inventario() {
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             {es !== 'ok' && <IconoAdvertencia severity={es} />}
-                            <span className="font-medium text-gray-800">{tituloProd(p)}</span>
+                            <span className="font-medium text-primary">{tituloProd(p)}</span>
                             <ChipTipo p={p} />
                             {recienCreados.has(p.id) && <ChipNuevo />}
                           </div>
@@ -2558,7 +2558,7 @@ export default function Inventario() {
                         <td className="px-4 py-3">
                           <div className={`flex items-start gap-2 ${es !== 'ok' ? 'flex-wrap' : ''}`}>
                             {/* Los avisos van a la derecha y, si no caben, abajo. */}
-                            <span className="min-w-0 font-medium text-gray-800"><Partes partes={partesDisponible(p)} /></span>
+                            <span className="min-w-0 font-medium text-primary"><Partes partes={partesDisponible(p)} /></span>
                             {es !== 'ok' && <BadgeEstado estado={es} />}
                           </div>
                           {/* Lo apartado, con su punto naranja: al tocarlo, las notas que lo tienen. */}
@@ -2719,7 +2719,7 @@ export default function Inventario() {
           <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4 md:hidden">
             <div ref={infoProductoRef} className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
               <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
-                <h2 className="text-base font-semibold text-gray-900">Producto</h2>
+                <h2 className="text-base font-semibold text-primary">Producto</h2>
                 <div className="flex items-center gap-2">
                   {esAdmin && (
                     <MenuOpcionesProducto
@@ -2738,7 +2738,7 @@ export default function Inventario() {
               <div className="p-5 space-y-5 overflow-y-auto">
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-base font-medium text-gray-900">{tituloProd(p)}</p>
+                    <p className="text-base font-medium text-primary">{tituloProd(p)}</p>
                     <ChipTipo p={p} />
                             {recienCreados.has(p.id) && <ChipNuevo />}
                   </div>
@@ -2783,7 +2783,7 @@ export default function Inventario() {
                 <div>
                   <p className="text-sm font-medium text-gray-400 uppercase tracking-wide mb-1">{tituloExistencia(p)}</p>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-base font-medium text-gray-800"><Partes partes={partesDisponible(p)} /></span>
+                    <span className="text-base font-medium text-primary"><Partes partes={partesDisponible(p)} /></span>
                     {es !== 'ok' && <BadgeEstado estado={es} />}
                   </div>
                 </div>
@@ -2935,7 +2935,7 @@ export default function Inventario() {
                           d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                       </svg>
                     </div>
-                    <h3 className="text-base font-semibold text-gray-900 text-center mb-2">
+                    <h3 className="text-base font-semibold text-primary text-center mb-2">
                       {todosBloqueados ? 'No se puede eliminar' : 'Eliminar productos'}
                     </h3>
 

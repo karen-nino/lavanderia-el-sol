@@ -24,7 +24,7 @@ export default function MaquinaCicloOverlay({ modo = 'iniciar', tipo, nombre }) 
       glass: '#cfeaff', holes: '#9fccf3', rim: '#a9c8ea', ring: '#b7cbe8', aro: '#eef4fb',
       light: '#22c55e', lightDur: '1.4s', knob: '#2f6fed', knob2: '#cfe0fb',
       cloth2: '#ffd27f', cloth3: '#7fb2ff', drum: undefined,
-      tituloCls: 'text-gray-400', tipoCls: 'text-dark-blue', nombreCls: 'text-blue',
+      tituloCls: 'text-gray-400', tipoCls: 'text-primary', nombreCls: 'text-blue',
     },
     secar: {
       glass: '#fde3e3', holes: '#e79191', rim: '#e6a3a3', ring: '#eda3a3', aro: '#fbeaea',

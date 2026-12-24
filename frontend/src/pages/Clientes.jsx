@@ -395,7 +395,7 @@ export default function Clientes() {
         <div className="bg-white border-b-2 border-gray-200">
           <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Clientes</h1>
+              <h1 className="text-xl font-bold text-primary">Clientes</h1>
               <p className="text-sm text-gray-500">{filtrados.length} cliente(s)</p>
             </div>
             <button
@@ -526,7 +526,7 @@ export default function Clientes() {
                             className="w-4 h-4 rounded border-gray-300 text-blue focus:ring-blue cursor-pointer" />
                         </td>
                       )}
-                      <td className="px-4 py-3 font-medium text-gray-800">
+                      <td className="px-4 py-3 font-medium text-primary">
                         {`${c.nombre}${c.apellido ? ' ' + c.apellido : ''}`}
                       </td>
                       <td className="px-4 py-3 text-gray-600">{c.telefono ?? '—'}</td>
@@ -609,7 +609,7 @@ export default function Clientes() {
                     <span className="flex-shrink-0 w-10 h-10 rounded-full bg-light-blue text-blue font-semibold text-sm flex items-center justify-center uppercase">
                       {`${c.nombre?.[0] ?? ''}${c.apellido?.[0] ?? ''}`}
                     </span>
-                    <p className="font-medium text-gray-800 text-base">
+                    <p className="font-medium text-primary text-base">
                       {`${c.nombre}${c.apellido ? ' ' + c.apellido : ''}`}
                     </p>
                   </button>
@@ -667,7 +667,7 @@ export default function Clientes() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4 md:hidden">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
-              <h2 className="text-base font-semibold text-gray-900">Cliente</h2>
+              <h2 className="text-base font-semibold text-primary">Cliente</h2>
               <div className="flex items-center gap-2">
                 <MenuOpcionesCliente
                   onEditar={() => { const c = infoCliente; cerrarInfo(); abrirEditar(c); }}
@@ -683,7 +683,7 @@ export default function Clientes() {
             <div className="p-5 space-y-5 overflow-y-auto">
               <div>
                 <p className="text-sm font-medium text-gray-400 uppercase tracking-wide mb-1">Nombre</p>
-                <p className="text-lg font-medium text-gray-900">
+                <p className="text-lg font-medium text-primary">
                   {`${infoCliente.nombre}${infoCliente.apellido ? ' ' + infoCliente.apellido : ''}`}
                 </p>
               </div>
@@ -739,7 +739,7 @@ export default function Clientes() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
               <div className="min-w-0">
-                <h2 className="text-base font-semibold text-gray-900">Notas</h2>
+                <h2 className="text-base font-semibold text-primary">Notas</h2>
                 {/* Si el nombre es largo se recorta; el número de notas siempre se ve. */}
                 <p className="flex gap-1 text-sm text-gray-500">
                   <span className="truncate">{`${infoCliente.nombre}${infoCliente.apellido ? ' ' + infoCliente.apellido : ''}`}</span>
@@ -770,7 +770,7 @@ export default function Clientes() {
                     </div>
                     <div className="flex items-center justify-between gap-2 mt-1">
                       <span className="text-sm text-gray-600">{fmtFechaNota(n.created_at)}</span>
-                      <span className="text-sm font-semibold text-gray-900">
+                      <span className="text-sm font-semibold text-primary">
                         ${Number(n.precio_total ?? 0).toFixed(2)}
                       </span>
                     </div>
@@ -787,7 +787,7 @@ export default function Clientes() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
-              <h2 className="text-base font-semibold text-gray-900">Nuevo cliente</h2>
+              <h2 className="text-base font-semibold text-primary">Nuevo cliente</h2>
               <button onClick={cerrarModal} className="text-gray-400 hover:text-gray-600">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -840,7 +840,7 @@ export default function Clientes() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
-              <h2 className="text-base font-semibold text-gray-900">Editar cliente</h2>
+              <h2 className="text-base font-semibold text-primary">Editar cliente</h2>
               <button onClick={cerrarEditar} className="text-gray-400 hover:text-gray-600">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -897,7 +897,7 @@ export default function Clientes() {
                     d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
               </div>
-              <h3 className="text-base font-semibold text-gray-900 text-center mb-1">Eliminar cliente</h3>
+              <h3 className="text-base font-semibold text-primary text-center mb-1">Eliminar cliente</h3>
               <p className="text-sm text-gray-500 text-center mb-4">
                 ¿Eliminar a <span className="font-medium text-gray-700">{deleteCliente.nombre}</span>?
                 Esta acción no se puede deshacer.
@@ -947,7 +947,7 @@ export default function Clientes() {
                           d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                       </svg>
                     </div>
-                    <h3 className="text-base font-semibold text-gray-900 text-center mb-2">
+                    <h3 className="text-base font-semibold text-primary text-center mb-2">
                       {todosBloqueados ? 'No se puede eliminar' : 'Eliminar clientes'}
                     </h3>
 

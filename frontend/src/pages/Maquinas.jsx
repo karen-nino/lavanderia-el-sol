@@ -29,7 +29,7 @@ export default function Maquinas() {
       <div className="bg-white border-b-2 border-gray-200">
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Máquinas</h1>
+            <h1 className="text-xl font-bold text-primary">Máquinas</h1>
             <p className="text-sm text-gray-500">{enReporte ? 'Reporte diario' : `Máquinas en uso (${enUso})`}</p>
             {!enReporte && errorRefresco && <p className="text-sm text-red-600">{errorRefresco}</p>}
           </div>

@@ -304,7 +304,7 @@ function DesktopHeader({ usuario, sucursalNombre, now, alertas, onAlerts }) {
         </div>
         <div>
           <p className="text-kpi-label text-grey">{ROL_LABEL[usuario?.rol] ?? 'Usuario'}</p>
-          <p className="text-2xl font-bold text-dark-blue">{[usuario?.nombre, usuario?.apellido].filter(Boolean).join(' ') || '—'}</p>
+          <p className="text-2xl font-bold text-primary">{[usuario?.nombre, usuario?.apellido].filter(Boolean).join(' ') || '—'}</p>
         </div>
       </div>
 
@@ -318,7 +318,7 @@ function DesktopHeader({ usuario, sucursalNombre, now, alertas, onAlerts }) {
           <span className="text-kpi-label font-bold text-green uppercase tracking-wide">{sucursalNombre}</span>
         </div>
         <p className="text-sm font-medium text-grey mt-1">{fecha}</p>
-        <p className="text-2xl font-bold text-dark-blue">{hora}</p>
+        <p className="text-2xl font-bold text-primary">{hora}</p>
       </div>
     </header>
   );
@@ -356,7 +356,7 @@ function MobileTopbar({ usuario, sucursalNombre, alertas, onAlerts }) {
       <div className="flex items-center gap-3">
         <div>
           <p className="text-kpi-label text-grey">{ROL_LABEL[usuario?.rol] ?? 'Usuario'}</p>
-          <p className="text-xl font-bold text-dark-blue pb-2">{[usuario?.nombre, usuario?.apellido].filter(Boolean).join(' ') || 'Usuario'}</p>
+          <p className="text-xl font-bold text-primary pb-2">{[usuario?.nombre, usuario?.apellido].filter(Boolean).join(' ') || 'Usuario'}</p>
           <div className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-pill bg-green" />
             <span className="text-kpi-label font-bold text-green uppercase tracking-wide">{sucursalNombre}</span>
@@ -432,7 +432,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </button>
-                <h2 className="text-card-title text-dark-blue font-bold truncate">{detalle.title}</h2>
+                <h2 className="text-card-title text-primary font-bold truncate">{detalle.title}</h2>
               </div>
               <button
                 onClick={cerrar}
@@ -457,7 +457,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
                 {(detalle.detalles ?? []).map((d) => (
                   <div key={d.label} className="flex items-start justify-between gap-3 px-3 py-2.5">
                     <span className="text-sm text-grey flex-shrink-0">{d.label}</span>
-                    <span className="text-sm font-medium text-dark-blue text-right">{d.value}</span>
+                    <span className="text-sm font-medium text-primary text-right">{d.value}</span>
                   </div>
                 ))}
               </div>
@@ -485,7 +485,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
         ) : (
           <>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-card-title text-dark-blue font-bold">
+              <h2 className="text-card-title text-primary font-bold">
                 Alertas{alertas.length > 0 ? ` (${alertas.length})` : ''}
               </h2>
               <button
@@ -527,7 +527,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
                         {AlertTriangle}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-dark-blue truncate">{a.title}</p>
+                        <p className="text-sm font-medium text-primary truncate">{a.title}</p>
                         <p className="text-sm text-grey truncate">{a.description}</p>
                       </div>
                     </button>
@@ -566,7 +566,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
           onClick={(e) => e.stopPropagation()}
         >
           <div>
-            <h3 className="text-card-title text-dark-blue font-bold">Descartar todas</h3>
+            <h3 className="text-card-title text-primary font-bold">Descartar todas</h3>
             <p className="text-sm text-grey mt-1">
               Se ocultarán todas las notificaciones de la campana. Esta acción no se puede deshacer.
             </p>
@@ -624,7 +624,7 @@ function MenuModal({ open, onClose, mobileItems = [], desktopItems = [], onSetti
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-card-title text-dark-blue font-bold">Menú</h2>
+          <h2 className="text-card-title text-primary font-bold">Menú</h2>
           <button
             onClick={onClose}
             aria-label="Cerrar menú"
@@ -1041,7 +1041,7 @@ export default function Layout() {
       {confirmLogout && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
-            <h3 className="text-base font-bold text-gray-900">Cerrar sesión</h3>
+            <h3 className="text-base font-bold text-primary">Cerrar sesión</h3>
             {cajaSinCerrar ? (
               <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-lg p-3">
                 <svg className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1067,7 +1067,7 @@ export default function Layout() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 7v5l3 2" />
                 </svg>
                 <p className="text-sm text-gray-600">
-                  Se registrará esta hora como tu <span className="font-medium text-gray-800">hora de salida</span> del día.
+                  Se registrará esta hora como tu <span className="font-medium text-primary">hora de salida</span> del día.
                 </p>
               </div>
             )}

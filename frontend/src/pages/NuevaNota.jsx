@@ -15,7 +15,7 @@ import CargandoPagina from '../components/CargandoPagina';
 const INPUT_CLS =
   'w-full px-4 py-3.5 border border-gray-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
 
-const LABEL_CLS = 'block text-sm font-semibold text-gray-900 mb-2';
+const LABEL_CLS = 'block text-sm font-semibold text-primary mb-2';
 
 /** Línea divisoria entre secciones de una pantalla. */
 const Separador = () => (
@@ -1170,7 +1170,7 @@ export default function NuevaNota() {
   // Buscador de cliente (solo Por Encargo, donde el cliente vuelve por su ropa).
   const bloqueCliente = () => (
     <div className="space-y-4">
-      <h2 className="text-base font-semibold text-gray-900">Cliente</h2>
+      <h2 className="text-base font-semibold text-primary">Cliente</h2>
       <div className="relative">
         <svg
           className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
@@ -1192,7 +1192,7 @@ export default function NuevaNota() {
         <div className="flex items-center justify-between gap-3 bg-light-blue border border-blue-200 rounded-lg px-4 py-3">
           <div>
             <p className="text-sm font-medium text-blue uppercase tracking-wide">Cliente seleccionado</p>
-            <p className="font-medium text-gray-900 break-words">{nombreMostrador}</p>
+            <p className="font-medium text-primary break-words">{nombreMostrador}</p>
             <p className="text-sm text-gray-500">Sin cliente registrado</p>
           </div>
           <button
@@ -1212,7 +1212,7 @@ export default function NuevaNota() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-semibold text-gray-900">Nombre del cliente</h3>
+                <h3 className="text-base font-semibold text-primary">Nombre del cliente</h3>
                 <p className="text-sm text-gray-500 mt-0.5">Déjalo vacío para que diga Mostrador.</p>
               </div>
               <button
@@ -1269,7 +1269,7 @@ export default function NuevaNota() {
         <div className="flex items-center justify-between gap-3 bg-light-blue border border-blue-200 rounded-lg px-4 py-3">
           <div>
             <p className="text-sm font-medium text-blue uppercase tracking-wide">Cliente seleccionado</p>
-            <p className="font-medium text-gray-900">
+            <p className="font-medium text-primary">
               {`${clienteSeleccionado.nombre}${clienteSeleccionado.apellido ? ' ' + clienteSeleccionado.apellido : ''}`}
             </p>
             {clienteSeleccionado.telefono && (
@@ -1309,7 +1309,7 @@ export default function NuevaNota() {
                   }`}
                 >
                   <div>
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium text-primary">
                       {`${c.nombre}${c.apellido ? ' ' + c.apellido : ''}`}
                     </p>
                     {c.telefono && (
@@ -1384,7 +1384,7 @@ export default function NuevaNota() {
           <div key={sv.idx} className={`px-3 py-4 space-y-1.5 ${i > 0 ? 'border-t border-gray-100' : ''}`}>
             {/* "Medidas": cuántas medidas de cada granel lleva el servicio. */}
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-gray-900">{sv.etiqueta}</p>
+              <p className="text-sm font-semibold text-primary">{sv.etiqueta}</p>
               <span className="w-[7rem] text-center text-sm font-medium text-gray-500 uppercase tracking-wide">
                 Medidas
               </span>
@@ -1396,7 +1396,7 @@ export default function NuevaNota() {
                   <button type="button" className={btn} disabled={r.medidas <= 0}
                     onClick={() => setMedidasGranel(sv.idx, r.tipoId, r.medidas - 1)}
                     aria-label={`Una medida menos de ${r.nombre.toLowerCase()} en ${sv.etiqueta}`}>−</button>
-                  <span className="w-7 text-center text-sm font-semibold text-gray-900 tabular-nums">{r.medidas}</span>
+                  <span className="w-7 text-center text-sm font-semibold text-primary tabular-nums">{r.medidas}</span>
                   <button type="button" className={btn}
                     onClick={() => setMedidasGranel(sv.idx, r.tipoId, r.medidas + 1)}
                     aria-label={`Una medida más de ${r.nombre.toLowerCase()} en ${sv.etiqueta}`}>+</button>
@@ -1468,7 +1468,7 @@ export default function NuevaNota() {
                 {/* El producto no se cambia: se borra el renglón y se agrega otro. */}
                 <div className="flex-1 min-w-[10rem]">
                   <div className="flex items-center gap-3">
-                    <p className={`text-sm font-semibold ${prod ? 'text-gray-900' : 'text-gray-400'}`}>
+                    <p className={`text-sm font-semibold ${prod ? 'text-primary' : 'text-gray-400'}`}>
                       {prod ? etiquetaProducto(prod) : 'Producto no disponible'}
                     </p>
                     {prod?.clase === 'bolsa' && bolsasIncluidasNota(prod) > 0 && (
@@ -1506,7 +1506,7 @@ export default function NuevaNota() {
                     >
                       −
                     </button>
-                    <span className="w-7 text-center text-sm font-semibold text-gray-900 tabular-nums">{cant}</span>
+                    <span className="w-7 text-center text-sm font-semibold text-primary tabular-nums">{cant}</span>
                     <button
                       type="button"
                       onClick={() => actualizarProducto(i, 'cantidad', String(cant + 1))}
@@ -1550,7 +1550,7 @@ export default function NuevaNota() {
               <span className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                 {tipoServicio === 'POR_ENCARGO' ? 'Se cobra aparte' : 'Total productos'}
               </span>
-              <span className="text-base font-bold text-dark-blue tabular-nums">
+              <span className="text-base font-bold text-primary tabular-nums">
                 ${subtotalProductos.toFixed(2)}
               </span>
             </div>
@@ -1570,7 +1570,7 @@ export default function NuevaNota() {
               onClick={e => e.stopPropagation()}
             >
               <div className="px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
-                <h2 className="text-base font-semibold text-gray-900">Cambiar bolsa</h2>
+                <h2 className="text-base font-semibold text-primary">Cambiar bolsa</h2>
                 <p className="text-sm text-gray-500 mt-0.5">Elige la bolsa de cada servicio; sigue incluida.</p>
               </div>
 
@@ -1579,7 +1579,7 @@ export default function NuevaNota() {
                   const elegida = cambioBolsa.elegidas[x.idx] ?? String(x.bolsa?.id ?? '');
                   return (
                     <div key={x.idx}>
-                      <p className="text-sm font-semibold text-gray-900 mb-1.5">
+                      <p className="text-sm font-semibold text-primary mb-1.5">
                         {x.etiqueta}
                         <span className="font-normal text-gray-500">
                           {` · ${x.bolsas} ${x.bolsas === 1 ? 'bolsa' : 'bolsas'}`}
@@ -1650,7 +1650,7 @@ export default function NuevaNota() {
           </svg>
         </button>
         <div>
-          <h1 className="text-lg font-bold text-gray-900 leading-tight">
+          <h1 className="text-lg font-bold text-primary leading-tight">
             Nueva Nota
           </h1>
           <p className="text-sm text-gray-500">
@@ -1705,7 +1705,7 @@ export default function NuevaNota() {
 
         {/* ── # Nota ──────────────────────────────────────── */}
         <div>
-          <label className="block text-sm font-semibold text-gray-900 mb-2"># Nota</label>
+          <label className="block text-sm font-semibold text-primary mb-2"># Nota</label>
           <input
             type="text" disabled readOnly value={folio}
             placeholder="—"
@@ -1715,7 +1715,7 @@ export default function NuevaNota() {
 
         {/* ── Tipo de Servicio ────────────────────────────── */}
         <div ref={tipoRef} className="relative">
-          <label className="block text-sm font-semibold text-gray-900 mb-2">
+          <label className="block text-sm font-semibold text-primary mb-2">
             Tipo de Servicio
           </label>
           <button
@@ -1729,7 +1729,7 @@ export default function NuevaNota() {
                   : 'border-gray-300 hover:border-gray-400'
             }`}
           >
-            <span className={tipoServicio ? 'text-gray-900' : 'text-gray-400'}>
+            <span className={tipoServicio ? 'text-primary' : 'text-gray-400'}>
               {tipoServicio ? TIPO_LABEL[tipoServicio] : 'Seleccionar'}
             </span>
             {tipoServicio && !tipoOpen ? (
@@ -1757,7 +1757,7 @@ export default function NuevaNota() {
                     onClick={() => { setTipoServicio(opt.v); setTipoOpen(false); }}
                     className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-gray-50 border-b last:border-0 border-gray-100"
                   >
-                    <span className="text-base text-gray-900">{opt.label}</span>
+                    <span className="text-base text-primary">{opt.label}</span>
                     <span className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
                       selected ? 'border-blue bg-blue' : 'border-gray-300'
                     }`}>
@@ -1778,7 +1778,7 @@ export default function NuevaNota() {
           <div className="space-y-6">
             {/* Indicador de paso */}
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-gray-900">
+              <p className="text-sm font-semibold text-primary">
                 Paso {encargoStep} de {ENCARGO_STEPS}
               </p>
               <div className="flex gap-1">
@@ -1802,7 +1802,7 @@ export default function NuevaNota() {
               <div className="space-y-8">
                 <div className="space-y-3">
                   <div>
-                    <h2 className="text-base font-semibold text-gray-900">
+                    <h2 className="text-base font-semibold text-primary">
                       Cantidad de servicios <span className="text-red-500">*</span>
                     </h2>
                     <p className="text-sm text-gray-400 mt-1">
@@ -1823,7 +1823,7 @@ export default function NuevaNota() {
                         >
                           {/* El importe junto al precio (una tercera columna no cabe en el teléfono). */}
                           <div className="flex-1 min-w-0">
-                            <p className="text-base font-semibold text-gray-900 truncate">
+                            <p className="text-base font-semibold text-primary truncate">
                               {s.titulo ?? s.label}
                               {s.legado && (
                                 <span className="ml-2 text-sm font-normal text-gray-400">ya no se vende</span>
@@ -1847,7 +1847,7 @@ export default function NuevaNota() {
                             >
                               −
                             </button>
-                            <span className="w-10 text-center text-lg font-bold text-gray-900 tabular-nums">{cant}</span>
+                            <span className="w-10 text-center text-lg font-bold text-primary tabular-nums">{cant}</span>
                             <button
                               type="button"
                               onClick={() => setCantidadServicio(s.v, cant + 1)}
@@ -1867,7 +1867,7 @@ export default function NuevaNota() {
                         <span className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                           {nCargas} {nCargas === 1 ? 'servicio' : 'servicios'}
                         </span>
-                        <span className="text-base font-bold text-dark-blue tabular-nums">
+                        <span className="text-base font-bold text-primary tabular-nums">
                           ${subtotalServicios.toFixed(2)}
                         </span>
                       </div>
@@ -1898,7 +1898,7 @@ export default function NuevaNota() {
                   <>
                     <Separador />
                     <div className="space-y-3">
-                      <h3 className="text-sm font-semibold text-gray-900">
+                      <h3 className="text-sm font-semibold text-primary">
                         Detalle de cada servicio <span className="font-normal text-gray-400">(opcional)</span>
                       </h3>
                       <div className="space-y-3">
@@ -1910,7 +1910,7 @@ export default function NuevaNota() {
                           const etiqueta = mismos.length > 1 ? `${nombre} ${num}` : nombre;
                           return (
                             <div key={idx} className="rounded-xl border border-gray-200 bg-white px-4 py-3.5 space-y-2.5">
-                              <p className="text-sm font-semibold text-gray-900">{etiqueta}</p>
+                              <p className="text-sm font-semibold text-primary">{etiqueta}</p>
                               {/* El tamaño del edredón ya es su servicio. */}
                               {c.tipo_prenda === 'EDREDON' ? null : (
                                 <Selector
@@ -2033,7 +2033,7 @@ export default function NuevaNota() {
             {/* Entrega: fecha + tiempo + instrucciones */}
             {encargoStep === pasoEntrega && (
               <div className="space-y-5">
-                <h2 className="text-base font-semibold text-gray-900">Entrega</h2>
+                <h2 className="text-base font-semibold text-primary">Entrega</h2>
                 <div>
                   <label className={LABEL_CLS}>
                     Día que estará lista <span className="text-gray-400 font-normal">(opcional)</span>
@@ -2203,7 +2203,7 @@ export default function NuevaNota() {
             {/* Pago anticipado, debajo del resumen: se cobra viendo lo que se cobra. */}
             {encargoStep === pasoResumen && (
               <div className="space-y-4">
-                <h2 className="text-base font-semibold text-gray-900">Pago Anticipado</h2>
+                <h2 className="text-base font-semibold text-primary">Pago Anticipado</h2>
                 <div className="grid grid-cols-2 gap-3">
                   {[{ v: 'SI', label: 'Sí' }, { v: 'NO', label: 'No' }].map(opt => {
                     const selected = encargoForm.pago_anticipado === opt.v;
@@ -2360,7 +2360,7 @@ export default function NuevaNota() {
               {cargasAuto.map((c, i) => (
                   <div key={i} className={`flex items-center gap-x-2 px-3 py-4 ${i > 0 ? 'border-t border-gray-100' : ''}`}>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-900 truncate">{etiquetaRenglon(c) || `Máquina ${i + 1}`}</p>
+                      <p className="text-sm font-semibold text-primary truncate">{etiquetaRenglon(c) || `Máquina ${i + 1}`}</p>
                     </div>
                     <span className={`text-right tabular-nums ${secadoraPorDefinir(c)
                       ? 'text-sm font-semibold text-amber-700' : 'w-16 text-base font-bold text-blue-700'}`}>
@@ -2383,7 +2383,7 @@ export default function NuevaNota() {
                 <span className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                   Total máquinas
                 </span>
-                <span className="text-base font-bold text-dark-blue tabular-nums">
+                <span className="text-base font-bold text-primary tabular-nums">
                   ${subtotalCargas.toFixed(2)}
                 </span>
               </div>
@@ -2628,7 +2628,7 @@ export default function NuevaNota() {
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
               <div>
-                <h2 className="text-base font-semibold text-gray-900">Forma de pago</h2>
+                <h2 className="text-base font-semibold text-primary">Forma de pago</h2>
                 <p className="text-sm text-gray-500 mt-0.5">Se cobra al momento</p>
               </div>
               <button
@@ -2711,7 +2711,7 @@ export default function NuevaNota() {
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
               <div>
-                <h2 className="text-base font-semibold text-gray-900">
+                <h2 className="text-base font-semibold text-primary">
                   Agregar producto
                 </h2>
                 <p className="text-sm text-gray-500 mt-0.5">
@@ -2777,7 +2777,7 @@ export default function NuevaNota() {
                           }`}
                         >
                           <div className="flex-1 min-w-0">
-                            <p className={`text-base font-semibold ${bloqueado ? 'text-gray-400' : 'text-gray-900'}`}>
+                            <p className={`text-base font-semibold ${bloqueado ? 'text-gray-400' : 'text-primary'}`}>
                               {etiquetaProducto(p)}
                             </p>
                             <p className="text-sm text-gray-500 tabular-nums">{detalleProducto(p, ambito)}</p>
@@ -2821,7 +2821,7 @@ export default function NuevaNota() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
-              <h2 className="text-base font-semibold text-gray-900">Nuevo cliente</h2>
+              <h2 className="text-base font-semibold text-primary">Nuevo cliente</h2>
               <button
                 onClick={() => setNuevoClienteOpen(false)}
                 className="text-gray-400 hover:text-gray-600"
@@ -2907,7 +2907,7 @@ export default function NuevaNota() {
               </svg>
             </div>
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-gray-900">Ocurrió un error</h3>
+              <h3 className="text-lg font-bold text-primary">Ocurrió un error</h3>
               <p className="text-sm text-gray-500">{error}</p>
             </div>
             <button
@@ -2938,10 +2938,10 @@ export default function NuevaNota() {
               </svg>
             </div>
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-gray-900">{esVenta ? '¡Venta registrada!' : '¡Nota creada!'}</h3>
+              <h3 className="text-lg font-bold text-primary">{esVenta ? '¡Venta registrada!' : '¡Nota creada!'}</h3>
               {notaCreada.folio && (
                 <p className="text-sm text-gray-500">
-                  Folio <span className="font-semibold text-gray-800">{notaCreada.folio}</span>
+                  Folio <span className="font-semibold text-primary">{notaCreada.folio}</span>
                 </p>
               )}
             </div>

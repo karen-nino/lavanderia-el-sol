@@ -265,7 +265,7 @@ function Movimientos({ data, onChange }) {
     // Desktop: formulario fijo a la izquierda y la lista a la derecha.
     <div className="space-y-12 md:space-y-10 lg:space-y-0 lg:grid lg:grid-cols-[24rem_1fr] lg:gap-10 lg:items-start">
       <form onSubmit={submit} className="space-y-8 md:space-y-6 md:rounded-2xl md:border md:border-gray-200 md:bg-white md:p-6 lg:sticky lg:top-6">
-        <h2 className="hidden md:block text-base font-semibold text-gray-900">Registrar movimiento</h2>
+        <h2 className="hidden md:block text-base font-semibold text-primary">Registrar movimiento</h2>
         <ErrorBox message={error} />
         <div className="flex gap-2">
           {[
@@ -316,7 +316,7 @@ function Movimientos({ data, onChange }) {
       <div className="bg-white rounded-xl md:rounded-2xl border border-gray-200 overflow-hidden">
         {/* Encabezado: título y, desde tablet, lo que suman entradas y gastos del turno. */}
         <div className="px-4 py-3 md:px-6 md:py-5 border-b border-gray-200 md:flex md:items-center md:justify-between md:gap-6">
-          <h2 className="text-sm md:text-base font-semibold text-gray-700 md:text-gray-900">
+          <h2 className="text-sm md:text-base font-semibold text-gray-700 md:text-primary">
             Movimientos<span className="hidden md:inline"> del turno</span>
           </h2>
           {movimientos.length > 0 && (
@@ -333,7 +333,7 @@ function Movimientos({ data, onChange }) {
             {movimientos.map((m) => (
               <div key={m.id} className="flex items-center justify-between gap-3 px-4 py-3 md:gap-6 md:px-6 md:py-4">
                 <div className="min-w-0">
-                  <p className="text-base font-medium text-gray-800 truncate md:whitespace-normal md:break-words">{m.concepto}</p>
+                  <p className="text-base font-medium text-primary truncate md:whitespace-normal md:break-words">{m.concepto}</p>
                   <p className="text-sm text-gray-500 md:mt-1 md:flex md:items-center md:gap-2">
                     {/* Desde tablet, qué fue (Gasto o Entrada) en su pastilla. */}
                     <span className={`hidden md:inline-block text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -469,7 +469,7 @@ function Corte({ data, onCerrar, onAbrir }) {
       {/* De quién es el turno y Exportar: en celular, Exportar arriba; desde tablet, en el mismo renglón. */}
       <div className="flex flex-col-reverse gap-6 md:flex-row md:items-start md:gap-4">
       <div className="rounded-xl bg-light-blue/60 border border-blue-100 px-4 py-3 md:flex-1 md:px-5 md:py-4">
-        <p className="text-sm font-semibold text-dark-blue">
+        <p className="text-sm font-semibold text-primary">
           {esMiTurno ? 'Tu turno' : `Turno de ${caja.usuario_apertura || '—'}`}
         </p>
         <p className="text-sm text-gray-500 mt-0.5">Abierto desde las {fmtHora(caja.abierta_at)}</p>
@@ -510,7 +510,7 @@ function Corte({ data, onCerrar, onAbrir }) {
         </div>
       ) : (
       <form onSubmit={submit} className="space-y-4 md:rounded-2xl md:border md:border-gray-200 md:bg-white md:p-6 md:space-y-5">
-        <h2 className="hidden md:block text-base font-semibold text-gray-900">Hacer el corte</h2>
+        <h2 className="hidden md:block text-base font-semibold text-primary">Hacer el corte</h2>
         <ErrorBox message={error} />
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Efectivo contado</label>
@@ -604,7 +604,7 @@ function Corte({ data, onCerrar, onAbrir }) {
               </svg>
             </span>
             <div>
-              <p className="text-lg font-bold text-gray-900">Caja cerrada</p>
+              <p className="text-lg font-bold text-primary">Caja cerrada</p>
               <p className="text-sm text-gray-500 mt-0.5">El corte se guardó correctamente.</p>
             </div>
           </div>
@@ -945,13 +945,13 @@ function Historial() {
         {r.label}
         {r.nota && <span className="block text-sm text-gray-500 md:mt-0.5">{r.nota}</span>}
       </span>
-      <span className="text-right text-gray-800">{r.sign}{fmt(r.value)}</span>
+      <span className="text-right text-primary">{r.sign}{fmt(r.value)}</span>
     </div>
   ));
   const totalRejilla = (label, valor) => (
     <>
-      <span className="font-semibold text-gray-800">{label}</span>
-      <span className="text-right font-semibold text-gray-900">{valor}</span>
+      <span className="font-semibold text-primary">{label}</span>
+      <span className="text-right font-semibold text-primary">{valor}</span>
     </>
   );
 
@@ -1002,15 +1002,15 @@ function Historial() {
       c.notas_cierre && { key: 'nc', label: 'Nota de cierre', texto: c.notas_cierre },
     ].filter(Boolean);
     /** Total con fondo, para distinguirlo de los renglones (el texto queda alineado con ellos). */
-    const totalFondo = (label, valor, color = 'text-gray-900') => (
+    const totalFondo = (label, valor, color = 'text-primary') => (
       <div className="col-span-2 -mx-4 mt-2 flex items-center justify-between gap-4 rounded-lg bg-slate-100 px-4 py-3">
-        <span className="font-semibold text-gray-900">{label}</span>
+        <span className="font-semibold text-primary">{label}</span>
         <span className={`font-semibold tabular-nums ${color}`}>{valor}</span>
       </div>
     );
     const columna = (titulo, filas, total) => (
       <section>
-        <h3 className="text-base font-semibold text-gray-900 pb-3 border-b border-gray-200">{titulo}</h3>
+        <h3 className="text-base font-semibold text-primary pb-3 border-b border-gray-200">{titulo}</h3>
         <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 md:gap-y-6 text-base">
           {filas}
           {total}
@@ -1031,10 +1031,10 @@ function Historial() {
           {/* Encabezado fijo: de quién y cuándo, el resultado y cerrar. */}
           <div className="flex items-start justify-between gap-4 px-6 md:px-10 pt-6 pb-6 md:pt-8 border-b border-gray-200 flex-shrink-0">
             <div className="min-w-0 flex-1 space-y-1">
-              <h2 id="corte-modal-titulo" className="text-lg font-bold text-gray-900">
+              <h2 id="corte-modal-titulo" className="text-lg font-bold text-primary">
                 Corte del {fmtFechaCorta(c.abierta_at)}
               </h2>
-              <p className="text-base text-gray-800 break-words">{c.usuario_apertura || '—'}</p>
+              <p className="text-base text-primary break-words">{c.usuario_apertura || '—'}</p>
               <p className="text-sm text-gray-600 tabular-nums">
                 {fmtHora(c.abierta_at)} – {c.en_curso ? 'en curso' : fmtHora(c.cerrada_at)}
               </p>
@@ -1122,7 +1122,7 @@ function Historial() {
                       {d.comoSeCobro.map((r) => (
                         <div key={r.label} className="contents">
                           <span className="text-gray-600">{r.label}</span>
-                          <span className="text-right text-gray-800 tabular-nums">{fmt(r.value)}</span>
+                          <span className="text-right text-primary tabular-nums">{fmt(r.value)}</span>
                         </div>
                       ))}
                     </>
@@ -1134,23 +1134,23 @@ function Historial() {
                 {columna(
                   'Egresos',
                   filasRejilla(d.egresos),
-                  totalFondo('Total', `${Number(d.totalEgresos) > 0 ? '−' : ''}${fmt(d.totalEgresos)}`, Number(d.totalEgresos) > 0 ? 'text-red-600' : 'text-gray-900'),
+                  totalFondo('Total', `${Number(d.totalEgresos) > 0 ? '−' : ''}${fmt(d.totalEgresos)}`, Number(d.totalEgresos) > 0 ? 'text-red-600' : 'text-primary'),
                 )}
                 {columna(
                   'Cierre',
                   <>
                     <span className="text-gray-600">{c.en_curso ? 'Esperado en caja hasta ahora' : 'Esperado en caja'}</span>
-                    <span className="text-right text-gray-800 tabular-nums">{fmt(c.esperado)}</span>
+                    <span className="text-right text-primary tabular-nums">{fmt(c.esperado)}</span>
                     <span className="text-gray-600">Contado</span>
-                    <span className="text-right text-gray-800 tabular-nums">{c.contado != null ? fmt(c.contado) : '—'}</span>
+                    <span className="text-right text-primary tabular-nums">{c.contado != null ? fmt(c.contado) : '—'}</span>
                   </>,
                   c.caja_final != null && (
                     // Caja final y Sobre, cada uno con su fondo y juntos entre sí.
                     <div className="col-span-2 -mx-4 mt-2 space-y-2">
                       {[['Caja final', c.caja_final], ['Sobre', c.sobre]].map(([label, valor]) => (
                         <div key={label} className={`flex items-center justify-between gap-4 rounded-lg px-4 py-3 ${label === 'Caja final' ? 'bg-slate-200' : 'bg-slate-100'}`}>
-                          <span className="font-semibold text-gray-900">{label}</span>
-                          <span className="font-semibold text-gray-900 tabular-nums">{fmt(valor)}</span>
+                          <span className="font-semibold text-primary">{label}</span>
+                          <span className="font-semibold text-primary tabular-nums">{fmt(valor)}</span>
                         </div>
                       ))}
                     </div>
@@ -1163,7 +1163,7 @@ function Historial() {
             {/* Detalles, en la franja de abajo: notas que dejaron y entradas y gastos (ya sumados arriba). */}
             {(notasModal.length > 0 || c.movimientos?.length > 0) && (
               <section className="px-6 md:px-10 pt-8 pb-8 bg-slate-50 border-t border-slate-200">
-                <h3 className="text-base font-semibold text-gray-900">Detalles</h3>
+                <h3 className="text-base font-semibold text-primary">Detalles</h3>
                 <div className="mt-5 grid gap-10 md:grid-cols-2 md:gap-x-16 lg:gap-x-24">
                   {notasModal.length > 0 && (
                     <div>
@@ -1172,7 +1172,7 @@ function Historial() {
                         {notasModal.map((n) => (
                           <div key={n.key} className="py-4 last:pb-0">
                             <dt className="text-sm text-gray-600">{n.label}</dt>
-                            <dd className={`mt-1 text-base break-words whitespace-pre-line ${n.clase ?? 'text-gray-800'}`}>{n.texto}</dd>
+                            <dd className={`mt-1 text-base break-words whitespace-pre-line ${n.clase ?? 'text-primary'}`}>{n.texto}</dd>
                           </div>
                         ))}
                       </dl>
@@ -1185,7 +1185,7 @@ function Historial() {
                         {c.movimientos.map((m) => (
                           <div key={m.id} className="flex items-center justify-between gap-6 py-4">
                             <div className="min-w-0">
-                              <p className="text-base text-gray-800 break-words">{m.concepto}</p>
+                              <p className="text-base text-primary break-words">{m.concepto}</p>
                               <p className="text-sm text-gray-600 mt-1">
                                 {m.tipo === 'salida' ? 'Gasto' : 'Entrada'} · {m.usuario} · {fmtHora(m.created_at)}
                               </p>
@@ -1231,7 +1231,7 @@ function Historial() {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           {total > 1 && <p className="text-sm font-medium text-gray-500">Turno {i + 1}</p>}
-          <p className="text-base font-semibold text-gray-900 break-words">{c.usuario_apertura || '—'}</p>
+          <p className="text-base font-semibold text-primary break-words">{c.usuario_apertura || '—'}</p>
           <p className="text-sm text-gray-600 tabular-nums">
             {fmtHora(c.abierta_at)} – {c.en_curso ? 'en curso' : fmtHora(c.cerrada_at)}
           </p>
@@ -1244,21 +1244,21 @@ function Historial() {
       <dl className="mt-6 space-y-4 text-base">
         <div className="flex items-center justify-between gap-4">
           <dt className="text-gray-600">{c.en_curso ? 'Esperado hasta ahora' : 'Esperado'}</dt>
-          <dd className="text-gray-800 tabular-nums">{fmt(c.esperado)}</dd>
+          <dd className="text-primary tabular-nums">{fmt(c.esperado)}</dd>
         </div>
         <div className="flex items-center justify-between gap-4">
           <dt className="text-gray-600">Contado</dt>
-          <dd className={`tabular-nums ${c.contado != null ? 'text-gray-800' : 'text-gray-400'}`}>{c.contado != null ? fmt(c.contado) : '—'}</dd>
+          <dd className={`tabular-nums ${c.contado != null ? 'text-primary' : 'text-gray-400'}`}>{c.contado != null ? fmt(c.contado) : '—'}</dd>
         </div>
         {c.caja_final != null && (
           <div className="-mx-3 rounded-lg bg-slate-100 px-3 py-3 space-y-3">
             <div className="flex items-center justify-between gap-4">
-              <dt className="font-semibold text-gray-900">Caja final</dt>
-              <dd className="font-semibold text-gray-900 tabular-nums">{fmt(c.caja_final)}</dd>
+              <dt className="font-semibold text-primary">Caja final</dt>
+              <dd className="font-semibold text-primary tabular-nums">{fmt(c.caja_final)}</dd>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <dt className="font-semibold text-gray-900">Sobre</dt>
-              <dd className="font-semibold text-gray-900 tabular-nums">{fmt(c.sobre)}</dd>
+              <dt className="font-semibold text-primary">Sobre</dt>
+              <dd className="font-semibold text-primary tabular-nums">{fmt(c.sobre)}</dd>
             </div>
           </div>
         )}
@@ -1298,7 +1298,7 @@ function Historial() {
     const futuro = dia > hoy0;
     const fecha = (
       <div className="min-w-0">
-        <h4 className={`text-base font-semibold ${hoy ? 'text-blue-700' : 'text-gray-900'}`}>
+        <h4 className={`text-base font-semibold ${hoy ? 'text-blue-700' : 'text-primary'}`}>
           {nombreDia(dia)} {dia.getDate()} de {MESES[dia.getMonth()]}
           {hoy && (
             <span className="ml-2 align-middle text-xs font-semibold px-2 py-0.5 rounded-full bg-blue text-white">Hoy</span>
@@ -1358,7 +1358,7 @@ function Historial() {
           {tarjetas.map((t) => {
             const elegida = filtroResultado === t.id;
             const vacia = t.n === 0;
-            const color = t.n > 0 && t.color ? t.color : 'text-gray-900';
+            const color = t.n > 0 && t.color ? t.color : 'text-primary';
             return (
               <button
                 key={t.label}
@@ -1390,7 +1390,7 @@ function Historial() {
         {/* Qué se está mostrando y cómo volver a todas. */}
         {activa && (
           <div className="flex items-center justify-between gap-4 rounded-xl bg-light-blue/60 px-4 py-3">
-            <p className="text-base text-dark-blue">
+            <p className="text-base text-primary">
               {activa.id === 'cajas'
                 ? <>Mostrando solo <span className="font-semibold">los días con cajas</span></>
                 : <>Mostrando solo {activa.n === 1 ? 'la caja' : `las ${activa.n} cajas`} <span className="font-semibold">{activa.label.toLowerCase()}</span></>}
@@ -1559,7 +1559,7 @@ function Historial() {
               : diasDeRango(desde, hasta)
           )).map((sem) => (
             <div key={sem.clave}>
-              <h3 className="text-lg font-bold text-dark-blue px-1 pb-3 border-b-2 border-gray-200">{sem.titulo}</h3>
+              <h3 className="text-lg font-bold text-primary px-1 pb-3 border-b-2 border-gray-200">{sem.titulo}</h3>
               <div className="divide-y divide-gray-200">{sem.dias.map(renderDia)}</div>
             </div>
           ))}
@@ -1580,11 +1580,11 @@ function Historial() {
                     d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                 </svg>
               </span>
-              <h3 className="text-base font-bold text-gray-900">Eliminar corte</h3>
+              <h3 className="text-base font-bold text-primary">Eliminar corte</h3>
             </div>
             <p className="text-sm text-gray-500">
               ¿Eliminar el corte del{' '}
-              <span className="font-semibold text-gray-800">{fmtFechaCorta(confirmEliminar.cerrada_at)}</span>?
+              <span className="font-semibold text-primary">{fmtFechaCorta(confirmEliminar.cerrada_at)}</span>?
               Se borrará junto con sus movimientos. Esta acción no se puede deshacer.
             </p>
             <div className="flex gap-3">
@@ -1674,7 +1674,7 @@ export default function Caja() {
       <div className="bg-white border-b-2 border-gray-200">
         <div className={`max-w-movil ${anchoMd} mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-start justify-between gap-3`}>
           <div>
-            <h1 className="text-xl font-bold text-gray-800">Caja</h1>
+            <h1 className="text-xl font-bold text-primary">Caja</h1>
             {/* El subtítulo es la sección actual (el período ya se ve en su selector). */}
             <p className="text-sm text-gray-500 mt-0.5">{seccionLabel}</p>
           </div>

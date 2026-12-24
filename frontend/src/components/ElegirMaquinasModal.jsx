@@ -42,7 +42,7 @@ function FilaMaquina({ maquina, seleccionada, onToggle }) {
     >
       <span className="flex items-center gap-2 min-w-0">
         <SelCheck on={seleccionada} />
-        <span className="font-medium text-gray-800 truncate">{maquina.nombre}</span>
+        <span className="font-medium text-primary truncate">{maquina.nombre}</span>
       </span>
       <span className="flex items-center gap-2 flex-shrink-0">
         {tamano && <span className="text-sm text-gray-500">{tamano}</span>}
@@ -74,7 +74,7 @@ export default function ElegirMaquinasModal({
       {/* Título y botones fijos; solo la lista se desplaza. */}
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-[90vh] flex flex-col">
         <div className="px-6 pt-6 pb-3 flex-shrink-0">
-          <h3 className="text-base font-bold text-gray-900">Agregar máquina</h3>
+          <h3 className="text-base font-bold text-primary">Agregar máquina</h3>
           <p className="text-sm text-gray-500 mt-1">
             Elige las máquinas que va a usar el cliente. Cada una entra con{' '}
             <span className="font-medium text-gray-700">su tarifa</span>; quedan asignadas y se

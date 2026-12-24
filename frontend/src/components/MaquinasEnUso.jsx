@@ -561,7 +561,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
           {showHeader && (
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-section text-dark-blue">
+                <h2 className="text-section text-primary">
                   Máquinas en uso <span className="text-grey">({maquinasEnUso.length})</span>
                 </h2>
                 {errorRefresco && <p className="text-sm text-red-600">{errorRefresco}</p>}
@@ -601,7 +601,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
                 { titulo: 'Secadoras', items: secadorasEnUso, total: totalSecadoras },
               ].map(grupo => grupo.total > 0 && (
                 <section key={grupo.titulo} className="space-y-4">
-                  <h2 className="text-section text-dark-blue">
+                  <h2 className="text-section text-primary">
                     {grupo.titulo} <span className="text-grey">{grupo.items.length}/{grupo.total}</span>
                   </h2>
                   {grupo.items.length === 0 ? (
@@ -646,11 +646,11 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
       {confirmTerminar && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
-            <h3 className="text-base font-bold text-gray-900">{terminaLavado ? 'Iniciar secado' : confirmTerminar.cronometro && !confirmTerminar.solo_fichas ? 'Finalizar y apagar' : confirmTerminar.cronometro ? 'Finalizar' : 'Terminar ciclo'}</h3>
+            <h3 className="text-base font-bold text-primary">{terminaLavado ? 'Iniciar secado' : confirmTerminar.cronometro && !confirmTerminar.solo_fichas ? 'Finalizar y apagar' : confirmTerminar.cronometro ? 'Finalizar' : 'Terminar ciclo'}</h3>
             {terminaLavado ? (
               <>
                 <p className="text-sm text-gray-500">
-                  El lavado en <span className="font-semibold text-gray-800">{confirmTerminar.nombre}</span> terminó y la lavadora pasará a disponible. Elige la secadora donde continúa la nota <span className="font-semibold text-gray-800">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span>.
+                  El lavado en <span className="font-semibold text-primary">{confirmTerminar.nombre}</span> terminó y la lavadora pasará a disponible. Elige la secadora donde continúa la nota <span className="font-semibold text-primary">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span>.
                 </p>
                 {secadorasDisponibles.length === 0 ? (
                   <p className="text-sm text-red-600">
@@ -669,7 +669,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
                             selected ? 'border-blue bg-light-blue' : 'border-gray-200 bg-white hover:border-blue-300'
                           }`}
                         >
-                          <span className="font-medium text-gray-800">{m.nombre}</span>
+                          <span className="font-medium text-primary">{m.nombre}</span>
                           {/* "Marca · Tamaño"; sin datos, al menos qué es. */}
                           <span className="text-sm text-gray-500">{marcaYTamano(m) ?? 'Secadora'}</span>
                         </button>
@@ -681,14 +681,14 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
             ) : (
               <>
                 <p className="text-sm text-gray-500">
-                  ¿Confirmar que la carga de <span className="font-semibold text-gray-800">{confirmTerminar.nombre}</span> ya terminó? {confirmTerminar.cronometro && !confirmTerminar.solo_fichas
+                  ¿Confirmar que la carga de <span className="font-semibold text-primary">{confirmTerminar.nombre}</span> ya terminó? {confirmTerminar.cronometro && !confirmTerminar.solo_fichas
                     ? 'Se le cortará la luz y pasará a disponible.'
                     : 'La máquina pasará a disponible.'}
                 </p>
                 {notaParaTerminar && (
                   sigueEnProceso ? (
                     <p className="text-sm text-gray-500">
-                      La nota <span className="font-semibold text-gray-800">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span> sigue en proceso
+                      La nota <span className="font-semibold text-primary">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span> sigue en proceso
                       {otrasEnUso
                         ? ': sus demás cargas todavía están en máquina.'
                         : ': le queda otra máquina por asignar o por arrancar.'}
@@ -696,12 +696,12 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
                     </p>
                   ) : estadoAlCerrar ? (
                     <p className="text-sm text-gray-500">
-                      La nota <span className="font-semibold text-gray-800">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span> pasará a estado <span className="font-semibold text-gray-800">"{estadoAlCerrar}"</span>
+                      La nota <span className="font-semibold text-primary">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span> pasará a estado <span className="font-semibold text-primary">"{estadoAlCerrar}"</span>
                       {esAutoservicioTerminar && ` ya que es de autoservicio${estadoAlCerrar === 'Finalizada' ? ' y ya está cobrada' : ''}`}.
                     </p>
                   ) : (
                     <p className="text-sm text-gray-500">
-                      La nota <span className="font-semibold text-gray-800">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span> se queda en espera hasta que la marques como <span className="font-semibold text-gray-800">Procesado</span> en su detalle.
+                      La nota <span className="font-semibold text-primary">{notaParaTerminar.folio ?? `#${notaParaTerminar.id}`}</span> se queda en espera hasta que la marques como <span className="font-semibold text-primary">Procesado</span> en su detalle.
                     </p>
                   )
                 )}

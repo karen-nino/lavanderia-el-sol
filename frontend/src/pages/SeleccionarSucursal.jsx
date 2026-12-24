@@ -68,7 +68,7 @@ export default function SeleccionarSucursal() {
                   <span className="w-10 h-10 rounded-lg bg-light-blue/70 text-blue flex items-center justify-center shrink-0">
                     {PinIcon}
                   </span>
-                  <span className="flex-1 text-base font-medium text-dark-blue">{s.nombre}</span>
+                  <span className="flex-1 text-base font-medium text-primary">{s.nombre}</span>
                   <span className="text-gray-300 group-hover:text-blue transition-colors">{ChevronIcon}</span>
                 </button>
               ))}

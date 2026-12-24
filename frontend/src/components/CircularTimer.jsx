@@ -10,7 +10,7 @@ export default function CircularTimer({
   const filledColor = color === 'green' ? '#2F9F58' : color === 'red' ? '#E65001' : '#0272C0';
   const trackColor  = color === 'green' ? '#C9EAD3' : color === 'red' ? '#FBD9CF' : '#C7E1F0';
   // El número va en azul también en la secadora; solo el aro cambia a rojo.
-  const textCls     = color === 'green' ? 'text-green' : 'text-dark-blue';
+  const textCls     = color === 'green' ? 'text-green' : 'text-primary';
 
   const c = size / 2;
   const outerR = c - 2;

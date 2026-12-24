@@ -25,9 +25,9 @@ function TarjetaTurno({ t }) {
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-gray-800 truncate">{fechaLarga(t.abierta_at)}</p>
+            <p className="text-sm font-semibold text-primary truncate">{fechaLarga(t.abierta_at)}</p>
             {/* Quien abrió el turno, que responde por el cajón. */}
-            <p className="text-sm font-semibold text-gray-800 mt-0.5 truncate">{t.usuario_apertura || '—'}</p>
+            <p className="text-sm font-semibold text-primary mt-0.5 truncate">{t.usuario_apertura || '—'}</p>
             <p className="text-sm text-gray-500 mt-0.5">
               {horario}{t.cierre_automatico ? ' · cerrado por el sistema' : ''}
             </p>
@@ -49,10 +49,10 @@ function TarjetaTurno({ t }) {
           <span className="text-gray-500">{t.en_curso ? 'Esperado hasta ahora' : 'Esperado en caja'}</span>
           <span className="text-right text-gray-700">{fmt(d.esperado)}</span>
           {/* Caja final y sobre; "—" si el turno no los tiene (abierto o cierre automático). */}
-          <span className="font-semibold text-gray-800">Caja final</span>
-          <span className="text-right font-semibold text-gray-900">{t.caja_final != null ? fmt(t.caja_final) : '—'}</span>
-          <span className="font-semibold text-gray-800">Sobre</span>
-          <span className="text-right font-semibold text-gray-900">{t.sobre != null ? fmt(t.sobre) : '—'}</span>
+          <span className="font-semibold text-primary">Caja final</span>
+          <span className="text-right font-semibold text-primary">{t.caja_final != null ? fmt(t.caja_final) : '—'}</span>
+          <span className="font-semibold text-primary">Sobre</span>
+          <span className="text-right font-semibold text-primary">{t.sobre != null ? fmt(t.sobre) : '—'}</span>
         </div>
       </button>
       {abierto && (

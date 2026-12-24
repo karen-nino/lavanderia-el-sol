@@ -29,13 +29,13 @@ const INPUT_CLS =
   'w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
 
 const MOBILE_INPUT_CLS =
-  'w-full px-4 py-3.5 border border-grey/30 rounded-lg text-base text-dark-blue placeholder-grey/60 focus:outline-none focus:border-blue transition';
+  'w-full px-4 py-3.5 border border-grey/30 rounded-lg text-base text-primary placeholder-grey/60 focus:outline-none focus:border-blue transition';
 
 /** Botones +/− de los campos numéricos, en tamaño escritorio y móvil. */
 const STEP_BTN_CLS =
   'flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 text-lg font-semibold leading-none hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
 const STEP_BTN_CLS_M =
-  'flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full border border-grey/30 bg-white text-dark-blue text-xl font-semibold leading-none hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
+  'flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-full border border-grey/30 bg-white text-primary text-xl font-semibold leading-none hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
 
 const ROL_LABEL = { admin_main: 'Admin Main', admin: 'Admin', operador: 'Empleado' };
 
@@ -206,7 +206,7 @@ function PreviaWhatsapp({ plantilla }) {
         Así le llegaría a Ana López
       </p>
       {/* Las negritas de WhatsApp (*texto*) se ven como negritas. */}
-      <p className="mt-1.5 text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+      <p className="mt-1.5 text-sm text-primary whitespace-pre-wrap leading-relaxed">
         {texto.split(/(\*[^*\n]+\*)/g).map((trozo, i) => (
           /^\*[^*\n]+\*$/.test(trozo)
             ? <strong key={i} className="font-bold">{trozo.slice(1, -1)}</strong>
@@ -368,12 +368,12 @@ const SECCIONES_SIN_GUARDAR = ['etiquetas', 'inventario', 'fichas', 'corte', 'ma
 
 /** Encabezado de un grupo de campos (por encima de las etiquetas, que son bold). */
 function TituloGrupo({ children }) {
-  return <p className="text-sm font-bold text-dark-blue">{children}</p>;
+  return <p className="text-sm font-bold text-primary">{children}</p>;
 }
 
 /** Encabezado de grupo en móvil (18 px: ahí las etiquetas son de 16 px). */
 function TituloGrupoMobile({ children }) {
-  return <p className="text-lg font-bold text-dark-blue">{children}</p>;
+  return <p className="text-lg font-bold text-primary">{children}</p>;
 }
 
 /** Tarjeta de móvil equivalente a Section: el encabezado con fondo separa el grupo. */
@@ -382,7 +382,7 @@ function TarjetaMobile({ titulo, children }) {
     <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
       {titulo && (
         <div className="px-4 py-3 border-b border-gray-100 bg-gray-50">
-          <p className="text-base font-bold text-dark-blue">{titulo}</p>
+          <p className="text-base font-bold text-primary">{titulo}</p>
         </div>
       )}
       <div className="px-4 py-5 space-y-5">{children}</div>
@@ -394,7 +394,7 @@ function Section({ titulo, children }) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
       <div className="px-5 py-4 border-b border-gray-100">
-        <h2 className="text-base font-bold text-dark-blue">{titulo}</h2>
+        <h2 className="text-base font-bold text-primary">{titulo}</h2>
       </div>
       <div className="px-5 py-5 space-y-4">{children}</div>
     </div>
@@ -414,7 +414,7 @@ function Field({ label, hint, children }) {
 function MobileField({ label, children, hint }) {
   return (
     <div className="space-y-2">
-      <label className="block text-base font-bold text-dark-blue">{label}</label>
+      <label className="block text-base font-bold text-primary">{label}</label>
       {children}
       {hint && <p className="text-sm text-grey">{hint}</p>}
     </div>
@@ -441,7 +441,7 @@ function HorarioSemana({ value, onChange }) {
       <div className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white">
         {dias.map(d => (
           <div key={d.dia} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3">
-            <span className="w-24 text-sm font-medium text-gray-800">{DIAS_SEMANA[d.dia]}</span>
+            <span className="w-24 text-sm font-medium text-primary">{DIAS_SEMANA[d.dia]}</span>
             <div className="flex items-center gap-2">
               <Toggle
                 checked={d.abierto}
@@ -515,7 +515,7 @@ function FichasSucursales({ soloConsulta = false }) {
             <div key={s.slug} className="px-4 py-4 space-y-3">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-base font-medium text-gray-800">{s.nombre}</p>
+                  <p className="text-base font-medium text-primary">{s.nombre}</p>
                   <p className="text-sm text-gray-500">{s.usa_fichas ? 'Usa fichas' : 'No usa fichas'}</p>
                 </div>
                 <div className={soloConsulta || guardando === s.slug ? 'opacity-60 pointer-events-none' : ''}>
@@ -555,7 +555,7 @@ function MobileSectionButton({ label, icon, onClick }) {
       className="flex items-center gap-3 w-full px-4 py-5 bg-white rounded-card text-left shadow-sm"
     >
       <span className="text-blue flex items-center justify-center flex-shrink-0">{icon}</span>
-      <span className="text-base font-medium text-dark-blue">{label}</span>
+      <span className="text-base font-medium text-primary">{label}</span>
     </button>
   );
 }
@@ -615,7 +615,7 @@ function TarjetaSeccion({ seccion, conCambios }) {
     >
       <span className="flex-shrink-0 text-blue [&>svg]:w-6 [&>svg]:h-6">{seccion.icon}</span>
       <span className="min-w-0">
-        <span className="block text-sm font-semibold text-dark-blue">{seccion.label}</span>
+        <span className="block text-sm font-semibold text-primary">{seccion.label}</span>
         <span className="block text-sm text-gray-500 mt-0.5">{seccion.detalle}</span>
       </span>
       {conCambios && (
@@ -658,7 +658,7 @@ function CambiarSeccion({ actual, conCambios }) {
                   >
                     <span className="flex-shrink-0 text-blue [&>svg]:w-5 [&>svg]:h-5">{sec.icon}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-dark-blue">{sec.label}</span>
+                      <span className="block text-sm font-medium text-primary">{sec.label}</span>
                       <span className="block text-sm text-gray-500">{sec.detalle}</span>
                     </span>
                     {conCambios.has(sec.id) && (
@@ -939,7 +939,7 @@ function CatalogoEtiquetas({
                   )}
                   {/* Nombre y datos en columna: los nombres de modelo son largos. */}
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm truncate ${item.activo ? 'text-gray-800' : 'text-gray-400 line-through'}`}>
+                    <p className={`text-sm truncate ${item.activo ? 'text-primary' : 'text-gray-400 line-through'}`}>
                       {item.nombre}
                     </p>
                     {extraCampos.length > 0 && (
@@ -995,7 +995,7 @@ function CatalogoEtiquetas({
               </svg>
             </div>
             <div>
-              <h3 className="text-base font-semibold text-gray-900">Agregar {singular.toLowerCase()}</h3>
+              <h3 className="text-base font-semibold text-primary">Agregar {singular.toLowerCase()}</h3>
               <p className="text-sm text-gray-500 mt-0.5">
                 ¿Agregar <span className="font-medium text-gray-700">{nuevo.trim()}</span> a la lista?
               </p>
@@ -1241,7 +1241,7 @@ function SucursalesOrden({ sucursales, setSucursales, onMensaje }) {
               <path d="M7 4a1 1 0 100 2 1 1 0 000-2zM7 9a1 1 0 100 2 1 1 0 000-2zM7 14a1 1 0 100 2 1 1 0 000-2zM13 4a1 1 0 100 2 1 1 0 000-2zM13 9a1 1 0 100 2 1 1 0 000-2zM13 14a1 1 0 100 2 1 1 0 000-2z" />
             </svg>
           </span>
-          <span className={`flex-1 text-sm ${s.activa ? 'text-gray-800' : 'text-gray-400'}`}>
+          <span className={`flex-1 text-sm ${s.activa ? 'text-primary' : 'text-gray-400'}`}>
             {s.nombre}{s.activa ? '' : ' (inactiva)'}
           </span>
         </li>
@@ -1278,7 +1278,7 @@ function SeccionEmpleado({ seccion, grupo, mobile, desktop }) {
               {SectionIcon.back}
             </Link>
             <div>
-              <h1 className="text-xl font-bold text-dark-blue leading-tight">{seccion.label}</h1>
+              <h1 className="text-xl font-bold text-primary leading-tight">{seccion.label}</h1>
               <p className="text-sm text-grey">{seccion.subtitle}</p>
             </div>
           </div>
@@ -1300,7 +1300,7 @@ function SeccionEmpleado({ seccion, grupo, mobile, desktop }) {
               <p className="text-sm text-gray-400">
                 <Link to="/ajustes" className="hover:text-blue">Ajustes</Link>{' / '}{grupo}
               </p>
-              <h1 className="text-xl font-bold text-gray-900 truncate">{seccion.label}</h1>
+              <h1 className="text-xl font-bold text-primary truncate">{seccion.label}</h1>
             </div>
           </div>
         </div>
@@ -1347,7 +1347,7 @@ function AjustesEmpleado() {
           <div className="max-w-movil mx-auto px-6 pt-10 pb-4 flex flex-col items-start">
             <div className='flex flex-row items-center gap-1'>
               {SectionIcon.gear}
-              <h1 className="text-xl font-bold text-dark-blue leading-tight">Ajustes</h1>
+              <h1 className="text-xl font-bold text-primary leading-tight">Ajustes</h1>
             </div>
             <p className="text-sm text-grey">Pantalla de ajustes</p>
           </div>
@@ -1370,7 +1370,7 @@ function AjustesEmpleado() {
       <div className="hidden md:block min-h-full bg-app">
         <div className="bg-white border-b-2 border-gray-200">
           <div className="max-w-3xl mx-auto px-8 pt-14 pb-4">
-            <h1 className="text-xl font-bold text-gray-900">Ajustes</h1>
+            <h1 className="text-xl font-bold text-primary">Ajustes</h1>
             <p className="text-sm text-gray-500">Configuración de tu cuenta</p>
           </div>
         </div>
@@ -3539,7 +3539,7 @@ function AjustesAdmin() {
           </svg>
         </div>
         <div className="space-y-1">
-          <h3 className="text-lg font-bold text-gray-900">Ocurrió un error</h3>
+          <h3 className="text-lg font-bold text-primary">Ocurrió un error</h3>
           <p className="text-sm text-gray-500">{mensaje.texto}</p>
         </div>
         <button
@@ -3583,7 +3583,7 @@ function AjustesAdmin() {
               <div className="max-w-movil mx-auto px-6 pt-10 pb-4 flex flex-col items-start">
                 <div className='flex flex-row items-center gap-1'>
                   {SectionIcon.gear}
-                  <h1 className="text-xl font-bold text-dark-blue leading-tight">Ajustes</h1>
+                  <h1 className="text-xl font-bold text-primary leading-tight">Ajustes</h1>
                 </div>
                 <p className="text-sm text-grey">Pantalla de ajustes</p>
               </div>
@@ -3620,7 +3620,7 @@ function AjustesAdmin() {
                   {SectionIcon.back}
                 </button>
                 <div>
-                  <h1 className="text-xl font-bold text-dark-blue leading-tight">{activeSection.label}</h1>
+                  <h1 className="text-xl font-bold text-primary leading-tight">{activeSection.label}</h1>
                   <p className="text-sm text-grey">{activeSection.subtitle}</p>
                 </div>
               </div>
@@ -3691,13 +3691,13 @@ function AjustesAdmin() {
                     <Link to="/ajustes" className="hover:text-blue">Ajustes</Link>
                     {' / '}{GRUPOS_AJUSTES.find(g => g.ids.includes(seccionVista))?.titulo}
                   </p>
-                  <h1 className="text-xl font-bold text-gray-900 truncate">{seccionPorId(seccionVista).label}</h1>
+                  <h1 className="text-xl font-bold text-primary truncate">{seccionPorId(seccionVista).label}</h1>
                 </div>
                 <CambiarSeccion actual={seccionVista} conCambios={seccionesConCambios} />
               </div>
             ) : (
               <>
-                <h1 className="text-xl font-bold text-gray-900">Ajustes</h1>
+                <h1 className="text-xl font-bold text-primary">Ajustes</h1>
                 <p className="text-sm text-gray-500">Configuración del negocio y de tu cuenta</p>
               </>
             )}
@@ -3792,7 +3792,7 @@ function AjustesAdmin() {
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-gray-900">Tienes cambios sin guardar</h3>
+              <h3 className="text-base font-bold text-primary">Tienes cambios sin guardar</h3>
               <p className="text-sm text-gray-500">
                 Si sales ahora se pierden{nombresConCambios ? ` los cambios en ${nombresConCambios}` : ''}.
               </p>

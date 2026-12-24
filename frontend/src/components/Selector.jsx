@@ -68,7 +68,7 @@ export default function Selector({
             ? 'bg-gray-50 text-gray-400 cursor-not-allowed'
             : `bg-white hover:border-gray-400 ${alerta ? '!border-amber-300' : ''}`}`}
       >
-        <span className={`truncate ${elegida ? (deshabilitado ? 'text-gray-500' : 'text-gray-900') : 'text-gray-400'}`}>
+        <span className={`truncate ${elegida ? (deshabilitado ? 'text-gray-500' : 'text-primary') : 'text-gray-400'}`}>
           {elegida?.etiqueta ?? marcador}
         </span>
         <svg className="w-5 h-5 flex-shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,7 +100,7 @@ export default function Selector({
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto"
           >
-            <h3 className="text-base font-bold text-gray-900">{titulo ?? etiquetaAria ?? marcador}</h3>
+            <h3 className="text-base font-bold text-primary">{titulo ?? etiquetaAria ?? marcador}</h3>
 
             {opciones.length === 0 ? (
               <p className="text-sm text-gray-400 text-center py-6">No hay opciones.</p>
@@ -132,7 +132,7 @@ export default function Selector({
                             </svg>
                           )}
                         </span>
-                        <span className="font-medium text-gray-800 truncate">{o.etiqueta}</span>
+                        <span className="font-medium text-primary truncate">{o.etiqueta}</span>
                       </span>
                       {o.detalle && (
                         <span className="text-sm text-gray-500 flex-shrink-0">{o.detalle}</span>

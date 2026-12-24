@@ -8,7 +8,7 @@ import { problemaContrasena } from '../lib/contrasena';
 const INPUT_CLS =
   'w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
 const MOBILE_INPUT_CLS =
-  'w-full px-4 py-3.5 border border-grey/30 rounded-lg text-base text-dark-blue placeholder-grey/60 focus:outline-none focus:border-blue transition';
+  'w-full px-4 py-3.5 border border-grey/30 rounded-lg text-base text-primary placeholder-grey/60 focus:outline-none focus:border-blue transition';
 
 /** Campos de solo lectura: no se tocan, así no aparece el cursor ni el borde azul. */
 const SIN_FOCO = 'pointer-events-none select-none';
@@ -115,7 +115,7 @@ export default function MiPerfil() {
           </svg>
         </div>
         <div className="space-y-1">
-          <h3 className="text-lg font-bold text-gray-900">Ocurrió un error</h3>
+          <h3 className="text-lg font-bold text-primary">Ocurrió un error</h3>
           <p className="text-sm text-gray-500">{error}</p>
         </div>
         <button
@@ -145,7 +145,7 @@ export default function MiPerfil() {
               {IconoVolver}
             </Link>
             <div>
-              <h1 className="text-xl font-bold text-dark-blue leading-tight">Mi Perfil</h1>
+              <h1 className="text-xl font-bold text-primary leading-tight">Mi Perfil</h1>
               <p className="text-sm text-grey">Información de perfil</p>
             </div>
           </div>
@@ -213,7 +213,7 @@ export default function MiPerfil() {
               <p className="text-sm text-gray-400">
                 <Link to="/ajustes" className="hover:text-blue">Ajustes</Link>{' / '}Cuenta
               </p>
-              <h1 className="text-xl font-bold text-gray-900 truncate">Mi Perfil</h1>
+              <h1 className="text-xl font-bold text-primary truncate">Mi Perfil</h1>
             </div>
           </div>
         </div>
@@ -222,7 +222,7 @@ export default function MiPerfil() {
           {avisoPruebas}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100">
-              <h2 className="text-base font-bold text-dark-blue">Mi Perfil</h2>
+              <h2 className="text-base font-bold text-primary">Mi Perfil</h2>
             </div>
             <div className="px-5 py-5 space-y-4">
               <Campo label="Nombre">
@@ -287,7 +287,7 @@ function Campo({ label, children }) {
 function CampoMovil({ label, children }) {
   return (
     <div className="space-y-2">
-      <label className="block text-base font-bold text-dark-blue">{label}</label>
+      <label className="block text-base font-bold text-primary">{label}</label>
       {children}
     </div>
   );

@@ -159,7 +159,7 @@ export default function Empleados() {
       <div className="bg-white border-b-2 border-gray-200">
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Empleados</h1>
+          <h1 className="text-xl font-bold text-primary">Empleados</h1>
           <p className="text-sm text-gray-500">{filtrados.length} empleado(s)</p>
         </div>
         <div ref={filtrosRef} className="relative flex items-center gap-3">
@@ -271,7 +271,7 @@ export default function Empleados() {
                   {iniciales || '?'}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <NombreEmpleado nombre={emp.nombre} apellido={emp.apellido} className="font-semibold text-gray-900 text-sm" />
+                  <NombreEmpleado nombre={emp.nombre} apellido={emp.apellido} className="font-semibold text-primary text-sm" />
                   <div className="flex flex-wrap items-center gap-1 mt-0.5">
                     {esMismoUsuario ? (
                       <span className="inline-block text-xs px-2 py-0.5 rounded-full bg-blue text-white font-medium">Mi cuenta</span>
@@ -336,7 +336,7 @@ export default function Empleados() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
-              <h2 className="text-base font-semibold text-gray-900">Nuevo empleado</h2>
+              <h2 className="text-base font-semibold text-primary">Nuevo empleado</h2>
               <button onClick={cerrarModal} className="text-gray-400 hover:text-gray-600">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

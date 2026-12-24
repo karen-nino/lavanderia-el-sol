@@ -71,7 +71,7 @@ export default function FondoApertura({ sugerida, admin, monto, onMonto }) {
         <p className={`text-sm font-medium uppercase tracking-wide ${sinConteo ? 'text-amber-700' : 'text-gray-500'}`}>
           {sinConteo ? 'Cierre anterior · sin conteo' : 'Quedó del corte anterior'}
         </p>
-        <p className={`mt-1 text-2xl font-bold ${sinConteo ? 'text-amber-800' : 'text-gray-900'}`}>
+        <p className={`mt-1 text-2xl font-bold ${sinConteo ? 'text-amber-800' : 'text-primary'}`}>
           {fmt(sugerida.monto)}
         </p>
         <p className={`mt-0.5 text-sm ${sinConteo ? 'text-amber-700' : 'text-gray-500'}`}>

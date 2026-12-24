@@ -193,7 +193,7 @@ export default function Login() {
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-2xl p-8">
           {!ES_DEMO && (
-            <h2 className="text-base font-semibold text-gray-800 mb-6">Iniciar sesión</h2>
+            <h2 className="text-base font-semibold text-primary mb-6">Iniciar sesión</h2>
           )}
 
           {/* Por qué se cerró la sesión (en la demo el token caduca en una hora). */}
@@ -206,15 +206,15 @@ export default function Login() {
           {ES_DEMO && (
             <>
               <div className="text-sm text-gray-600 leading-relaxed mb-5 space-y-4">
-                <p className="text-base font-semibold text-gray-800">
+                <p className="text-base font-semibold text-primary">
                    Demo con datos de ejemplo
                 </p>
                 <p>
-                  <span className="font-semibold text-gray-800">Administrador: </span>
+                  <span className="font-semibold text-primary">Administrador: </span>
                   ventas, reportes, empleados y ajustes, además de las funciones del empleado.
                 </p>
                 <p>
-                  <span className="font-semibold text-gray-800">Empleado: </span>
+                  <span className="font-semibold text-primary">Empleado: </span>
                   atención de servicios: notas, clientes, máquinas, inventario y caja.
                 </p>
               </div>

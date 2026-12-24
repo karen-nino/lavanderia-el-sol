@@ -370,7 +370,7 @@ export default function Ventas() {
       <div className="bg-white border-b-2 border-gray-200">
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-gray-800">Ventas</h1>
+            <h1 className="text-xl font-bold text-primary">Ventas</h1>
             <p className="text-sm text-gray-500 mt-0.5">{filtroLabel}</p>
           </div>
         </div>
@@ -655,7 +655,7 @@ export default function Ventas() {
                   <span>{fmt(l.value)}</span>
                 </div>
               ))}
-              <div className="flex justify-between px-4 py-3 text-sm font-medium text-gray-800">
+              <div className="flex justify-between px-4 py-3 text-sm font-medium text-primary">
                 <span>Suma de conceptos</span>
                 <span>{fmt(sumaConceptos)}</span>
               </div>
@@ -679,7 +679,7 @@ export default function Ventas() {
                   <span>{fmt(data.corte.total_tarjeta)}</span>
                 </div>
               )}
-              <div className="flex justify-between px-4 py-4 text-base font-bold text-gray-900 bg-gray-50">
+              <div className="flex justify-between px-4 py-4 text-base font-bold text-primary bg-gray-50">
                 <span>TOTAL COBRADO</span>
                 <span className="text-lg">{fmt(data.corte.total_cobrado)}</span>
               </div>
@@ -807,7 +807,7 @@ export default function Ventas() {
                               fmt(nota.total_productos)
                             )}
                           </td>
-                          <td className="px-4 py-3 text-right font-semibold text-gray-800">{fmt(nota.total)}</td>
+                          <td className="px-4 py-3 text-right font-semibold text-primary">{fmt(nota.total)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -850,7 +850,7 @@ export default function Ventas() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
-              <h3 className="text-base font-semibold text-gray-900">
+              <h3 className="text-base font-semibold text-primary">
                 Máquinas · <span className="font-mono text-sm text-gray-500">{maquinasModal.folio}</span>
               </h3>
               <button
@@ -915,7 +915,7 @@ export default function Ventas() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
-              <h3 className="text-base font-semibold text-gray-900">
+              <h3 className="text-base font-semibold text-primary">
                 Productos · <span className="font-mono text-sm text-gray-500">{productosModal.folio}</span>
               </h3>
               <button
@@ -942,7 +942,7 @@ export default function Ventas() {
                 </li>
               ))}
             </ul>
-            <div className="flex justify-between px-5 py-3 border-t border-gray-100 text-sm font-semibold text-gray-800">
+            <div className="flex justify-between px-5 py-3 border-t border-gray-100 text-sm font-semibold text-primary">
               <span>Total</span><span>{fmt(productosModal.total)}</span>
             </div>
           </div>
@@ -960,7 +960,7 @@ export default function Ventas() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
-              <h3 className="text-base font-semibold text-gray-900">
+              <h3 className="text-base font-semibold text-primary">
                 Abonos · <span className="font-mono text-sm text-gray-500">{abonosModal.folio}</span>
               </h3>
               <button
@@ -978,7 +978,7 @@ export default function Ventas() {
                 <li key={a.id} className="px-3 py-2 rounded-lg bg-gray-50 text-sm">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-gray-700">{formaPagoLabel(a.forma_pago) || '—'}</span>
-                    <span className="font-semibold text-gray-800">{fmt(a.monto)}</span>
+                    <span className="font-semibold text-primary">{fmt(a.monto)}</span>
                   </div>
                   <p className="text-sm text-gray-400 mt-0.5">
                     Recibió {a.recibio ?? 'Usuario eliminado'} · {formatFechaHora12(a.creado_en)}
@@ -988,7 +988,7 @@ export default function Ventas() {
             </ul>
             <div className="flex justify-between px-5 py-3 border-t border-gray-100 text-sm">
               <span className="text-gray-500">Abonado</span>
-              <span className="font-semibold text-gray-800">
+              <span className="font-semibold text-primary">
                 {fmt(abonosModal.abonos.reduce((t, a) => t + a.monto, 0))} de {fmt(abonosModal.total)}
               </span>
             </div>
@@ -1007,7 +1007,7 @@ export default function Ventas() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
-              <h3 className="text-base font-semibold text-gray-900">
+              <h3 className="text-base font-semibold text-primary">
                 Nota cancelada · <span className="font-mono text-sm text-gray-500">{motivoModal.folio}</span>
               </h3>
               <button

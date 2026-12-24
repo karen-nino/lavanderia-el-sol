@@ -45,7 +45,7 @@ export default function HistorialFichas({ recarga, maquinaId = null, enTarjeta =
     /* Sin overflow-hidden: el panel del período tiene que poder salir de la tarjeta. */
     <div className={enTarjeta ? 'bg-white rounded-xl border border-gray-200' : ''}>
       <div className="px-5 py-4 border-b border-gray-100 space-y-3">
-        <h2 className="text-base font-bold text-dark-blue">Historial</h2>
+        <h2 className="text-base font-bold text-primary">Historial</h2>
         <SelectorPeriodo valor={periodo} onCambio={setPeriodo} anios={datos?.anios} />
       </div>
       {error && <p className="px-5 pt-3 text-sm text-red-700">{error}</p>}
@@ -80,8 +80,8 @@ export default function HistorialFichas({ recarga, maquinaId = null, enTarjeta =
                     <td className={td}>
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${tipo.cls}`}>{tipo.label}</span>
                     </td>
-                    {conTipo && <td className={`${td} text-gray-800`}>{mv.ficha_tipo_nombre ?? 'Sin tipo'}</td>}
-                    {maquinaId == null && <td className={`${td} text-gray-800`}>{mv.maquina_nombre ?? '—'}</td>}
+                    {conTipo && <td className={`${td} text-primary`}>{mv.ficha_tipo_nombre ?? 'Sin tipo'}</td>}
+                    {maquinaId == null && <td className={`${td} text-primary`}>{mv.maquina_nombre ?? '—'}</td>}
                     <td className={td}>
                       {mv.nota_id
                         ? <Link to={`/notas/${mv.nota_id}`} className="text-blue hover:underline">{mv.folio ?? `#${mv.nota_id}`}</Link>

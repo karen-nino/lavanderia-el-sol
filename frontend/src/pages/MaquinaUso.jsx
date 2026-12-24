@@ -54,7 +54,7 @@ const POR_PAGINA = 20;
 function ResumenCard({ label, value }) {
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3 text-center">
-      <p className="text-2xl font-bold text-dark-blue leading-tight">{value}</p>
+      <p className="text-2xl font-bold text-primary leading-tight">{value}</p>
       <p className="text-sm text-gray-500 mt-1">{label}</p>
     </div>
   );
@@ -78,7 +78,7 @@ function FilaModal({ left, sub, sub2, right, rightSub, onClick }) {
   const contenido = (
     <>
       <div className="min-w-0">
-        <p className={`text-sm truncate ${onClick ? 'text-blue font-medium' : 'text-gray-800'}`}>{left}</p>
+        <p className={`text-sm truncate ${onClick ? 'text-blue font-medium' : 'text-primary'}`}>{left}</p>
         {sub && <p className="text-sm text-gray-400 truncate">{sub}</p>}
         {sub2 && <p className="text-sm text-gray-400 truncate">{sub2}</p>}
       </div>
@@ -151,7 +151,7 @@ function MetricaModal({ metrica, fecha, count, items, onClose }) {
       >
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">{METRICA_TITULO[metrica]}</h2>
+            <h2 className="text-base font-semibold text-primary">{METRICA_TITULO[metrica]}</h2>
             <p className="text-sm text-gray-500">{fecha} · {count} {count === 1 ? noun : `${noun}s`}</p>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-600">
@@ -298,7 +298,7 @@ export default function MaquinaUso() {
             </svg>
           </button>
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-gray-900">{data?.maquina?.nombre ?? '—'}</h1>
+            <h1 className="text-xl font-bold text-primary">{data?.maquina?.nombre ?? '—'}</h1>
             <p className="text-sm text-gray-500">Información de uso</p>
           </div>
           </div>
@@ -347,7 +347,7 @@ export default function MaquinaUso() {
             {/* Tabla por día */}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
               <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3">
-                <h2 className="text-sm font-semibold text-gray-800 mr-auto">Uso por día</h2>
+                <h2 className="text-sm font-semibold text-primary mr-auto">Uso por día</h2>
                 <div ref={fechaRef} className="relative">
                   <button
                     type="button"
@@ -410,7 +410,7 @@ export default function MaquinaUso() {
                     ) : diasPagina.map((d) => (
                       <tr key={d.fecha} className="hover:bg-gray-50">
                         <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{fmtFecha(d.fecha)}</td>
-                        <td className="px-4 py-2.5 text-right font-medium text-dark-blue">{fmtMoneda(d.generado)}</td>
+                        <td className="px-4 py-2.5 text-right font-medium text-primary">{fmtMoneda(d.generado)}</td>
                         <td className="px-4 py-2.5 text-right">
                           <CeldaNumero value={d.usos} onClick={() => setModal({ dia: d, metrica: 'usos' })} />
                         </td>

@@ -74,7 +74,7 @@ function ContenidoAbrirCaja({ onClose, onAbierta }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100">
-          <h2 className="text-base font-semibold text-gray-900">Abrir caja</h2>
+          <h2 className="text-base font-semibold text-primary">Abrir caja</h2>
           <button
             type="button"
             onClick={cerrar}

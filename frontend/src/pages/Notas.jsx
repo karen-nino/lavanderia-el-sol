@@ -501,7 +501,7 @@ export default function Notas() {
       <div className="bg-white border-b-2 border-gray-200">
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Notas</h1>
+          <h1 className="text-xl font-bold text-primary">Notas</h1>
           <p className="text-sm text-gray-500 mt-0.5">
             {loading ? '\u00a0' : `${filtradas.length} ${filtradas.length === 1 ? 'nota' : 'notas'}`}
           </p>
@@ -784,7 +784,7 @@ export default function Notas() {
                           </td>
                           <td className="px-4 py-3">
                             {/* Aquí solo el cliente del catálogo; la referencia va en su columna. */}
-                            <p className="font-medium text-gray-800">
+                            <p className="font-medium text-primary">
                               {fmtClienteCatalogo(n) ?? <span className="text-gray-400 italic">Mostrador</span>}
                             </p>
                             {n.cliente_telefono && (
@@ -899,7 +899,7 @@ export default function Notas() {
           <div className={`lg:hidden space-y-16 ${hayFiltros ? '' : 'pt-8'}`}>
             {gruposMobile.map((grupo) => (
               <div key={grupo.clave} className="space-y-4">
-                <h3 className="text-sm font-bold text-dark-blue px-1">{grupo.fecha}</h3>
+                <h3 className="text-sm font-bold text-primary px-1">{grupo.fecha}</h3>
                 {/* Una por fila en celular, dos en tableta. */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {grupo.notas.map(n => {
@@ -1012,7 +1012,7 @@ export default function Notas() {
                 </svg>
               </div>
               <div>
-                <h3 className="text-base font-semibold text-gray-900">Eliminar notas</h3>
+                <h3 className="text-base font-semibold text-primary">Eliminar notas</h3>
                 <p className="text-sm text-gray-500 mt-0.5">
                   ¿Eliminar <span className="font-medium text-gray-700">{seleccion.size}</span> nota(s)? Esta acción no se puede deshacer.
                 </p>
@@ -1043,7 +1043,7 @@ export default function Notas() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onClick={() => setModalFecha(null)}>
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-xs max-h-modal overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-gray-900">Selecciona un mes</h3>
+              <h3 className="text-base font-semibold text-primary">Selecciona un mes</h3>
               <span className="text-sm font-medium text-gray-500">{anioActual}</span>
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -1078,7 +1078,7 @@ export default function Notas() {
       {modalFecha === 'ANIO' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onClick={() => setModalFecha(null)}>
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-xs max-h-modal overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
-            <h3 className="text-base font-semibold text-gray-900 mb-4">Selecciona un año</h3>
+            <h3 className="text-base font-semibold text-primary mb-4">Selecciona un año</h3>
             {aniosConNotas.length === 0 ? (
               <p className="text-sm text-gray-500">No hay notas registradas.</p>
             ) : (

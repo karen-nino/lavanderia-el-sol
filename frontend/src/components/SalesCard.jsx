@@ -9,7 +9,7 @@ export default function SalesCard({ total, label = 'Ventas Hoy', to }) {
   const contenido = (
     <>
       <p className="text-kpi-label uppercase tracking-wide text-grey">{label}</p>
-      <p className="mt-2 text-[2.75rem] md:text-5xl font-extrabold leading-none text-dark-blue">{fmt(total)}</p>
+      <p className="mt-2 text-[2.75rem] md:text-5xl font-extrabold leading-none text-primary">{fmt(total)}</p>
     </>
   );
 

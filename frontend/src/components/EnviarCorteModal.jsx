@@ -92,7 +92,7 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
             {regreso ? <Palomita key="ok" className="w-9 h-9" /> : <IconoWhatsapp className="w-8 h-8" />}
           </span>
           <div>
-            <p className="text-lg font-bold text-gray-900">{regreso ? 'Corte listo' : 'Caja cerrada'}</p>
+            <p className="text-lg font-bold text-primary">{regreso ? 'Corte listo' : 'Caja cerrada'}</p>
             {regreso ? (
               <p className="text-sm text-gray-600 mt-0.5 animate-fade-in">
                 Si ya enviaste el corte,
@@ -105,7 +105,7 @@ export default function EnviarCorteModal({ corte, telefono, sucursal, onCerrar }
                   Manda el corte a WhatsApp:
                 </p>
                 {/* El teléfono en su renglón: nunca se parte. */}
-                <p className="text-base font-semibold text-gray-800 whitespace-nowrap">{telefonoLegible(telefono)}</p>
+                <p className="text-base font-semibold text-primary whitespace-nowrap">{telefonoLegible(telefono)}</p>
               </>
             )}
           </div>

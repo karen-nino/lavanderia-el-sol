@@ -31,10 +31,10 @@ export function TablaFichasTurno({ t, grande = false }) {
         <tbody className="divide-y divide-gray-100">
           {t.grupos.map(g => (
             <tr key={g.clave}>
-              <td className={`${td} text-gray-800`}>{g.nombre}</td>
+              <td className={`${td} text-primary`}>{g.nombre}</td>
               <td className={`${td} text-right text-gray-700`}>{g.inicio}</td>
               <td className={`${td} text-right text-gray-700`}>{conSigno(-g.usadas)}</td>
-              <td className={`${td} text-right font-semibold ${g.fin < 0 ? 'text-red-600' : 'text-gray-900'}`}>{g.fin}</td>
+              <td className={`${td} text-right font-semibold ${g.fin < 0 ? 'text-red-600' : 'text-primary'}`}>{g.fin}</td>
             </tr>
           ))}
         </tbody>
@@ -50,8 +50,8 @@ function TarjetaTurno({ t }) {
   return (
     <div className={`rounded-lg border overflow-hidden ${t.en_curso ? 'border-green-200 bg-green-50/40' : 'border-gray-200 bg-white'}`}>
       <div className="px-4 py-3">
-        <p className="text-sm font-semibold text-gray-800 truncate">{fechaLarga(t.abierta_at)}</p>
-        <p className="text-sm font-semibold text-gray-800 mt-0.5 truncate">{t.abrio || '—'}</p>
+        <p className="text-sm font-semibold text-primary truncate">{fechaLarga(t.abierta_at)}</p>
+        <p className="text-sm font-semibold text-primary mt-0.5 truncate">{t.abrio || '—'}</p>
         <p className="text-sm text-gray-500 mt-0.5">{horario}</p>
       </div>
       <TablaFichasTurno t={t} />
@@ -87,7 +87,7 @@ export default function FichasPorTurno({ recarga }) {
     /* Sin overflow-hidden: el panel del período tiene que poder salir de la tarjeta. */
     <div className="bg-white rounded-xl border border-gray-200">
       <div className="px-5 py-4 border-b border-gray-100 space-y-3">
-        <h2 className="text-base font-bold text-dark-blue">Por turno</h2>
+        <h2 className="text-base font-bold text-primary">Por turno</h2>
         <SelectorPeriodo valor={periodo} onCambio={setPeriodo} anios={datos?.anios} />
       </div>
       {error && <p className="px-5 pt-3 text-sm text-red-700">{error}</p>}

@@ -16,7 +16,7 @@ const Titulo = ({ texto }) => (
 
 // Un subtotal (Total vendido) va como el total del recuadro, más chico.
 const Fila = ({ r }) => r.titulo ? <Titulo texto={r.label} /> : r.subtotal ? (
-  <div className="flex items-center justify-between px-4 py-3.5 text-base font-bold uppercase text-gray-900 bg-gray-50">
+  <div className="flex items-center justify-between px-4 py-3.5 text-base font-bold uppercase text-primary bg-gray-50">
     <span>{r.label}</span>
     <span className="text-lg text-blue">{fmt(r.value)}</span>
   </div>
@@ -40,7 +40,7 @@ function Recuadro({ titulo, filas, totalLabel, total, aparte }) {
       </div>
       <div className="divide-y divide-gray-100">
         {filas.map((r) => <Fila key={r.label} r={r} />)}
-        <div className="flex items-center justify-between px-4 py-4 text-lg font-bold text-gray-900 bg-gray-50">
+        <div className="flex items-center justify-between px-4 py-4 text-lg font-bold text-primary bg-gray-50">
           <span>{totalLabel}</span>
           <span className="text-xl text-blue">{fmt(total)}</span>
         </div>

@@ -61,8 +61,8 @@ export default function SucursalSelector({ variant = 'header' }) {
 
   const triggerCls =
     variant === 'menu'
-      ? 'w-full flex items-center gap-3 px-3 py-3 rounded-card-sm text-dark-blue hover:bg-light-blue/60 transition-colors'
-      : 'flex items-center gap-2 px-3 py-2 rounded-pill bg-light-blue/60 text-dark-blue hover:bg-light-blue transition-colors';
+      ? 'w-full flex items-center gap-3 px-3 py-3 rounded-card-sm text-primary hover:bg-light-blue/60 transition-colors'
+      : 'flex items-center gap-2 px-3 py-2 rounded-pill bg-light-blue/60 text-primary hover:bg-light-blue transition-colors';
 
   return (
     <div ref={ref} className={variant === 'menu' ? 'relative w-full' : 'relative'}>

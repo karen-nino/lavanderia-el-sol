@@ -147,7 +147,7 @@ export default function TiposFicha({ sucursal: s, inputCls, soloConsulta = false
                 ) : (
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-base font-medium text-gray-800 truncate">{t.nombre}</p>
+                      <p className="text-base font-medium text-primary truncate">{t.nombre}</p>
                       {t.dentro > 0 && <p className="text-sm text-gray-500">Sueltas: {t.disponibles} · dentro de las máquinas: {t.dentro}</p>}
                     </div>
                     {!soloConsulta && (
@@ -220,7 +220,7 @@ export default function TiposFicha({ sucursal: s, inputCls, soloConsulta = false
           <div className="divide-y divide-gray-100 border border-gray-100 rounded-lg">
             {s.maquinas.map(m => (
               <div key={m.id} className="px-3 py-2.5 flex items-center justify-between gap-3">
-                <p className="text-base font-medium text-gray-800 min-w-0 truncate">{m.nombre}</p>
+                <p className="text-base font-medium text-primary min-w-0 truncate">{m.nombre}</p>
                 <Selector
                   className="w-48 sm:w-56 flex-shrink-0"
                   claseCampo={inputCls}

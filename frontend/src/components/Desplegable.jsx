@@ -111,7 +111,7 @@ export default function Desplegable({
             ? 'bg-gray-50 text-gray-400 border-gray-300 cursor-not-allowed'
             : `bg-white ${abierto ? 'border-blue' : 'border-gray-300 hover:border-gray-400'}`}`}
       >
-        <span className={`truncate ${elegida ? 'text-gray-900' : 'text-gray-400'}`}>
+        <span className={`truncate ${elegida ? 'text-primary' : 'text-gray-400'}`}>
           {elegida?.etiqueta ?? marcador}
         </span>
         <svg
@@ -147,7 +147,7 @@ export default function Desplegable({
                   border-b last:border-0 border-gray-100
                   ${puesta
                     ? 'bg-light-blue text-blue font-semibold'
-                    : `text-gray-900 ${i === activo ? 'bg-gray-50' : ''}`}`}
+                    : `text-primary ${i === activo ? 'bg-gray-50' : ''}`}`}
               >
                 <span className="truncate">{o.etiqueta}</span>
                 {puesta && (

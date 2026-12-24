@@ -59,7 +59,7 @@ export default function FichasPanel({ resumen, onResumen, esAdmin, porRecoger, s
         {grupos.map(g => (
           <div key={g.clave} className="bg-white rounded-xl border border-gray-200 p-4">
             <p className="text-sm text-gray-500 truncate">{g.nombre}</p>
-            <p className={`text-3xl font-bold tabular-nums ${g.disponibles < 0 ? 'text-red-600' : 'text-gray-900'}`}>{g.disponibles}</p>
+            <p className={`text-3xl font-bold tabular-nums ${g.disponibles < 0 ? 'text-red-600' : 'text-primary'}`}>{g.disponibles}</p>
             <p className="text-sm text-gray-500 mt-1">
               {g.dentro > 0 ? `${textoFichas(g.dentro)} dentro` : 'Ninguna dentro'}
             </p>
@@ -75,7 +75,7 @@ export default function FichasPanel({ resumen, onResumen, esAdmin, porRecoger, s
       {/* Las máquinas de fichas, con las que tienen dentro. */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-dark-blue">Máquinas</h2>
+          <h2 className="text-base font-bold text-primary">Máquinas</h2>
         </div>
         {resumen.maquinas.length === 0 ? (
           <p className="px-5 py-4 text-sm text-gray-500">No hay máquinas que trabajen con fichas en esta sucursal.</p>
@@ -107,7 +107,7 @@ export default function FichasPanel({ resumen, onResumen, esAdmin, porRecoger, s
                         </button>
                       </td>
                       <td className={`${td} text-right`}>
-                        <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-gray-900">
+                        <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-primary">
                           <IconoFicha className="w-4 h-4 text-gray-400" />
                           {textoFichas(m.fichas_dentro)}
                         </span>

@@ -119,7 +119,7 @@ export default function TelefonosCorte({ inputCls, soloConsulta = false }) {
             const incompleto = actual.length > 0 && actual.length !== 10;
             return (
               <div key={s.slug} className="px-4 py-4 space-y-2">
-                <label htmlFor={`tel-corte-${s.slug}`} className="block text-base font-medium text-gray-800">
+                <label htmlFor={`tel-corte-${s.slug}`} className="block text-base font-medium text-primary">
                   {s.nombre}
                 </label>
                 <div className="flex gap-2">
@@ -161,7 +161,7 @@ export default function TelefonosCorte({ inputCls, soloConsulta = false }) {
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-gray-900">Tienes un teléfono sin guardar</h3>
+              <h3 className="text-base font-bold text-primary">Tienes un teléfono sin guardar</h3>
               <p className="text-sm text-gray-500">
                 Si sales ahora se pierde lo que escribiste en {pendientes.map((s) => s.nombre).join(', ')}.
               </p>

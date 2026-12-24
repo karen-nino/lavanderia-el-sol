@@ -33,7 +33,7 @@ function Articulo({ art, abierto, onToggle, palabras }) {
         aria-expanded={abierto}
         className="w-full px-4 py-4 flex items-center justify-between gap-3 text-left hover:bg-gray-50 transition-colors print:hover:bg-transparent"
       >
-        <span className="text-base font-medium text-dark-blue">
+        <span className="text-base font-medium text-primary">
           <Resaltado texto={art.titulo} palabras={palabras} />
         </span>
         <svg
@@ -118,7 +118,7 @@ export default function Manual() {
               </svg>
             </button>
             <div className="min-w-0">
-              <h1 className="text-xl font-bold text-gray-900 leading-tight">Manual de uso</h1>
+              <h1 className="text-xl font-bold text-primary leading-tight">Manual de uso</h1>
               <p className="text-sm text-gray-500 leading-tight">Cómo funciona la aplicación</p>
             </div>
           </div>
@@ -184,7 +184,7 @@ export default function Manual() {
         <div className="flex-1 min-w-0 space-y-6">
           {total === 0 ? (
             <div className="bg-white border border-gray-100 rounded-xl shadow-sm p-8 text-center">
-              <p className="text-base font-medium text-dark-blue">Sin resultados</p>
+              <p className="text-base font-medium text-primary">Sin resultados</p>
               <p className="text-sm text-gray-500 mt-1">
                 Prueba con una palabra más corta, o con cómo lo dirías en el mostrador
                 («cobrar», «contar el dinero», «bolsa»).

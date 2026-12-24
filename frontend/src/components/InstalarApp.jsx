@@ -33,7 +33,7 @@ function AyudaIPhone({ onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6">
-          <h3 className="text-base font-bold text-gray-900 mb-1">Instalar en iPhone o iPad</h3>
+          <h3 className="text-base font-bold text-primary mb-1">Instalar en iPhone o iPad</h3>
           <p className="text-sm text-gray-500 mb-4">
             En iPhone la instalación se hace desde el navegador, en tres pasos:
           </p>
@@ -80,7 +80,7 @@ function AyudaNavegador({ onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6">
-          <h3 className="text-base font-bold text-gray-900 mb-1">Instalar desde el navegador</h3>
+          <h3 className="text-base font-bold text-primary mb-1">Instalar desde el navegador</h3>
           <p className="text-sm text-gray-500 mb-4">
             Este navegador no ofreció instalarla solo, pero se puede hacer desde su menú:
           </p>
@@ -177,7 +177,7 @@ export default function InstalarApp({ variant = 'desktop' }) {
     <>
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-100">
-          <h2 className="text-base font-bold text-dark-blue">Instalar App</h2>
+          <h2 className="text-base font-bold text-primary">Instalar App</h2>
         </div>
         <div className="px-5 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1 max-w-md">

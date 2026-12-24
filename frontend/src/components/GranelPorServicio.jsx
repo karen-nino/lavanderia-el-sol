@@ -159,7 +159,7 @@ export default function GranelPorServicio({ nota, puedeEditar, onCambio }) {
       <div className="divide-y divide-gray-100">
         {conGranel.map(({ carga: c, etiqueta, renglones }) => (
           <div key={c.id} className="px-4 py-3 space-y-3">
-            <p className="text-sm font-semibold text-gray-900">{etiqueta}</p>
+            <p className="text-sm font-semibold text-primary">{etiqueta}</p>
             {/* Aire entre Jabón y Suavizante. */}
             <div className="space-y-6">
             {renglones.map(r => {
@@ -175,7 +175,7 @@ export default function GranelPorServicio({ nota, puedeEditar, onCambio }) {
                   {/* Sin producto: "Elegir" a la derecha. Elegido: el nombre y "Cambiar"
                       abajo, y las medidas a la derecha. */}
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-800">
+                    <p className="text-sm font-medium text-primary">
                       {nombreTipo(r.tipoId)}
                       {/* Asterisco mientras falte elegir. */}
                       {!resuelto && <span className="text-red-600 font-normal ml-0.5">* (Falta elegir)</span>}
@@ -233,7 +233,7 @@ export default function GranelPorServicio({ nota, puedeEditar, onCambio }) {
                       >
                         −
                       </button>
-                      <span className="w-6 text-center text-sm font-semibold text-gray-900 tabular-nums">{r.cantidad}</span>
+                      <span className="w-6 text-center text-sm font-semibold text-primary tabular-nums">{r.cantidad}</span>
                       <button
                         type="button"
                         onClick={() => (falta

@@ -84,7 +84,7 @@ export default function LlamadasSonoff() {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-base font-bold text-dark-blue">Llamadas de {mesLargo(datos.mes)}</h2>
+            <h2 className="text-base font-bold text-primary">Llamadas de {mesLargo(datos.mes)}</h2>
             <p className="text-sm text-gray-500">Una sola cuenta de eWeLink para todas las sucursales</p>
           </div>
           <button
@@ -100,7 +100,7 @@ export default function LlamadasSonoff() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-gray-500">Usadas</p>
-              <p className="text-2xl font-bold tabular-nums text-gray-900">{fmt(datos.usadas)}</p>
+              <p className="text-2xl font-bold tabular-nums text-primary">{fmt(datos.usadas)}</p>
             </div>
             <div>
               <p className="text-sm text-gray-500">Disponibles</p>
@@ -134,13 +134,13 @@ export default function LlamadasSonoff() {
       {/* Por sucursal: quién gasta más del total. */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-100">
-          <h2 className="text-base font-bold text-dark-blue">Por sucursal</h2>
+          <h2 className="text-base font-bold text-primary">Por sucursal</h2>
         </div>
         <div className="divide-y divide-gray-100">
           {datos.sucursales.map(s => (
             <div key={s.slug} className="px-5 py-3 flex items-center justify-between gap-3">
-              <span className="text-sm font-medium text-gray-800 min-w-0 truncate">{s.nombre}</span>
-              <span className="text-sm font-semibold tabular-nums text-gray-900 flex-shrink-0">
+              <span className="text-sm font-medium text-primary min-w-0 truncate">{s.nombre}</span>
+              <span className="text-sm font-semibold tabular-nums text-primary flex-shrink-0">
                 {fmt(s.llamadas)}
                 {datos.usadas > 0 && (
                   <span className="font-normal text-gray-500"> · {Math.round((s.llamadas / datos.usadas) * 100)}%</span>
@@ -151,7 +151,7 @@ export default function LlamadasSonoff() {
           {datos.otras > 0 && (
             <div className="px-5 py-3 flex items-center justify-between gap-3">
               <span className="text-sm text-gray-500 min-w-0">Sesión de la cuenta (renovar el acceso)</span>
-              <span className="text-sm font-semibold tabular-nums text-gray-900 flex-shrink-0">{fmt(datos.otras)}</span>
+              <span className="text-sm font-semibold tabular-nums text-primary flex-shrink-0">{fmt(datos.otras)}</span>
             </div>
           )}
         </div>
@@ -191,7 +191,7 @@ function HistorialLlamadas() {
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
       <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-base font-bold text-dark-blue">Historial por día</h2>
+          <h2 className="text-base font-bold text-primary">Historial por día</h2>
           <p className="text-sm text-gray-500 capitalize">{mesLargo(datos.mes)}</p>
         </div>
         <div className="flex items-center gap-1 flex-shrink-0">
@@ -220,17 +220,17 @@ function HistorialLlamadas() {
             <tbody className="divide-y divide-gray-100">
               {datos.dias.map(d => (
                 <tr key={d.dia}>
-                  <td className="px-5 py-2.5 text-gray-800 whitespace-nowrap">{diaCorto(d.dia)}</td>
+                  <td className="px-5 py-2.5 text-primary whitespace-nowrap">{diaCorto(d.dia)}</td>
                   {datos.sucursales.map(s => (
                     <td key={s.slug} className="px-3 py-2.5 text-right text-gray-700">{fmt(d.sucursales[s.slug] ?? 0)}</td>
                   ))}
                   {conSesion && <td className="px-3 py-2.5 text-right text-gray-500">{fmt(d.otras)}</td>}
-                  <td className="px-5 py-2.5 text-right font-semibold text-gray-900">{fmt(d.total)}</td>
+                  <td className="px-5 py-2.5 text-right font-semibold text-primary">{fmt(d.total)}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t border-gray-200 bg-gray-50 font-semibold text-gray-900">
+              <tr className="border-t border-gray-200 bg-gray-50 font-semibold text-primary">
                 <td className="px-5 py-2.5">Mes</td>
                 {datos.sucursales.map(s => (
                   <td key={s.slug} className="px-3 py-2.5 text-right">{fmt(totalSucursal(s.slug))}</td>

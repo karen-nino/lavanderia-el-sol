@@ -23,7 +23,7 @@ export default function ElegirTiempoModal({
             )}
           </span>
           <div>
-            <h3 className="text-base font-bold text-gray-900">{titulo}</h3>
+            <h3 className="text-base font-bold text-primary">{titulo}</h3>
             <p className="text-sm text-gray-500 mt-0.5">
               <span className="font-semibold text-gray-700">{maquina.nombre}</span>
               {maquina.modelo ? ` · ${maquina.modelo}` : ''}

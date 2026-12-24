@@ -35,7 +35,7 @@ export default function ModalCobrar({ saldo, folio, titulo = 'Cobrar nota', mont
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <div>
-          <h3 className="text-base font-bold text-gray-900">{titulo}</h3>
+          <h3 className="text-base font-bold text-primary">{titulo}</h3>
           {folio && <p className="text-sm text-gray-500">Nota {folio}</p>}
         </div>
 
@@ -44,7 +44,7 @@ export default function ModalCobrar({ saldo, folio, titulo = 'Cobrar nota', mont
           <p className="text-sm font-semibold text-blue-700 uppercase tracking-wide">
             {abonado > 0 ? 'Falta por cobrar' : 'Total'}
           </p>
-          <p className="text-4xl font-bold text-dark-blue leading-tight mt-1">{fmtMonto(saldo)}</p>
+          <p className="text-4xl font-bold text-primary leading-tight mt-1">{fmtMonto(saldo)}</p>
           {abonado > 0 && (
             <p className="text-sm text-blue-700 mt-1">
               Ya abonó {fmtMonto(abonado)} de {fmtMonto(total)}
@@ -97,7 +97,7 @@ export default function ModalCobrar({ saldo, folio, titulo = 'Cobrar nota', mont
 
         {!sinSaldo && (
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-900">¿Cuánto recibes?</label>
+            <label className="text-sm font-semibold text-primary">¿Cuánto recibes?</label>
             <div className="relative">
               <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
               <input
@@ -123,7 +123,7 @@ export default function ModalCobrar({ saldo, folio, titulo = 'Cobrar nota', mont
 
         {/* Los mismos botones de forma de pago que Nueva Nota. */}
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-gray-900">Método de pago:</p>
+          <p className="text-sm font-semibold text-primary">Método de pago:</p>
           <div className="grid grid-cols-2 gap-3">
             {FORMAS_PAGO_COBRO.map(opt => {
               const selected = formaPago === opt.v;

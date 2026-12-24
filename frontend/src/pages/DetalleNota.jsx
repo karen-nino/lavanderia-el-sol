@@ -182,7 +182,7 @@ function FilaDetalle({ label, children }) {
   return (
     <div className="flex gap-3 py-2.5 border-b border-gray-50 last:border-0">
       <span className="text-sm text-gray-400 w-32 flex-shrink-0 pt-0.5">{label}</span>
-      <span className="text-sm text-gray-800 flex-1">{children}</span>
+      <span className="text-sm text-primary flex-1">{children}</span>
     </div>
   );
 }
@@ -191,7 +191,7 @@ function ModalConfirmar({ titulo, mensaje, onCancelar, onConfirmar, loading, col
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-        <h3 className="text-base font-bold text-gray-900">{titulo}</h3>
+        <h3 className="text-base font-bold text-primary">{titulo}</h3>
         <p className="text-sm text-gray-500">{mensaje}</p>
         <div className="flex gap-3">
           <button
@@ -333,7 +333,7 @@ function ModalAjuste({ folio, guardado, totalActual, valor, onValor, onCancelar,
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <div>
-          <h3 className="text-base font-bold text-gray-900">Ajuste</h3>
+          <h3 className="text-base font-bold text-primary">Ajuste</h3>
           <p className="text-sm text-gray-500">Nota {folio}</p>
         </div>
         <p className="text-sm text-gray-500">
@@ -366,7 +366,7 @@ function ModalAjuste({ folio, guardado, totalActual, valor, onValor, onCancelar,
         </p>
         <div className="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3">
           <span className="text-sm text-gray-600">Total con este ajuste</span>
-          <span className={`text-base font-bold ${totalNuevo < 0 ? 'text-red-600' : 'text-gray-900'}`}>
+          <span className={`text-base font-bold ${totalNuevo < 0 ? 'text-red-600' : 'text-primary'}`}>
             {fmtMonto(totalNuevo)}
           </span>
         </div>
@@ -924,7 +924,7 @@ export default function DetalleNota() {
             </svg>
           </button>
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-gray-900 leading-tight truncate">
+            <h1 className="text-xl font-bold text-primary leading-tight truncate">
               Detalles Nota
             </h1>
             {/* El tipo de nota: Autoservicio, Por encargo, etc. */}
@@ -1201,7 +1201,7 @@ export default function DetalleNota() {
         <div className="min-w-0">
           <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide"># Nota</p>
           {/* Solo el consecutivo (1806): con él se pide la nota en el mostrador. */}
-          <p className="text-2xl font-bold text-gray-900 leading-tight mt-0.5 truncate">
+          <p className="text-2xl font-bold text-primary leading-tight mt-0.5 truncate">
             {nota.folio?.split('-')[0] ?? nota.id}
           </p>
           <div className="flex items-baseline gap-2 mt-1 min-w-0">
@@ -1277,7 +1277,7 @@ export default function DetalleNota() {
               return (
               <div key={p.id} className="px-4 py-3 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-medium text-gray-800">{tituloProducto(p)}</p>
+                  <p className="text-sm font-medium text-primary">{tituloProducto(p)}</p>
                   <p className="text-sm text-gray-400">
                     {p.carga && `${nombreDeCarga(p.carga)} · `}
                     {subtituloProducto(p) && `${subtituloProducto(p)} · `}
@@ -1296,7 +1296,7 @@ export default function DetalleNota() {
             })}
             <div className="px-4 py-3 flex justify-between bg-gray-50">
               <span className="text-sm font-semibold text-gray-700">Total productos</span>
-              <span className="text-sm font-bold text-gray-900">{fmtMonto(totalProductos)}</span>
+              <span className="text-sm font-bold text-primary">{fmtMonto(totalProductos)}</span>
             </div>
           </div>
         )}
@@ -1355,12 +1355,12 @@ export default function DetalleNota() {
               : (nota.referencia || 'Mostrador')}
           </FilaDetalle>
           <FilaDetalle label="# Nota">
-            <span className="text-sm font-medium text-gray-800">{nota.folio ?? `#${nota.id}`}</span>
+            <span className="text-sm font-medium text-primary">{nota.folio ?? `#${nota.id}`}</span>
           </FilaDetalle>
           {/* El ID interno solo le sirve a los admins (soporte y base de datos). */}
           {esAdmin && (
             <FilaDetalle label="ID">
-              <span className="text-sm font-medium text-gray-800">{nota.id}</span>
+              <span className="text-sm font-medium text-primary">{nota.id}</span>
             </FilaDetalle>
           )}
           <FilaDetalle label="Fecha">
@@ -1371,29 +1371,29 @@ export default function DetalleNota() {
           </FilaDetalle>
           {nota.usuario_nombre && (
             <FilaDetalle label="Atendió">
-              <span className="text-sm font-medium text-gray-800">{nota.usuario_nombre}</span>
+              <span className="text-sm font-medium text-primary">{nota.usuario_nombre}</span>
             </FilaDetalle>
           )}
           {nota.sucursal_nombre && (
             <FilaDetalle label="Sucursal">
-              <span className="text-sm font-medium text-gray-800">{nota.sucursal_nombre}</span>
+              <span className="text-sm font-medium text-primary">{nota.sucursal_nombre}</span>
             </FilaDetalle>
           )}
           {/* La venta de productos no recibe ropa. */}
           {(nota.cargas ?? []).length === 0 && nota.tipo_servicio !== 'PRODUCTOS'
             && nota.tipo_prenda && PRENDA_LABEL[nota.tipo_prenda] && (
             <FilaDetalle label="Prenda">
-              <span className="text-sm font-medium text-gray-800">{PRENDA_LABEL[nota.tipo_prenda]}</span>
+              <span className="text-sm font-medium text-primary">{PRENDA_LABEL[nota.tipo_prenda]}</span>
             </FilaDetalle>
           )}
           {nota.tipo_tela && (
             <FilaDetalle label="Tela">
-              <span className="text-sm font-medium text-gray-800">{nota.tipo_tela}</span>
+              <span className="text-sm font-medium text-primary">{nota.tipo_tela}</span>
             </FilaDetalle>
           )}
           {nota.tamano_edredon && (
             <FilaDetalle label="Tamaño del edredón">
-              <span className="text-sm font-medium text-gray-800">{nota.tamano_edredon}</span>
+              <span className="text-sm font-medium text-primary">{nota.tamano_edredon}</span>
             </FilaDetalle>
           )}
           {nota.forma_pago && (
@@ -1567,7 +1567,7 @@ export default function DetalleNota() {
                                     title={cfg.label}
                                   />
                                 )}
-                                <span className="text-sm font-medium text-gray-800">{m.nombre}</span>
+                                <span className="text-sm font-medium text-primary">{m.nombre}</span>
                                 {tipoLabel && (
                                   <span className="text-sm text-gray-500">— {tipoLabel}</span>
                                 )}
@@ -1663,7 +1663,7 @@ export default function DetalleNota() {
             {nota.ajuste != null ? fmtMonto(nota.ajuste) : '—'}
           </FilaDetalle>
           <FilaDetalle label="Precio total">
-            <span className="font-semibold text-gray-900">{fmtMonto(nota.precio_total)}</span>
+            <span className="font-semibold text-primary">{fmtMonto(nota.precio_total)}</span>
             {secadoraPorDefinir && (
               <span className="text-sm font-medium text-amber-700"> + secadora por definir</span>
             )}
@@ -1698,7 +1698,7 @@ export default function DetalleNota() {
                 </svg>
               </span>
               <div>
-                <p className="text-sm font-semibold text-gray-900">Cancelada</p>
+                <p className="text-sm font-semibold text-primary">Cancelada</p>
                 <p className="text-sm text-gray-400">
                   {nota.motivo_cancelacion ? `Motivo: ${nota.motivo_cancelacion}` : 'Esta nota fue cancelada'}
                 </p>
@@ -1739,7 +1739,7 @@ export default function DetalleNota() {
                       ) : null}
                     </span>
                     <div className="-mt-0.5 pb-0.5 min-w-0">
-                      <p className={`text-sm font-semibold ${activo ? 'text-gray-900' : 'text-gray-400'}`}>
+                      <p className={`text-sm font-semibold ${activo ? 'text-primary' : 'text-gray-400'}`}>
                         {etiquetaEstadoNota(paso.key, nota.tipo_servicio, paso.label)}
                       </p>
                       <p className="text-sm text-gray-400">{subtituloEstado(paso.key, { done, current }, fechaDePaso(paso, fechaPorEstado))}</p>
@@ -1791,7 +1791,7 @@ export default function DetalleNota() {
             onSubmit={e => { e.preventDefault(); guardarReferencia(); }}
           >
             <div>
-              <h3 className="text-base font-semibold text-gray-900">Cliente / referencia</h3>
+              <h3 className="text-base font-semibold text-primary">Cliente / referencia</h3>
               <p className="text-sm text-gray-500 mt-0.5">Nombre o seña del cliente. Déjalo vacío para que diga Mostrador.</p>
             </div>
             <input
@@ -1832,7 +1832,7 @@ export default function DetalleNota() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div>
-              <h3 className="text-base font-semibold text-gray-900">Motivo de cancelación</h3>
+              <h3 className="text-base font-semibold text-primary">Motivo de cancelación</h3>
               <p className="text-sm text-gray-500 mt-0.5">Anota por qué se cancela la nota (opcional).</p>
             </div>
             <textarea
@@ -1873,7 +1873,7 @@ export default function DetalleNota() {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div>
-              <h3 className="text-base font-bold text-gray-900">
+              <h3 className="text-base font-bold text-primary">
                 {yaProcesada ? 'Volver a avisar al cliente' : 'Procesar nota'}
               </h3>
               <p className="text-sm text-gray-500 mt-0.5">
@@ -1906,7 +1906,7 @@ export default function DetalleNota() {
             ) : (
               <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3">
                 <p className="text-sm font-semibold text-green-800 uppercase tracking-wide">Mensaje</p>
-                <p className="mt-1.5 text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+                <p className="mt-1.5 text-sm text-primary whitespace-pre-wrap leading-relaxed">
                   {mensajeProcesado}
                 </p>
               </div>
@@ -1990,7 +1990,7 @@ export default function DetalleNota() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div>
-              <h3 className="text-base font-semibold text-gray-900">Revertir abono</h3>
+              <h3 className="text-base font-semibold text-primary">Revertir abono</h3>
               <p className="text-sm text-gray-500 mt-0.5">
                 Se deshace el abono de {fmtMonto(confirmRevertirAbono.monto)}: sale del corte
                 de su caja y la nota vuelve a deber ese dinero.
@@ -2047,7 +2047,7 @@ export default function DetalleNota() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div>
-              <h3 className="text-base font-semibold text-gray-900">Revertir pago</h3>
+              <h3 className="text-base font-semibold text-primary">Revertir pago</h3>
               <p className="text-sm text-gray-500 mt-0.5">
                 La nota vuelve a quedar pendiente de cobro por {fmtMonto(nota.precio_total)} y sale
                 del corte de la caja abierta. Queda anotado en el Dashboard.
@@ -2103,16 +2103,16 @@ export default function DetalleNota() {
                     d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                 </svg>
               </span>
-              <h3 className="text-base font-bold text-gray-900">Corregir forma de pago</h3>
+              <h3 className="text-base font-bold text-primary">Corregir forma de pago</h3>
             </div>
             <p className="text-sm text-gray-500">
               Esta nota está cobrada como{' '}
-              <span className="font-semibold text-gray-800">{formaPagoLabel(nota.forma_pago)}</span>.
-              Cambiarla mueve el dinero en el <span className="font-semibold text-gray-800">corte de caja</span> de
-              hoy y en <span className="font-semibold text-gray-800">Ventas</span>: úsalo solo si se registró mal.
+              <span className="font-semibold text-primary">{formaPagoLabel(nota.forma_pago)}</span>.
+              Cambiarla mueve el dinero en el <span className="font-semibold text-primary">corte de caja</span> de
+              hoy y en <span className="font-semibold text-primary">Ventas</span>: úsalo solo si se registró mal.
             </p>
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-gray-900">Cambiar a:</p>
+              <p className="text-sm font-semibold text-primary">Cambiar a:</p>
               <div className="grid grid-cols-3 gap-2">
                 {FORMAS_PAGO_COBRO.filter(opt => opt.v !== nota.forma_pago).map(opt => (
                   <button

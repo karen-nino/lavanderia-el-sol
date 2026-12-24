@@ -29,13 +29,13 @@ export default function FichasMaquinaModal({ maquina, nombreTipo, conTipos, reca
         <div className="px-5 pt-5 pb-4 border-b border-gray-100">
           <div className="flex items-center gap-2 pr-10">
             <IconoFicha className="w-5 h-5 text-gray-400" />
-            <h3 className="text-base font-semibold text-gray-900">Fichas de {maquina.nombre}</h3>
+            <h3 className="text-base font-semibold text-primary">Fichas de {maquina.nombre}</h3>
           </div>
           <div className="mt-4 rounded-lg border border-gray-200 divide-y divide-gray-100 text-sm">
             {detalle.map(d => (
               <div key={d.etiqueta} className="flex justify-between gap-3 px-3 py-2">
                 <span className="text-gray-500">{d.etiqueta}</span>
-                <span className="font-semibold text-gray-900">{d.valor}</span>
+                <span className="font-semibold text-primary">{d.valor}</span>
               </div>
             ))}
           </div>

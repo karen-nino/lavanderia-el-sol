@@ -79,7 +79,7 @@ const POR_PAGINA = 20;
 function ResumenCard({ label, value }) {
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3 text-center">
-      <p className="text-2xl font-bold text-dark-blue leading-tight">{value}</p>
+      <p className="text-2xl font-bold text-primary leading-tight">{value}</p>
       <p className="text-sm text-gray-500 mt-1">{label}</p>
     </div>
   );
@@ -142,7 +142,7 @@ function CajaModal({ fecha, cajas, onClose }) {
       >
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">Caja</h2>
+            <h2 className="text-base font-semibold text-primary">Caja</h2>
             <p className="text-sm text-gray-500">
               {fecha} · {cajas.length} {cajas.length === 1 ? 'turno' : 'turnos'}
             </p>
@@ -157,7 +157,7 @@ function CajaModal({ fecha, cajas, onClose }) {
           {cajas.map((c) => (
             <div key={c.id} className="px-5 py-4">
               <div className="flex items-baseline justify-between gap-3 mb-2">
-                <p className="text-sm font-semibold text-gray-800">
+                <p className="text-sm font-semibold text-primary">
                   {c.apertura} – {c.en_curso ? 'en curso' : (c.cierre ?? '—')}
                 </p>
                 <span className="text-sm text-gray-400 truncate">{c.sucursal}</span>
@@ -174,8 +174,8 @@ function CajaModal({ fecha, cajas, onClose }) {
               {fila('Ventas en efectivo', `+${fmtMoneda(c.ventas_efectivo)}`)}
               {fila('Entradas', `+${fmtMoneda(c.entradas)}`)}
               {fila('Gastos', `−${fmtMoneda(c.salidas)}`)}
-              {fila(c.en_curso ? 'Esperado hasta ahora' : 'Esperado en caja', fmtMoneda(c.esperado), 'text-gray-900')}
-              {c.contado != null && fila('Efectivo contado', fmtMoneda(c.contado), 'text-gray-900')}
+              {fila(c.en_curso ? 'Esperado hasta ahora' : 'Esperado en caja', fmtMoneda(c.esperado), 'text-primary')}
+              {c.contado != null && fila('Efectivo contado', fmtMoneda(c.contado), 'text-primary')}
               {c.diferencia != null && fila('Diferencia', textoDif(c.diferencia), claseDif(c.diferencia))}
               {c.caja_final != null && fila('Caja final', fmtMoneda(c.caja_final))}
               {c.sobre != null && fila('Sobre', fmtMoneda(c.sobre))}
@@ -201,7 +201,7 @@ function FilaModal({ left, sub, sub2, right, rightSub, onClick }) {
   const contenido = (
     <>
       <div className="min-w-0">
-        <p className={`text-sm truncate ${onClick ? 'text-blue font-medium' : 'text-gray-800'}`}>{left}</p>
+        <p className={`text-sm truncate ${onClick ? 'text-blue font-medium' : 'text-primary'}`}>{left}</p>
         {sub && <p className="text-sm text-gray-400 truncate">{sub}</p>}
         {sub2 && <p className="text-sm text-gray-400 truncate">{sub2}</p>}
       </div>
@@ -280,7 +280,7 @@ function MetricaModal({ metrica, fecha, count, items, onClose }) {
       >
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">{METRICA_TITULO[metrica]}</h2>
+            <h2 className="text-base font-semibold text-primary">{METRICA_TITULO[metrica]}</h2>
             <p className="text-sm text-gray-500">{fecha} · {count} {count === 1 ? noun : `${noun}s`}</p>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-600">
@@ -323,7 +323,7 @@ function MetricaModal({ metrica, fecha, count, items, onClose }) {
               </div>
               {items.map((p, i) => (
                 <div key={i} className="flex items-center gap-3 px-5 py-2.5 border-b border-gray-50 last:border-0">
-                  <span className="flex-1 min-w-0 truncate text-sm text-gray-800">{p.nombre}</span>
+                  <span className="flex-1 min-w-0 truncate text-sm text-primary">{p.nombre}</span>
                   <span className="w-24 truncate text-sm text-gray-500">{p.marca ?? '—'}</span>
                   <span className="w-12 text-right text-sm text-gray-700">{p.cantidad}</span>
                   <span className="w-20 text-right text-sm font-medium text-gray-700">{fmtMoneda(p.vendido)}</span>
@@ -474,7 +474,7 @@ export default function EmpleadoDesempeno() {
               <NombreEmpleado
                 nombre={data?.empleado?.nombre}
                 apellido={data?.empleado?.apellido}
-                className="text-xl font-bold text-gray-900"
+                className="text-xl font-bold text-primary"
               />
               <p className="text-sm text-gray-500">{esMismoUsuario ? 'Mi cuenta' : 'Detalles'}</p>
             </div>
@@ -560,7 +560,7 @@ export default function EmpleadoDesempeno() {
             {/* Tabla por día */}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
               <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3">
-                <h2 className="text-sm font-semibold text-gray-800 mr-auto">Desempeño por día</h2>
+                <h2 className="text-sm font-semibold text-primary mr-auto">Desempeño por día</h2>
                 <div ref={fechaRef} className="relative">
                   <button
                     type="button"
@@ -654,7 +654,7 @@ export default function EmpleadoDesempeno() {
                         <td className="px-4 py-2.5 text-right">
                           <CeldaNumero value={d.notas} onClick={() => setModal({ dia: d, metrica: 'notas' })} />
                         </td>
-                        <td className="px-4 py-2.5 text-right font-medium text-dark-blue">{fmtMoneda(d.vendido)}</td>
+                        <td className="px-4 py-2.5 text-right font-medium text-primary">{fmtMoneda(d.vendido)}</td>
                         <td className="px-4 py-2.5 text-right">
                           <CeldaNumero value={d.maquinas} onClick={() => setModal({ dia: d, metrica: 'maquinas' })} />
                         </td>
@@ -724,7 +724,7 @@ export default function EmpleadoDesempeno() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onClick={() => setModalFecha(null)}>
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-xs max-h-modal overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-gray-900">Selecciona un mes</h3>
+              <h3 className="text-base font-semibold text-primary">Selecciona un mes</h3>
               <span className="text-sm font-medium text-gray-500">{anioActual}</span>
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -760,7 +760,7 @@ export default function EmpleadoDesempeno() {
       {modalFecha === 'ANIO' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onClick={() => setModalFecha(null)}>
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-xs max-h-modal overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
-            <h3 className="text-base font-semibold text-gray-900 mb-4">Selecciona un año</h3>
+            <h3 className="text-base font-semibold text-primary mb-4">Selecciona un año</h3>
             {aniosConDatos.length === 0 ? (
               <p className="text-sm text-gray-500">No hay actividad registrada.</p>
             ) : (

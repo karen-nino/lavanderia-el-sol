@@ -527,7 +527,7 @@ export default function GestionMaquinas() {
       <div className="bg-white border-b-2 border-gray-200">
         <div className="max-w-movil md:max-w-7xl mx-auto px-6 md:px-8 pt-10 md:pt-14 pb-4 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Gestión de máquinas</h1>
+          <h1 className="text-xl font-bold text-primary">Gestión de máquinas</h1>
           <p className="text-sm text-gray-500">{maquinas.length} {maquinas.length === 1 ? 'máquina' : 'máquinas'}</p>
         </div>
         {esAdmin && (
@@ -646,7 +646,7 @@ export default function GestionMaquinas() {
             { titulo: 'Secadoras', items: filtradas.filter(m => m.tipo === 'secadora') },
           ].map(grupo => grupo.items.length > 0 && (
             <section key={grupo.titulo} className="space-y-3">
-              <h2 className="text-base font-bold text-gray-900">
+              <h2 className="text-base font-bold text-primary">
                 {grupo.titulo} <span className="text-gray-400 font-medium">({grupo.items.length})</span>
               </h2>
               {/* Las que quepan (3 en la columna de celular); abajo de 352 px, fijo 2. */}
@@ -687,7 +687,7 @@ export default function GestionMaquinas() {
                 </div>
 
                 {/* Info */}
-                <p className="font-bold text-gray-900 text-lg leading-tight">{m.nombre}</p>
+                <p className="font-bold text-primary text-lg leading-tight">{m.nombre}</p>
                 <p className="text-sm text-gray-500 mt-1">{tipoLabel}</p>
                 {tamanoLabel && <p className="text-sm text-gray-500">{tamanoLabel}</p>}
                 {m.capacidad && <p className="text-sm text-gray-500">{m.capacidad}</p>}
@@ -827,7 +827,7 @@ export default function GestionMaquinas() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100 flex-shrink-0">
-              <h2 className="text-base font-semibold text-gray-900">
+              <h2 className="text-base font-semibold text-primary">
                 {editandoId != null ? 'Editar máquina' : 'Agregar máquina'}
               </h2>
               <button onClick={cerrarModal} className="text-gray-400 hover:text-gray-600">

@@ -122,7 +122,7 @@ export default function AvisoActualizacion() {
     return (
       <div className="fixed inset-0 bg-black/50 z-[80] flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
-          <h3 className="text-base font-bold text-gray-900">Hay que actualizar la app</h3>
+          <h3 className="text-base font-bold text-primary">Hay que actualizar la app</h3>
           <p className="text-sm text-gray-600">
             Esta versión ya no funciona bien con el sistema. Actualiza a la versión {info.version} para seguir trabajando.
           </p>
@@ -140,7 +140,7 @@ export default function AvisoActualizacion() {
   }
 
   return (
-    <div className="flex-shrink-0 bg-light-blue text-dark-blue px-4 py-2.5 flex items-center justify-between gap-3 print:hidden">
+    <div className="flex-shrink-0 bg-light-blue text-primary px-4 py-2.5 flex items-center justify-between gap-3 print:hidden">
       <p className="text-sm min-w-0">
         <span className="font-semibold">Hay una versión nueva</span> ({info.version})
       </p>
