@@ -4647,7 +4647,11 @@ export const corregirFormaPago = async (req, res) => {
   try {
     const { rows } = await pool.query(
       `SELECT n.id, n.folio, n.estado, n.estado_pago, n.forma_pago, n.caja_id,
-              cj.estado AS caja_estado
+              cj.estado AS caja_estado,
+              n.precio_total - COALESCE((
+                SELECT SUM(ab.monto) FROM nota_abonos ab
+                 WHERE ab.nota_id = n.id AND ab.revertido_at IS NULL
+              ), 0) AS resto
          FROM notas n
          LEFT JOIN cajas cj ON cj.id = n.caja_id
         WHERE n.id = $1 AND n.sucursal = $2`,
@@ -4678,6 +4682,24 @@ export const corregirFormaPago = async (req, res) => {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      /* Todo se cobró en abonos (la nota suma $0 al corte): se corrigen esos abonos. */
+      if (Number(nota.resto) <= 0) {
+        const { rowCount } = await client.query(
+          `UPDATE nota_abonos ab SET forma_pago = $1
+             FROM cajas cj
+            WHERE ab.nota_id = $2 AND ab.revertido_at IS NULL
+              AND COALESCE(ab.forma_pago, 'EFECTIVO') = COALESCE($3, 'EFECTIVO')
+              AND cj.id = ab.caja_id AND cj.estado = 'abierta'`,
+          [formaPago, id, nota.forma_pago]
+        );
+        if (rowCount === 0) {
+          await client.query('ROLLBACK');
+          return res.status(409).json({
+            message: 'Lo cobrado de esta nota está en abonos de un corte ya cerrado: la forma de '
+                   + 'pago ya no se puede corregir.',
+          });
+        }
+      }
       const { rows: upd } = await client.query(
         'UPDATE notas SET forma_pago = $1 WHERE id = $2 RETURNING *',
         [formaPago, id]

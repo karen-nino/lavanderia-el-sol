@@ -45,4 +45,34 @@ describe('un empleado corrige la forma de pago', () => {
     const res = await como(empleado, 'patch', `/api/notas/${nota.id}/forma-pago`, { forma_pago: 'TRANSFERENCIA' });
     expect(res.status).toBe(409);
   });
+
+  it('si todo se cobró en un abono (caso #0812), corrige también el abono', async () => {
+    const nota = await notaCobrada();
+    await pool.query('UPDATE notas SET precio_total = 237 WHERE id = $1', [nota.id]);
+    await pool.query(
+      `INSERT INTO nota_abonos (nota_id, caja_id, usuario_id, monto, forma_pago)
+       SELECT $1, caja_id, $2, 237, 'EFECTIVO' FROM notas WHERE id = $1`, [nota.id, empleado.id]
+    );
+    const res = await como(empleado, 'patch', `/api/notas/${nota.id}/forma-pago`, { forma_pago: 'TRANSFERENCIA' });
+    expect(res.status).toBe(200);
+    const { rows } = await pool.query('SELECT forma_pago FROM nota_abonos WHERE nota_id = $1', [nota.id]);
+    expect(rows).toEqual([{ forma_pago: 'TRANSFERENCIA' }]);
+  });
+
+  it('si el abono quedó en un corte cerrado, no se puede', async () => {
+    const nota = await notaCobrada();
+    await pool.query('UPDATE notas SET precio_total = 237 WHERE id = $1', [nota.id]);
+    const { rows: [vieja] } = await pool.query(
+      `INSERT INTO cajas (sucursal, usuario_apertura_id, monto_inicial, estado)
+       VALUES ('centro', $1, 0, 'cerrada') RETURNING id`, [admin.id]
+    );
+    await pool.query(
+      `INSERT INTO nota_abonos (nota_id, caja_id, usuario_id, monto, forma_pago)
+       VALUES ($1, $2, $3, 237, 'EFECTIVO')`, [nota.id, vieja.id, empleado.id]
+    );
+    const res = await como(empleado, 'patch', `/api/notas/${nota.id}/forma-pago`, { forma_pago: 'TRANSFERENCIA' });
+    expect(res.status).toBe(409);
+    const { rows } = await pool.query('SELECT forma_pago FROM notas WHERE id = $1', [nota.id]);
+    expect(rows[0].forma_pago).toBe('EFECTIVO');
+  });
 });
