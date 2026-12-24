@@ -1346,7 +1346,7 @@ function Historial() {
     // Cada cifra en su tarjeta; al tocarla, la lista muestra solo esas cajas.
     const tarjetas = [
       { id: 'cajas', label: 'Cajas', n: visibles.length + (enCursoVisible ? 1 : 0), cuenta: visibles.length, sub: enCursoVisible ? '+ 1 en curso' : null },
-      { id: 'cuadran', label: 'Cuadran', n: cuadran.length },
+      { id: 'cuadran', label: 'Cuadran', n: cuadran.length, color: 'text-green-600' },
       { id: 'faltan', label: 'Con faltante', n: faltan.length, sub: faltan.length ? fmt(suma(faltan)) : null, color: 'text-red-600' },
       { id: 'sobran', label: 'Con sobrante', n: sobran.length, sub: sobran.length ? `+${fmt(suma(sobran))}` : null, color: 'text-green-700' },
       { id: 'sin', label: 'Sin conteo', n: sinConteo, color: 'text-amber-700' },

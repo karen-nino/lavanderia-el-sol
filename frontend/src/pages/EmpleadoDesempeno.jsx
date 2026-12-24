@@ -103,7 +103,7 @@ function resumenCaja(cajas) {
   if (cajas.some((c) => c.en_curso)) return { texto: 'En curso', cls: 'text-blue' };
   if (cajas.some((c) => c.contado == null)) return { texto: 'Sin conteo', cls: 'text-amber-600' };
   const dif = cajas.reduce((a, c) => a + c.diferencia, 0);
-  if (Math.abs(dif) < 0.005) return { texto: 'Cuadra', cls: 'text-blue' };
+  if (Math.abs(dif) < 0.005) return { texto: 'Cuadra', cls: 'text-green-600' };
   return dif < 0
     ? { texto: `−${fmtMoneda(Math.abs(dif))}`, cls: 'text-red-600' }
     : { texto: `+${fmtMoneda(dif)}`, cls: 'text-green-600' };
@@ -130,7 +130,7 @@ function CajaModal({ fecha, cajas, onClose }) {
       <span className={`text-right font-medium ${cls}`}>{valor}</span>
     </div>
   );
-  const claseDif = (d) => (Math.abs(d) < 0.005 ? 'text-blue' : d < 0 ? 'text-red-600' : 'text-green-600');
+  const claseDif = (d) => (Math.abs(d) < 0.005 ? 'text-green-600' : d < 0 ? 'text-red-600' : 'text-green-600');
   const textoDif = (d) => (Math.abs(d) < 0.005
     ? 'Cuadra'
     : `${d < 0 ? '−' : '+'}${fmtMoneda(Math.abs(d))} (${d < 0 ? 'faltante' : 'sobrante'})`);
