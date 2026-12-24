@@ -27,6 +27,14 @@ export const getNotificaciones = async (req, res) => {
                AND x.created_at <= n.created_at
              ORDER BY x.created_at DESC LIMIT 1
           ), FALSE))
+          /* De una misma nota solo cuenta el último «Cobro pendiente». */
+          AND NOT (n.tipo = 'pago_desmarcado' AND EXISTS (
+            SELECT 1 FROM notificaciones y
+             WHERE y.tipo = 'pago_desmarcado' AND y.sucursal = n.sucursal
+               AND (y.created_at, y.id) > (n.created_at, n.id)
+               AND COALESCE(y.nota_folio, substring(y.mensaje from '^La nota (\\S+) '))
+                 = COALESCE(n.nota_folio, substring(n.mensaje from '^La nota (\\S+) '))
+          ))
         ORDER BY n.created_at DESC`,
       [req.sucursal, req.user.id]
     );

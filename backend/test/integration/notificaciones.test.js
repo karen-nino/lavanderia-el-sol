@@ -96,4 +96,13 @@ describe('«Cobro pendiente» ya resuelto (caso #0774)', () => {
     res = await request(app).get('/api/notificaciones').set(auth(admin.token));
     expect(res.body).toHaveLength(0);
   });
+
+  it('si la nota vuelve a subir, solo sale el último aviso', async () => {
+    await notaCon('0777', 'PENDIENTE');
+    const vieja = await pendiente('0777');
+    await pool.query("UPDATE notificaciones SET created_at = NOW() - INTERVAL '5 minutes' WHERE id = $1", [vieja]);
+    const nueva = await pendiente('0777');
+    const res = await request(app).get('/api/notificaciones').set(auth(admin.token));
+    expect(res.body.map((n) => n.id)).toEqual([nueva]);
+  });
 });
