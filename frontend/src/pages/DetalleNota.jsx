@@ -8,7 +8,7 @@ import { urlListaNotas } from '../lib/filtrosNotas';
 import { useAuth } from '../context/AuthContext';
 import { esAdmin as esAdminFn, esAdminMain as esAdminMainFn } from '../lib/roles';
 import { etiquetaProducto, tituloProducto, subtituloProducto, ordenProducto, seVendePorUnidad, unidadProdTxt } from '../lib/formatoInventario';
-import { FORMAS_PAGO, formaPagoLabel } from '../lib/formasPago';
+import { FORMAS_PAGO_COBRO, formaPagoLabel } from '../lib/formasPago';
 import { formatHora12, formatFechaHora12 } from '../lib/fecha';
 import { leerAvisoCobro, limpiarAvisoCobro } from '../lib/avisoCobro';
 import { esTerminal, puedeLiquidar, puedeFinalizar, puedeFinalizarSinUsar, usoAlgunaMaquina, puedeEliminar } from '../lib/accionesNota';
@@ -729,8 +729,9 @@ export default function DetalleNota() {
     setLoadingAccion(true);
     setErrorAccion('');
     try {
-      const updated = await api.patch(`/notas/${id}/forma-pago`, { forma_pago: formaPagoNueva });
-      setNota(prev => ({ ...prev, forma_pago: updated.forma_pago }));
+      await api.patch(`/notas/${id}/forma-pago`, { forma_pago: formaPagoNueva });
+      /* Se relee completa: la corrección también cambia la forma de sus abonos. */
+      setNota(await api.get(`/notas/${id}`));
       setCorrigiendoPago(false);
       setFormaPagoNueva('');
     } catch (err) {
@@ -2113,7 +2114,7 @@ export default function DetalleNota() {
             <div className="space-y-2">
               <p className="text-sm font-semibold text-gray-900">Cambiar a:</p>
               <div className="grid grid-cols-3 gap-2">
-                {FORMAS_PAGO.filter(opt => opt.v !== nota.forma_pago).map(opt => (
+                {FORMAS_PAGO_COBRO.filter(opt => opt.v !== nota.forma_pago).map(opt => (
                   <button
                     key={opt.v}
                     type="button"
