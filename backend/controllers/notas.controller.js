@@ -4651,7 +4651,9 @@ export const corregirFormaPago = async (req, res) => {
               n.precio_total - COALESCE((
                 SELECT SUM(ab.monto) FROM nota_abonos ab
                  WHERE ab.nota_id = n.id AND ab.revertido_at IS NULL
-              ), 0) AS resto
+              ), 0) AS resto,
+              EXISTS (SELECT 1 FROM nota_abonos ab
+                       WHERE ab.nota_id = n.id AND ab.revertido_at IS NULL) AS tiene_abonos
          FROM notas n
          LEFT JOIN cajas cj ON cj.id = n.caja_id
         WHERE n.id = $1 AND n.sucursal = $2`,
@@ -4683,7 +4685,7 @@ export const corregirFormaPago = async (req, res) => {
     try {
       await client.query('BEGIN');
       /* Todo se cobró en abonos (la nota suma $0 al corte): se corrigen esos abonos. */
-      if (Number(nota.resto) <= 0) {
+      if (nota.tiene_abonos && Number(nota.resto) <= 0) {
         const { rowCount } = await client.query(
           `UPDATE nota_abonos ab SET forma_pago = $1
              FROM cajas cj

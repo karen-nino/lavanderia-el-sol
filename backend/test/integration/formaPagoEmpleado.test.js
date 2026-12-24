@@ -75,4 +75,13 @@ describe('un empleado corrige la forma de pago', () => {
     const { rows } = await pool.query('SELECT forma_pago FROM notas WHERE id = $1', [nota.id]);
     expect(rows[0].forma_pago).toBe('EFECTIVO');
   });
+
+  it('una nota de $0 sin abonos se sigue pudiendo corregir', async () => {
+    const nota = await notaCobrada();
+    await pool.query('DELETE FROM nota_abonos WHERE nota_id = $1', [nota.id]);
+    await pool.query('UPDATE notas SET precio_total = 0 WHERE id = $1', [nota.id]);
+    const res = await como(empleado, 'patch', `/api/notas/${nota.id}/forma-pago`, { forma_pago: 'TRANSFERENCIA' });
+    expect(res.status).toBe(200);
+    expect(res.body.forma_pago).toBe('TRANSFERENCIA');
+  });
 });
