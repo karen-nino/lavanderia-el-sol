@@ -27,7 +27,7 @@ export default {
         'light-red':    '#FFECEA',
         'light-bronce': '#FFFDDB',
         /* Design system de Figma. */
-        action:         { success: '#16A34A' },
+        action:         { success: '#16A34A', progress: '#22C55E' },
       },
       textColor: {
         primary:   '#1B3A5C',

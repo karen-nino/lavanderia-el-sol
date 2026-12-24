@@ -828,7 +828,7 @@ export default function DetalleNota() {
       title={yaProcesada ? 'Volver a avisarle al cliente' : 'Procesar nota'}
       icono={yaProcesada ? IconoAvisar : IconoProcesado}
       // Procesado en verde, como Entregar; Avisar en azul.
-      color={yaProcesada ? 'bg-blue group-hover:bg-blue-700' : 'bg-action-success group-hover:bg-green-700'}
+      color={yaProcesada ? 'bg-blue group-hover:bg-blue-700' : 'bg-action-progress group-hover:bg-action-success'}
       onClick={() => { setErrorAccion(''); setProcesadoOpen(true); }}
       disabled={loadingAccion}
     />
@@ -984,7 +984,7 @@ export default function DetalleNota() {
               label={esEncargoNota ? 'Entregar' : 'Finalizar'}
               icono={IconoEntregar}
               // Entregar en verde.
-              color={esEncargoNota ? 'bg-action-success group-hover:bg-green-700' : 'bg-blue group-hover:bg-emerald-700'}
+              color={esEncargoNota ? 'bg-action-progress group-hover:bg-action-success' : 'bg-blue group-hover:bg-emerald-700'}
               onClick={() => setConfirmFinalizar(true)}
               disabled={loadingAccion}
             />
