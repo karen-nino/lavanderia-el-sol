@@ -22,7 +22,7 @@ export default function CashCutCard() {
   // Verde para abrir, rojo para el corte; mientras carga, como abrir.
   const abrir = !abierta;
   const accent = abrir
-    ? { circle: 'bg-green-50', icon: 'text-green-600', btn: 'bg-green-600 hover:bg-green-700' }
+    ? { circle: 'bg-green-50', icon: 'text-green-600', btn: 'bg-action-success hover:bg-green-700' }
     : { circle: 'bg-red-50',   icon: 'text-red-600',   btn: 'bg-red-600 hover:bg-red-700' };
 
   return (

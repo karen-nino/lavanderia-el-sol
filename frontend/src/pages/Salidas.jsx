@@ -1322,7 +1322,7 @@ export default function Salidas() {
                       <button
                         onClick={() => encenderDesdeModal(m)}
                         disabled={loadingMaquina || Boolean(encendiendo)}
-                        className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors"
+                        className="px-4 py-2 bg-action-success hover:bg-green-700 disabled:opacity-60 text-white text-sm font-medium rounded-lg transition-colors"
                       >
                         Encender máquina
                       </button>
@@ -2111,7 +2111,7 @@ export default function Salidas() {
                   type="button"
                   onClick={() => encenderDesdeModal()}
                   disabled={loadingMaquina}
-                  className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white font-medium py-3.5 rounded-lg text-base transition-colors"
+                  className="w-full bg-action-success hover:bg-green-700 disabled:opacity-60 text-white font-medium py-3.5 rounded-lg text-base transition-colors"
                 >
                   Encender máquina
                 </button>
@@ -2288,7 +2288,7 @@ export default function Salidas() {
                 type="button"
                 onClick={terminarCicloMaquina}
                 disabled={loadingMaquina}
-                className="flex-1 bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white font-medium py-3.5 rounded-lg text-base transition-colors"
+                className="flex-1 bg-action-success hover:bg-green-700 disabled:opacity-60 text-white font-medium py-3.5 rounded-lg text-base transition-colors"
               >
                 {loadingMaquina ? 'Terminando...' : 'Confirmar'}
               </button>

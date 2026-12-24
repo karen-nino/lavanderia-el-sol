@@ -997,7 +997,7 @@ function ModalMovimiento({ producto, tipo, onClose, onDone }) {
           <button
             type="button" onClick={enviar} disabled={loading || !(Number(cantidad) > 0) || (medidasEq != null && !Number.isInteger(medidasEq)) || medidasIncompletas}
             className={`flex-1 text-white font-medium py-3.5 rounded-lg text-base transition-colors disabled:opacity-60 ${
-              esEntrada ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'
+              esEntrada ? 'bg-action-success hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'
             }`}
           >
             {loading ? 'Guardando...' : esEntrada ? 'Registrar entrada' : 'Registrar salida'}

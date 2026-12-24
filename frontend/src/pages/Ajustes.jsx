@@ -3653,7 +3653,7 @@ function AjustesAdmin() {
               <button
                 type="submit"
                 disabled={saving || guardadoOk === 'mobile'}
-                className={`${guardadoOk === 'mobile' ? 'bg-green-600' : 'bg-blue hover:opacity-90'} disabled:opacity-100 text-white font-medium py-3.5 rounded-lg text-base transition-colors flex items-center justify-center gap-2`}
+                className={`${guardadoOk === 'mobile' ? 'bg-action-success' : 'bg-blue hover:opacity-90'} disabled:opacity-100 text-white font-medium py-3.5 rounded-lg text-base transition-colors flex items-center justify-center gap-2`}
               >
                 <ContenidoGuardar saving={saving} ok={guardadoOk === 'mobile'}>Guardar</ContenidoGuardar>
               </button>
@@ -3775,7 +3775,7 @@ function AjustesAdmin() {
                       type="button"
                       onClick={handleGuardarTodo}
                       disabled={saving || guardadoOk === 'todo'}
-                      className={`flex items-center gap-2 px-6 py-3.5 ${guardadoOk === 'todo' ? 'bg-green-600' : 'bg-blue hover:opacity-90'} disabled:opacity-100 disabled:cursor-not-allowed text-white text-base font-medium rounded-lg transition-colors`}
+                      className={`flex items-center gap-2 px-6 py-3.5 ${guardadoOk === 'todo' ? 'bg-action-success' : 'bg-blue hover:opacity-90'} disabled:opacity-100 disabled:cursor-not-allowed text-white text-base font-medium rounded-lg transition-colors`}
                     >
                       <ContenidoGuardar saving={saving} ok={guardadoOk === 'todo'} okLabel="¡Guardado!">Guardar</ContenidoGuardar>
                     </button>

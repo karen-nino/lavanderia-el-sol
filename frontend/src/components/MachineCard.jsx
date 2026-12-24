@@ -155,7 +155,7 @@ export default function MachineCard({
       ? { fondo: 'bg-amber-50', aro: 'ring-amber-400', cabecera: 'bg-amber-500',
           titulo: 'text-amber-700', boton: 'bg-amber-500 ring-amber-600' }
       : { fondo: 'bg-light-green', aro: 'ring-green', cabecera: 'bg-green',
-          titulo: 'text-green', boton: 'bg-green ring-green-700' };
+          titulo: 'text-green', boton: 'bg-action-success ring-green-700' };
     return (
       <div
         {...containerProps}
@@ -212,7 +212,7 @@ export default function MachineCard({
           <button
             onClick={(e) => { e.stopPropagation(); onOtroCiclo?.(maquina); }}
             disabled={otroCicloEnCurso}
-            className="w-full bg-green ring ring-green-700 text-white text-section py-8 rounded-card-sm shadow-card hover:opacity-90 transition-opacity mt-1 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full bg-action-success ring ring-green-700 text-white text-section py-8 rounded-card-sm shadow-card hover:opacity-90 transition-opacity mt-1 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {otroCicloEnCurso ? 'INICIANDO…' : 'INICIAR CICLO'}
           </button>
@@ -266,7 +266,7 @@ export default function MachineCard({
           {infoNota}
           <button
             onClick={(e) => { e.stopPropagation(); onTerminarCiclo?.(maquina); }}
-            className="w-full bg-green ring ring-green-700 text-white text-section py-6 rounded-card-sm shadow-card hover:opacity-90 transition-opacity mt-1"
+            className="w-full bg-action-success ring ring-green-700 text-white text-section py-6 rounded-card-sm shadow-card hover:opacity-90 transition-opacity mt-1"
           >
             {debeSecar ? 'INICIAR SECADO' : 'FINALIZAR'}
           </button>

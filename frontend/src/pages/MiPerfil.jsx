@@ -189,7 +189,7 @@ export default function MiPerfil() {
               <button
                 type="submit"
                 disabled={botonDeshabilitado}
-                className={`w-full ${guardado ? 'bg-green-600' : 'bg-blue hover:opacity-90'} ${!password && !guardado ? 'disabled:opacity-50' : 'disabled:opacity-100'} text-white font-medium py-3.5 rounded-lg text-base transition-colors flex items-center justify-center gap-2`}
+                className={`w-full ${guardado ? 'bg-action-success' : 'bg-blue hover:opacity-90'} ${!password && !guardado ? 'disabled:opacity-50' : 'disabled:opacity-100'} text-white font-medium py-3.5 rounded-lg text-base transition-colors flex items-center justify-center gap-2`}
               >
                 {contenidoBoton}
               </button>
@@ -261,7 +261,7 @@ export default function MiPerfil() {
               <button
                 type="submit"
                 disabled={botonDeshabilitado}
-                className={`${guardado ? 'bg-green-600' : 'bg-blue hover:opacity-90'} ${!password && !guardado ? 'disabled:opacity-50' : 'disabled:opacity-100'} text-white font-medium px-8 py-3.5 rounded-lg text-base transition-colors flex items-center justify-center gap-2`}
+                className={`${guardado ? 'bg-action-success' : 'bg-blue hover:opacity-90'} ${!password && !guardado ? 'disabled:opacity-50' : 'disabled:opacity-100'} text-white font-medium px-8 py-3.5 rounded-lg text-base transition-colors flex items-center justify-center gap-2`}
               >
                 {contenidoBoton}
               </button>

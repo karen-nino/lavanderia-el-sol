@@ -828,7 +828,7 @@ export default function DetalleNota() {
       title={yaProcesada ? 'Volver a avisarle al cliente' : 'Procesar nota'}
       icono={yaProcesada ? IconoAvisar : IconoProcesado}
       // Procesado en verde, como Entregar; Avisar en azul.
-      color={yaProcesada ? 'bg-blue group-hover:bg-blue-700' : 'bg-green-500 group-hover:bg-green-600'}
+      color={yaProcesada ? 'bg-blue group-hover:bg-blue-700' : 'bg-action-success group-hover:bg-green-700'}
       onClick={() => { setErrorAccion(''); setProcesadoOpen(true); }}
       disabled={loadingAccion}
     />
@@ -984,7 +984,7 @@ export default function DetalleNota() {
               label={esEncargoNota ? 'Entregar' : 'Finalizar'}
               icono={IconoEntregar}
               // Entregar en verde.
-              color={esEncargoNota ? 'bg-green-500 group-hover:bg-green-600' : 'bg-blue group-hover:bg-emerald-700'}
+              color={esEncargoNota ? 'bg-action-success group-hover:bg-green-700' : 'bg-blue group-hover:bg-emerald-700'}
               onClick={() => setConfirmFinalizar(true)}
               disabled={loadingAccion}
             />
@@ -1939,7 +1939,7 @@ export default function DetalleNota() {
                 // Marcar no depende del aviso; solo el botón que únicamente avisa necesita
                 // mensaje y teléfono.
                 disabled={loadingAccion || (yaProcesada && (!mensajeProcesado.trim() || !telefonoAviso))}
-                className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium py-3.5 rounded-lg text-base transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex-1 bg-action-success hover:bg-green-700 text-white font-medium py-3.5 rounded-lg text-base transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loadingAccion ? 'Guardando...' : (yaProcesada || (telefonoAviso && hayMensajeWhatsapp(plantillaAviso))) ? 'Enviar' : mostradorSinTelefono ? 'Procesar' : 'Marcar procesada'}
               </button>

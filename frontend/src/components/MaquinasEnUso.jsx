@@ -725,7 +725,7 @@ const MaquinasEnUso = forwardRef(function MaquinasEnUso({ showHeader = true, onC
                 type="button"
                 onClick={() => confirmarTerminarCiclo()}
                 disabled={terminando || (terminaLavado && !secadoraSel)}
-                className="flex-1 bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white font-medium py-3.5 rounded-lg text-base transition-colors"
+                className="flex-1 bg-action-success hover:bg-green-700 disabled:opacity-60 text-white font-medium py-3.5 rounded-lg text-base transition-colors"
               >
                 {terminando
                   ? (terminaLavado ? 'Iniciando...' : 'Terminando...')

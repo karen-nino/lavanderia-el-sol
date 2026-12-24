@@ -276,7 +276,7 @@ function Movimientos({ data, onChange }) {
               key={t.id} type="button" onClick={() => setTipo(t.id)}
               className={`flex-1 px-4 py-3.5 rounded-lg text-sm font-medium transition-colors ${
                 tipo === t.id
-                  ? (t.id === 'salida' ? 'bg-red-600 text-white' : 'bg-green-600 text-white')
+                  ? (t.id === 'salida' ? 'bg-red-600 text-white' : 'bg-action-success text-white')
                   : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50'
               }`}
             >
@@ -847,7 +847,7 @@ function Historial() {
     const cuadra = Math.abs(c.diferencia) < 0.005;
     return (
       <span className={`inline-block text-sm font-semibold px-2.5 py-1 rounded-full ${
-        cuadra ? 'bg-blue-50 text-blue-700'
+        cuadra ? 'bg-green-50 text-green-600'
           : c.diferencia < 0 ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'
       }`}>
         {cuadra ? 'Cuadra' : `${c.diferencia > 0 ? '+' : ''}${fmt(c.diferencia)}`}
