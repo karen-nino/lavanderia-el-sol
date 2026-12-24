@@ -89,7 +89,7 @@ export default function Selector({
 
       {abierto && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
           // Si vive dentro de otra ventana, el clic en el fondo cierra solo esta.
           onClick={(e) => { e.stopPropagation(); setAbierto(false); }}
         >

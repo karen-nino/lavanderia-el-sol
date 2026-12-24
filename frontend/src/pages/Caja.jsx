@@ -596,7 +596,7 @@ function Corte({ data, onCerrar, onAbrir }) {
 
       {/* Animación de éxito al cerrar la caja */}
       {exito && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-2xl px-8 py-10 flex flex-col items-center gap-4 text-center animate-pop-in">
             <span className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center">
               <svg className="w-11 h-11 text-green-600" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
@@ -1019,7 +1019,7 @@ function Historial() {
     );
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 md:p-8"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 md:p-8"
         onMouseDown={(e) => { if (e.target === e.currentTarget) { setMenuModal(false); setCorteModal(null); } }}
       >
         <div
@@ -1571,7 +1571,7 @@ function Historial() {
 
       {/* Confirmación de eliminar corte */}
       {confirmEliminar && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div className="flex items-center gap-3">
               <span className="flex-shrink-0 w-9 h-9 rounded-full bg-red-100 text-red-600 flex items-center justify-center">

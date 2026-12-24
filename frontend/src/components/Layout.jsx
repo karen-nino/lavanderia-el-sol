@@ -412,7 +412,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
   return (
     <>
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-dark-blue/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={cerrar}
     >
       <div
@@ -558,7 +558,7 @@ function AlertsModal({ open, onClose, alertas, onSelect, onDismiss, onDismissAll
     {/* Confirmación antes de descartar todas */}
     {confirmAll && (
       <div
-        className="fixed inset-0 z-[60] flex items-center justify-center bg-dark-blue/40 p-4"
+        className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
         onClick={() => setConfirmAll(false)}
       >
         <div
@@ -616,7 +616,7 @@ function MenuModal({ open, onClose, mobileItems = [], desktopItems = [], onSetti
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-dark-blue/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
     >
       <div
@@ -1039,7 +1039,7 @@ export default function Layout() {
       />
 
       {confirmLogout && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <h3 className="text-base font-bold text-primary">Cerrar sesión</h3>
             {cajaSinCerrar ? (

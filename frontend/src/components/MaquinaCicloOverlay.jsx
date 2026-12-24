@@ -52,7 +52,7 @@ export default function MaquinaCicloOverlay({ modo = 'iniciar', tipo, nombre }) 
   const c = CFG[variant];
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
       <div
         className="bg-white rounded-3xl shadow-2xl px-8 py-9 w-full max-w-xs flex flex-col items-center gap-5"
         style={{ animation: 'sol-pop .32s cubic-bezier(.34,1.56,.64,1) both' }}

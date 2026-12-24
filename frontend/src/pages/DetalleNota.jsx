@@ -189,7 +189,7 @@ function FilaDetalle({ label, children }) {
 
 function ModalConfirmar({ titulo, mensaje, onCancelar, onConfirmar, loading, colorBtn = 'bg-red-600 hover:bg-red-700' }) {
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <h3 className="text-base font-bold text-primary">{titulo}</h3>
         <p className="text-sm text-secondary">{mensaje}</p>
@@ -330,7 +330,7 @@ function ModalAjuste({ folio, guardado, totalActual, valor, onValor, onCancelar,
   const totalNuevo = Number(totalActual || 0) + (valido ? n : 0);
   const btn = 'flex-shrink-0 w-14 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-700 text-xl font-semibold hover:bg-gray-50 transition-colors';
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <div>
           <h3 className="text-base font-bold text-primary">Ajuste</h3>
@@ -1870,7 +1870,7 @@ export default function DetalleNota() {
       {/* Confirmar el aviso por WhatsApp con el mensaje ya armado: última
           oportunidad de ver un comodín mal escrito. */}
       {procesadoOpen && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div>
               <h3 className="text-base font-bold text-primary">
@@ -2094,7 +2094,7 @@ export default function DetalleNota() {
 
       {/* Modal corregir forma de pago (caja abierta) */}
       {corrigiendoPago && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-modal overflow-y-auto p-6 space-y-4">
             <div className="flex items-center gap-3">
               <span className="flex-shrink-0 w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
