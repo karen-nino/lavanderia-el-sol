@@ -8,7 +8,7 @@ import { problemaContrasena } from '../lib/contrasena';
 const INPUT_CLS =
   'w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
 const MOBILE_INPUT_CLS =
-  'w-full px-4 py-3.5 border border-grey/30 rounded-lg text-base text-primary placeholder-grey/60 focus:outline-none focus:border-blue transition';
+  'w-full px-4 py-3.5 border border-grey/30 rounded-lg text-base text-primary placeholder-gray-500 focus:outline-none focus:border-blue transition';
 
 /** Campos de solo lectura: no se tocan, así no aparece el cursor ni el borde azul. */
 const SIN_FOCO = 'pointer-events-none select-none';

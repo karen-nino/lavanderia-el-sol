@@ -29,7 +29,7 @@ const INPUT_CLS =
   'w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
 
 const MOBILE_INPUT_CLS =
-  'w-full px-4 py-3.5 border border-grey/30 rounded-lg text-base text-primary placeholder-grey/60 focus:outline-none focus:border-blue transition';
+  'w-full px-4 py-3.5 border border-grey/30 rounded-lg text-base text-primary placeholder-gray-500 focus:outline-none focus:border-blue transition';
 
 /** Botones +/− de los campos numéricos, en tamaño escritorio y móvil. */
 const STEP_BTN_CLS =
