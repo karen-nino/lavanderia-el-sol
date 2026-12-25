@@ -12,6 +12,7 @@ import Selector from '../components/Selector';
 import { CON_EDREDON } from '../lib/entorno';
 import CargandoPagina from '../components/CargandoPagina';
 import Toggle from '../components/Toggle';
+import ScrollFade from '../components/ScrollFade';
 
 const INPUT_CLS =
   'w-full px-4 py-3.5 border border-gray-300 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-blue focus:border-transparent transition';
@@ -2358,7 +2359,7 @@ export default function Inventario() {
 
       {/* Filtros por categoría (y Desactivados, solo admin) */}
       {!loading && !error && (productos.length > 0 || conteos.desactivados > 0) && (
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <ScrollFade className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
           <button
             onClick={() => setFiltro('todos')}
             className={`flex-shrink-0 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
@@ -2386,7 +2387,7 @@ export default function Inventario() {
                 </button>
               );
             })}
-        </div>
+        </ScrollFade>
       )}
 
       {/* Alerta stock bajo */}
